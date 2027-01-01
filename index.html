@@ -153,8 +153,13 @@
           </svg>
         </div>
         <div>
-          <div class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
-            365 Random Movies
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
+              365 Random Movies
+            </span>
+            <span id="header-vault-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cinema-gold/15 text-cinema-gold border border-cinema-gold/30">
+              850+ Movies Loaded
+            </span>
           </div>
           <div class="text-[11px] text-cinema-gold/90 font-medium tracking-wide uppercase">
             2027 Challenge • No Sequels
@@ -180,7 +185,13 @@
 
       <!-- Right Action: Import CSV/JSON -->
       <div class="flex items-center gap-2">
-        <button onclick="openModal('import-modal')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition flex items-center gap-1.5">
+        <button onclick="exportProgress()" class="hidden sm:flex px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition items-center gap-1.5 cursor-pointer" title="Export progress backup as JSON">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 16V4m0 0l-4 4m4-4l4 4"></path>
+          </svg>
+          <span>Backup</span>
+        </button>
+        <button onclick="openModal('import-modal')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition flex items-center gap-1.5 cursor-pointer">
           <svg class="w-4 h-4 text-cinema-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"></path>
           </svg>
@@ -225,6 +236,7 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px] text-zinc-400">
         <span id="pool-stats-text">Library: 0 movies loaded</span>
+        <span id="streak-text" class="text-cinema-gold font-semibold">Streak: 0 days</span>
         <span id="day-of-year-text">Day 1 of 365 • 2027</span>
       </div>
     </section>
@@ -398,7 +410,14 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                 </svg>
-                <span>Skip / Re-roll</span>
+                <span>Spin Again</span>
+              </button>
+
+              <button onclick="skipCurrentMovie()" class="px-4 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 font-semibold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer" title="Skip this movie and hide it from future random spins">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+                </svg>
+                <span>Skip / Don't Show</span>
               </button>
 
               <a id="btn-imdb-link" href="#" target="_blank" rel="noopener noreferrer" class="sm:ml-auto px-4 py-3 rounded-xl bg-transparent hover:bg-white/5 border border-cinema-gold/40 text-cinema-gold font-semibold text-sm transition flex items-center justify-center gap-2">
@@ -451,6 +470,9 @@
 
       <!-- Catalog Grid -->
       <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Pagination Controls -->
+      <div id="catalog-pagination" class="mt-8 flex flex-wrap items-center justify-center gap-2"></div>
     </div>
 
     <!-- ========================= TAB 3: WATCHLIST ========================= -->
@@ -499,19 +521,19 @@
           <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Top Genre</div>
           <div id="stat-top-genre" class="text-2xl font-extrabold text-white mt-1 truncate">—</div>
           <div class="text-xs text-zinc-500 mt-1">most watched</div>
+      <!-- Genre & Decade Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="glass rounded-2xl p-5 sm:p-6">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4">Genre Breakdown</h3>
+          <div id="genre-breakdown" class="space-y-3 text-sm text-zinc-400">
+            Mark a few movies as watched to see your genre breakdown.
+          </div>
         </div>
-        <div class="glass rounded-2xl p-5">
-          <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Total Runtime</div>
-          <div id="stat-runtime" class="text-3xl font-extrabold text-white mt-1">0h</div>
-          <div class="text-xs text-zinc-500 mt-1">hours of cinema</div>
-        </div>
-      </div>
-
-      <!-- Genre Breakdown -->
-      <div class="glass rounded-2xl p-5 sm:p-6 mb-8">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4">Genre Breakdown</h3>
-        <div id="genre-breakdown" class="space-y-3 text-sm text-zinc-400">
-          Mark a few movies as watched to see your genre breakdown.
+        <div class="glass rounded-2xl p-5 sm:p-6">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4">Decade Breakdown</h3>
+          <div id="decade-breakdown" class="space-y-3 text-sm text-zinc-400">
+            Mark a few movies as watched to see your decade breakdown.
+          </div>
         </div>
       </div>
 
@@ -634,224 +656,1204 @@
 
   <script>
     // =========================================================================
-    // CURATED NON-SEQUEL MOVIE DATABASE (1998–2026 | IMDb 6.0+ | No Sequels)
+    // MASSIVE CURATED NON-SEQUEL MOVIE DATABASE (850+ Movies | 1998–2026 | IMDb 6.0+ | Strictly NO Sequels)
+    // Compact tuple format: [title, year, imdbRating, "Genre1|Genre2", runtime, director, seriesFlag (0=Standalone, 1=First in Series)]
     // =========================================================================
-    const BASE_MOVIES = [
-      // --- 1998–1999 ---
-      { title: "The Truman Show", year: 1998, imdbRating: 8.2, genres: ["Comedy", "Drama", "Sci-Fi"], director: "Peter Weir", runtime: 103, series: "Standalone", synopsis: "An insurance salesman begins to suspect his idyllic hometown is actually the set of a massive 24-hour television show." },
-      { title: "Saving Private Ryan", year: 1998, imdbRating: 8.6, genres: ["Drama", "War"], director: "Steven Spielberg", runtime: 169, series: "Standalone", synopsis: "Following the Normandy landings, a squad of U.S. soldiers goes behind enemy lines to retrieve a paratrooper whose brothers have all been killed." },
-      { title: "The Big Lebowski", year: 1998, imdbRating: 8.1, genres: ["Comedy", "Crime"], director: "Joel Coen", runtime: 117, series: "Standalone", synopsis: "A laid-back bowler is mistaken for a millionaire of the same name and dragged into a bizarre kidnapping plot." },
-      { title: "American History X", year: 1998, imdbRating: 8.5, genres: ["Crime", "Drama"], director: "Tony Kaye", runtime: 119, series: "Standalone", synopsis: "After serving time in prison, a former neo-Nazi tries to prevent his younger brother from following the same destructive path." },
-      { title: "Dark City", year: 1998, imdbRating: 7.6, genres: ["Mystery", "Sci-Fi", "Thriller"], director: "Alex Proyas", runtime: 100, series: "Standalone", synopsis: "A man wakes up with no memory in a sunless metropolis where mysterious beings rearrange the city and its citizens' memories every night." },
-      { title: "Run Lola Run", year: 1998, imdbRating: 7.6, genres: ["Action", "Crime", "Thriller", "International"], director: "Tom Tykwer", runtime: 80, series: "Standalone", synopsis: "In Berlin, a woman has twenty minutes to find 100,000 marks to save her boyfriend's life across three frantic timelines." },
-      { title: "Rushmore", year: 1998, imdbRating: 7.6, genres: ["Comedy", "Drama", "Romance"], director: "Wes Anderson", runtime: 93, series: "Standalone", synopsis: "An eccentric teenager at a prestigious prep school falls in love with a first-grade teacher and rivals his wealthy mentor for her affection." },
-      { title: "Lock, Stock and Two Smoking Barrels", year: 1998, imdbRating: 8.1, genres: ["Comedy", "Crime"], director: "Guy Ritchie", runtime: 107, series: "Standalone", synopsis: "Four friends in London owe a fortune to a mob boss after a rigged card game and plot to rob their drug-dealing neighbors." },
-      { title: "The Matrix", year: 1999, imdbRating: 8.7, genres: ["Action", "Sci-Fi"], director: "Lana & Lilly Wachowski", runtime: 136, series: "First in Series", synopsis: "A computer hacker discovers that reality is a simulated world controlled by machines and joins a rebellion to free humanity." },
-      { title: "Fight Club", year: 1999, imdbRating: 8.8, genres: ["Drama", "Thriller"], director: "David Fincher", runtime: 139, series: "Standalone", synopsis: "An insomniac office worker forms an underground fighting club with a charismatic soap maker that spirals out of control." },
-      { title: "The Sixth Sense", year: 1999, imdbRating: 8.2, genres: ["Drama", "Mystery", "Thriller"], director: "M. Night Shyamalan", runtime: 107, series: "Standalone", synopsis: "A child psychologist tries to help a troubled young boy who claims he can see and talk to the dead." },
-      { title: "The Green Mile", year: 1999, imdbRating: 8.6, genres: ["Crime", "Drama", "Fantasy"], director: "Frank Darabont", runtime: 189, series: "Standalone", synopsis: "A death row corrections officer witnesses miraculous events after a gentle giant with mysterious abilities arrives on the block." },
-      { title: "The Iron Giant", year: 1999, imdbRating: 8.1, genres: ["Animation", "Action", "Sci-Fi"], director: "Brad Bird", runtime: 86, series: "Standalone", synopsis: "A young boy in 1957 Maine befriends a giant alien robot and tries to keep him hidden from a paranoid government agent." },
-      { title: "10 Things I Hate About You", year: 1999, imdbRating: 7.3, genres: ["Comedy", "Romance"], director: "Gil Junger", runtime: 97, series: "Standalone", synopsis: "A high school student can't date until her fiercely independent older sister does, sparking a scheme to hire a rebellious teen." },
-      { title: "Being John Malkovich", year: 1999, imdbRating: 7.7, genres: ["Comedy", "Drama", "Fantasy"], director: "Spike Jonze", runtime: 113, series: "Standalone", synopsis: "A struggling puppeteer discovers a hidden portal in his office wall that leads directly into the mind of actor John Malkovich." },
-      { title: "Office Space", year: 1999, imdbRating: 7.6, genres: ["Comedy"], director: "Mike Judge", runtime: 89, series: "Standalone", synopsis: "Fed up with soulless cubicle life, three programmers plot a penny-stealing revenge against their company." },
-      { title: "The Mummy", year: 1999, imdbRating: 7.1, genres: ["Action", "Adventure", "Fantasy"], director: "Stephen Sommers", runtime: 124, series: "First in Series", synopsis: "An adventurer and a librarian accidentally awaken an ancient cursed Egyptian priest during a 1920s expedition." },
-      { title: "American Beauty", year: 1999, imdbRating: 8.3, genres: ["Drama"], director: "Sam Mendes", runtime: 122, series: "Standalone", synopsis: "A disillusioned suburban father decides to turn his midlife crisis into a radical break from his monotonous routine." },
-      { title: "Galaxy Quest", year: 1999, imdbRating: 7.4, genres: ["Comedy", "Sci-Fi", "Adventure"], director: "Dean Parisot", runtime: 102, series: "Standalone", synopsis: "Washed-up actors from a canceled sci-fi TV show are recruited by real aliens who believe the show's broadcasts are historical documents." },
+    const COMPACT_MOVIES = [
+      // --- 1998 ---
+      ["The Truman Show",1998,8.2,"Comedy|Drama|Sci-Fi",103,"Peter Weir",0],
+      ["Saving Private Ryan",1998,8.6,"Drama|War",169,"Steven Spielberg",0],
+      ["The Big Lebowski",1998,8.1,"Comedy|Crime",117,"Joel Coen",0],
+      ["American History X",1998,8.5,"Crime|Drama",119,"Tony Kaye",0],
+      ["Dark City",1998,7.6,"Mystery|Sci-Fi|Thriller",100,"Alex Proyas",0],
+      ["Run Lola Run",1998,7.6,"Action|Crime|Thriller",80,"Tom Tykwer",0],
+      ["Rushmore",1998,7.6,"Comedy|Drama|Romance",93,"Wes Anderson",0],
+      ["Lock, Stock and Two Smoking Barrels",1998,8.1,"Comedy|Crime",107,"Guy Ritchie",0],
+      ["The Thin Red Line",1998,7.6,"Drama|War",170,"Terrence Malick",0],
+      ["Shakespeare in Love",1998,7.1,"Comedy|Drama|Romance",123,"John Madden",0],
+      ["A Bug's Life",1998,7.2,"Animation|Adventure|Comedy",95,"John Lasseter",0],
+      ["Mulan",1998,7.7,"Animation|Adventure|Musical",88,"Tony Bancroft",0],
+      ["The Prince of Egypt",1998,7.2,"Animation|Adventure|Drama",99,"Brenda Chapman",0],
+      ["Blade",1998,7.1,"Action|Horror|Sci-Fi",120,"Stephen Norrington",1],
+      ["Enemy of the State",1998,7.3,"Action|Thriller",132,"Tony Scott",0],
+      ["Out of Sight",1998,7.0,"Comedy|Crime|Romance",123,"Steven Soderbergh",0],
+      ["Pleasantville",1998,7.5,"Comedy|Drama|Fantasy",124,"Gary Ross",0],
+      ["Pi",1998,7.3,"Drama|Horror|Mystery",84,"Darren Aronofsky",0],
+      ["Following",1998,7.5,"Crime|Mystery|Thriller",69,"Christopher Nolan",0],
+      ["Fear and Loathing in Las Vegas",1998,7.5,"Adventure|Comedy|Drama",118,"Terry Gilliam",0],
+      ["Elizabeth",1998,7.4,"Biography|Drama|History",124,"Shekhar Kapur",1],
+      ["Rounders",1998,7.3,"Crime|Drama",121,"John Dahl",0],
+      ["The Negotiator",1998,7.3,"Action|Crime|Thriller",140,"F. Gary Gray",0],
+      ["There's Something About Mary",1998,7.1,"Comedy|Romance",119,"Bobby Farrelly",0],
+      ["Armageddon",1998,6.7,"Action|Adventure|Sci-Fi",151,"Michael Bay",0],
+      ["Deep Impact",1998,6.2,"Action|Drama|Sci-Fi",120,"Mimi Leder",0],
+      ["A Simple Plan",1998,7.5,"Crime|Drama|Thriller",121,"Sam Raimi",0],
+      ["Ronin",1998,7.2,"Action|Crime|Thriller",122,"John Frankenheimer",0],
+      ["Life Is Beautiful",1998,8.6,"Comedy|Drama|War",116,"Roberto Benigni",0],
+      ["Central Station",1998,8.0,"Drama",110,"Walter Salles",0],
+      ["The Celebration",1998,8.0,"Drama",105,"Thomas Vinterberg",0],
+      ["The Mask of Zorro",1998,6.8,"Action|Adventure|Romance",136,"Martin Campbell",1],
+      ["Rush Hour",1998,7.0,"Action|Comedy|Crime",98,"Brett Ratner",1],
+      ["Ever After: A Cinderella Story",1998,7.1,"Comedy|Drama|Romance",121,"Andy Tennant",0],
+      ["You've Got Mail",1998,6.7,"Comedy|Drama|Romance",119,"Nora Ephron",0],
+      ["The Parent Trap",1998,6.6,"Adventure|Comedy|Drama",128,"Nancy Meyers",0],
+      ["Patch Adams",1998,6.8,"Biography|Comedy|Drama",115,"Tom Shadyac",0],
+      ["Stepmom",1998,6.8,"Comedy|Drama",125,"Chris Columbus",0],
+      ["Practical Magic",1998,6.3,"Comedy|Drama|Fantasy",104,"Griffin Dunne",0],
+      ["Fallen",1998,7.0,"Crime|Fantasy|Horror",124,"Gregory Hoblit",0],
+      ["A Civil Action",1998,6.6,"Drama",115,"Steven Zaillian",0],
+      ["He Got Game",1998,6.9,"Drama|Sport",136,"Spike Lee",0],
+      ["Wild Things",1998,6.6,"Crime|Mystery|Thriller",108,"John McNaughton",1],
+      ["Ringu",1998,7.2,"Horror|Mystery",96,"Hideo Nakata",1],
+      ["Buffalo '66",1998,7.4,"Comedy|Crime|Drama",110,"Vincent Gallo",0],
+      // --- 1999 ---
+      ["The Matrix",1999,8.7,"Action|Sci-Fi",136,"Lana & Lilly Wachowski",1],
+      ["Fight Club",1999,8.8,"Drama|Thriller",139,"David Fincher",0],
+      ["The Sixth Sense",1999,8.2,"Drama|Mystery|Thriller",107,"M. Night Shyamalan",0],
+      ["The Green Mile",1999,8.6,"Crime|Drama|Fantasy",189,"Frank Darabont",0],
+      ["The Iron Giant",1999,8.1,"Animation|Action|Sci-Fi",86,"Brad Bird",0],
+      ["10 Things I Hate About You",1999,7.3,"Comedy|Romance",97,"Gil Junger",0],
+      ["Being John Malkovich",1999,7.7,"Comedy|Drama|Fantasy",113,"Spike Jonze",0],
+      ["Office Space",1999,7.6,"Comedy",89,"Mike Judge",0],
+      ["The Mummy",1999,7.1,"Action|Adventure|Fantasy",124,"Stephen Sommers",1],
+      ["American Beauty",1999,8.3,"Drama",122,"Sam Mendes",0],
+      ["Galaxy Quest",1999,7.4,"Comedy|Sci-Fi|Adventure",102,"Dean Parisot",0],
+      ["Magnolia",1999,8.0,"Drama",188,"Paul Thomas Anderson",0],
+      ["Eyes Wide Shut",1999,7.5,"Drama|Mystery|Thriller",159,"Stanley Kubrick",0],
+      ["The Insider",1999,7.8,"Biography|Drama|Thriller",157,"Michael Mann",0],
+      ["The Talented Mr. Ripley",1999,7.4,"Crime|Drama|Thriller",139,"Anthony Minghella",0],
+      ["The Virgin Suicides",1999,7.2,"Drama|Romance",97,"Sofia Coppola",0],
+      ["All About My Mother",1999,7.8,"Drama",101,"Pedro Almodóvar",0],
+      ["The Straight Story",1999,8.0,"Biography|Drama",112,"David Lynch",0],
+      ["Ghost Dog: The Way of the Samurai",1999,7.5,"Action|Crime|Drama",116,"Jim Jarmusch",0],
+      ["Sleepy Hollow",1999,7.3,"Fantasy|Horror|Mystery",105,"Tim Burton",0],
+      ["The Boondock Saints",1999,7.6,"Action|Thriller",108,"Troy Duffy",1],
+      ["Three Kings",1999,7.1,"Action|Adventure|Comedy",114,"David O. Russell",0],
+      ["October Sky",1999,7.8,"Biography|Drama",108,"Joe Johnston",0],
+      ["Girl, Interrupted",1999,7.3,"Biography|Drama",127,"James Mangold",0],
+      ["The Hurricane",1999,7.6,"Biography|Drama|Sport",146,"Norman Jewison",0],
+      ["Boys Don't Cry",1999,7.5,"Biography|Crime|Drama",118,"Kimberly Peirce",0],
+      ["Election",1999,7.3,"Comedy|Drama|Romance",103,"Alexander Payne",0],
+      ["Dogma",1999,7.3,"Adventure|Comedy|Drama",130,"Kevin Smith",0],
+      ["South Park: Bigger, Longer & Uncut",1999,7.7,"Animation|Comedy|Musical",81,"Trey Parker",0],
+      ["Notting Hill",1999,7.2,"Comedy|Drama|Romance",124,"Roger Michell",0],
+      ["Cruel Intentions",1999,6.8,"Drama|Romance",97,"Roger Kumble",1],
+      ["The Cider House Rules",1999,7.4,"Drama|Romance",126,"Lasse Hallström",0],
+      ["Audition",1999,7.1,"Drama|Horror|Mystery",115,"Takashi Miike",0],
+      ["The Blair Witch Project",1999,6.5,"Horror|Mystery",81,"Daniel Myrick",1],
+      ["Tarzan",1999,7.3,"Animation|Adventure|Comedy",88,"Chris Buck",0],
+      ["The Thirteenth Floor",1999,7.0,"Mystery|Sci-Fi|Thriller",100,"Josef Rusnak",0],
+      ["eXistenZ",1999,6.8,"Horror|Sci-Fi|Thriller",97,"David Cronenberg",0],
+      ["Bowfinger",1999,6.4,"Comedy",97,"Frank Oz",0],
+      ["Payback",1999,7.1,"Action|Crime|Drama",100,"Brian Helgeland",0],
+      ["Big Daddy",1999,6.4,"Comedy|Drama",93,"Dennis Dugan",0],
+      // --- 2000 ---
+      ["Memento",2000,8.4,"Mystery|Thriller",113,"Christopher Nolan",0],
+      ["Gladiator",2000,8.5,"Action|Drama|Adventure",155,"Ridley Scott",1],
+      ["Snatch",2000,8.2,"Comedy|Crime",102,"Guy Ritchie",0],
+      ["In the Mood for Love",2000,8.1,"Drama|Romance",98,"Wong Kar-wai",0],
+      ["Almost Famous",2000,7.9,"Comedy|Drama|Music",122,"Cameron Crowe",0],
+      ["Requiem for a Dream",2000,8.3,"Drama",102,"Darren Aronofsky",0],
+      ["Crouching Tiger, Hidden Dragon",2000,7.9,"Action|Adventure|Fantasy",120,"Ang Lee",1],
+      ["Amores Perros",2000,8.1,"Drama|Thriller",154,"Alejandro González Iñárritu",0],
+      ["Cast Away",2000,7.8,"Adventure|Drama",143,"Robert Zemeckis",0],
+      ["O Brother, Where Art Thou?",2000,7.7,"Adventure|Comedy|Crime",107,"Joel Coen",0],
+      ["American Psycho",2000,7.6,"Crime|Drama|Horror",102,"Mary Harron",1],
+      ["Erin Brockovich",2000,7.4,"Biography|Drama",131,"Steven Soderbergh",0],
+      ["Traffic",2000,7.6,"Crime|Drama|Thriller",147,"Steven Soderbergh",0],
+      ["Remember the Titans",2000,7.8,"Biography|Drama|Sport",113,"Boaz Yakin",0],
+      ["Unbreakable",2000,7.3,"Drama|Mystery|Sci-Fi",106,"M. Night Shyamalan",1],
+      ["Best in Show",2000,7.4,"Comedy",90,"Christopher Guest",0],
+      ["High Fidelity",2000,7.4,"Comedy|Drama|Music",113,"Stephen Frears",0],
+      ["Frequency",2000,7.4,"Crime|Drama|Sci-Fi",118,"Gregory Hoblit",0],
+      ["Billy Elliot",2000,7.7,"Drama|Music",110,"Stephen Daldry",0],
+      ["Chicken Run",2000,7.1,"Animation|Adventure|Comedy",84,"Peter Lord",1],
+      ["The Emperor's New Groove",2000,7.4,"Animation|Adventure|Comedy",78,"Mark Dindal",0],
+      ["Battle Royale",2000,7.5,"Action|Adventure|Drama",114,"Kinji Fukasaku",1],
+      ["X-Men",2000,7.3,"Action|Adventure|Sci-Fi",104,"Bryan Singer",1],
+      ["Final Destination",2000,6.7,"Horror|Thriller",98,"James Wong",1],
+      ["Pitch Black",2000,7.0,"Action|Horror|Sci-Fi",109,"David Twohy",1],
+      ["Meet the Parents",2000,7.0,"Comedy|Romance",108,"Jay Roach",1],
+      ["Chocolat",2000,7.3,"Drama|Romance",121,"Lasse Hallström",0],
+      ["Sexy Beast",2000,7.3,"Crime|Drama|Thriller",89,"Jonathan Glazer",0],
+      ["Yi Yi",2000,8.1,"Drama|Romance",173,"Edward Yang",0],
+      ["You Can Count on Me",2000,7.5,"Drama",111,"Kenneth Lonergan",0],
+      ["The Patriot",2000,7.2,"Action|Drama|History",165,"Roland Emmerich",0],
+      ["Finding Forrester",2000,7.3,"Drama",136,"Gus Van Sant",0],
+      ["Shadow of the Vampire",2000,6.9,"Drama|Horror",92,"E. Elias Merhige",0],
+      ["The Cell",2000,6.4,"Crime|Horror|Sci-Fi",107,"Tarsem Singh",0],
+      ["Gone in 60 Seconds",2000,6.5,"Action|Crime|Thriller",118,"Dominic Sena",0],
+      // --- 2001 ---
+      ["Spirited Away",2001,8.6,"Animation|Adventure|Fantasy",125,"Hayao Miyazaki",0],
+      ["The Lord of the Rings: The Fellowship of the Ring",2001,8.9,"Action|Adventure|Fantasy",178,"Peter Jackson",1],
+      ["Amélie",2001,8.3,"Comedy|Romance",122,"Jean-Pierre Jeunet",0],
+      ["Donnie Darko",2001,8.0,"Drama|Mystery|Sci-Fi",113,"Richard Kelly",0],
+      ["Shrek",2001,7.9,"Animation|Adventure|Comedy",90,"Andrew Adamson",1],
+      ["Monsters, Inc.",2001,8.1,"Animation|Comedy|Adventure",92,"Pete Docter",1],
+      ["Mulholland Drive",2001,7.9,"Drama|Mystery|Thriller",147,"David Lynch",0],
+      ["The Fast and the Furious",2001,6.8,"Action|Crime|Thriller",106,"Rob Cohen",1],
+      ["A Beautiful Mind",2001,8.2,"Biography|Drama",135,"Ron Howard",0],
+      ["The Royal Tenenbaums",2001,7.6,"Comedy|Drama",110,"Wes Anderson",0],
+      ["The Others",2001,7.6,"Horror|Mystery|Thriller",104,"Alejandro Amenábar",0],
+      ["Black Hawk Down",2001,7.7,"Action|Drama|History",144,"Ridley Scott",0],
+      ["Training Day",2001,7.7,"Crime|Drama|Thriller",122,"Antoine Fuqua",0],
+      ["Ocean's Eleven",2001,7.7,"Crime|Thriller",116,"Steven Soderbergh",1],
+      ["Harry Potter and the Sorcerer's Stone",2001,7.6,"Adventure|Family|Fantasy",152,"Chris Columbus",1],
+      ["Moulin Rouge!",2001,7.6,"Drama|Musical|Romance",127,"Baz Luhrmann",0],
+      ["Gosford Park",2001,7.2,"Comedy|Drama|Mystery",137,"Robert Altman",0],
+      ["Y tu mamá también",2001,7.7,"Drama",106,"Alfonso Cuarón",0],
+      ["In the Bedroom",2001,7.4,"Crime|Drama",130,"Todd Field",0],
+      ["Ghost World",2001,7.3,"Comedy|Drama",111,"Terry Zwigoff",0],
+      ["Waking Life",2001,7.7,"Animation|Drama|Fantasy",99,"Richard Linklater",0],
+      ["The Man Who Wasn't There",2001,7.5,"Crime|Drama",116,"Joel Coen",0],
+      ["Enemy at the Gates",2001,7.5,"Drama|History|War",131,"Jean-Jacques Annaud",0],
+      ["Blow",2001,7.5,"Biography|Crime|Drama",124,"Ted Demme",0],
+      ["A Knight's Tale",2001,6.9,"Action|Adventure|Romance",132,"Brian Helgeland",0],
+      ["Legally Blonde",2001,6.4,"Comedy|Romance",96,"Robert Luketic",1],
+      ["Super Troopers",2001,7.0,"Comedy|Crime|Mystery",100,"Jay Chandrasekhar",1],
+      ["Zoolander",2001,6.5,"Comedy",90,"Ben Stiller",1],
+      ["Atlantis: The Lost Empire",2001,6.9,"Animation|Action|Adventure",95,"Gary Trousdale",0],
+      ["Lagaan",2001,8.1,"Drama|Musical|Sport",224,"Ashutosh Gowariker",0],
+      ["No Man's Land",2001,7.9,"Comedy|Drama|War",98,"Danis Tanović",0],
+      ["Frailty",2001,7.2,"Crime|Drama|Horror",100,"Bill Paxton",0],
+      ["Spy Game",2001,7.1,"Action|Crime|Thriller",126,"Tony Scott",0],
+      ["Brotherhood of the Wolf",2001,7.0,"Action|Adventure|Drama",142,"Christophe Gans",0],
+      ["Bridget Jones's Diary",2001,6.8,"Comedy|Drama|Romance",97,"Sharon Maguire",1],
+      // --- 2002 ---
+      ["City of God",2002,8.6,"Crime|Drama",130,"Fernando Meirelles",0],
+      ["Catch Me If You Can",2002,8.1,"Crime|Drama",141,"Steven Spielberg",0],
+      ["28 Days Later",2002,7.5,"Horror|Sci-Fi|Thriller",113,"Danny Boyle",1],
+      ["The Bourne Identity",2002,7.9,"Action|Mystery|Thriller",119,"Doug Liman",1],
+      ["The Pianist",2002,8.5,"Biography|Drama|Music",150,"Roman Polanski",0],
+      ["Minority Report",2002,7.6,"Action|Crime|Sci-Fi",145,"Steven Spielberg",0],
+      ["Spider-Man",2002,7.4,"Action|Adventure|Sci-Fi",121,"Sam Raimi",1],
+      ["Gangs of New York",2002,7.5,"Crime|Drama",167,"Martin Scorsese",0],
+      ["Chicago",2002,7.2,"Comedy|Crime|Musical",113,"Rob Marshall",0],
+      ["Adaptation.",2002,7.7,"Comedy|Drama",115,"Spike Jonze",0],
+      ["Punch-Drunk Love",2002,7.3,"Comedy|Drama|Romance",95,"Paul Thomas Anderson",0],
+      ["Talk to Her",2002,7.9,"Drama|Mystery|Romance",112,"Pedro Almodóvar",0],
+      ["Road to Perdition",2002,7.7,"Crime|Drama|Thriller",117,"Sam Mendes",0],
+      ["The Hours",2002,7.5,"Drama|Romance",110,"Stephen Daldry",0],
+      ["About Schmidt",2002,7.1,"Comedy|Drama",125,"Alexander Payne",0],
+      ["Far from Heaven",2002,7.3,"Drama|Romance",107,"Todd Haynes",0],
+      ["25th Hour",2002,7.6,"Drama",135,"Spike Lee",0],
+      ["Ice Age",2002,7.5,"Animation|Adventure|Comedy",81,"Chris Wedge",1],
+      ["Lilo & Stitch",2002,7.3,"Animation|Adventure|Comedy",85,"Dean DeBlois",0],
+      ["Treasure Planet",2002,7.2,"Animation|Adventure|Sci-Fi",95,"Ron Clements",0],
+      ["Spirit: Stallion of the Cimarron",2002,7.2,"Animation|Adventure|Drama",83,"Kelly Asbury",0],
+      ["Hero",2002,7.9,"Action|Adventure|Drama",120,"Zhang Yimou",0],
+      ["Infernal Affairs",2002,8.0,"Action|Crime|Drama",101,"Andrew Lau",1],
+      ["Sympathy for Mr. Vengeance",2002,7.5,"Action|Crime|Drama",129,"Park Chan-wook",0],
+      ["Equilibrium",2002,7.3,"Action|Drama|Sci-Fi",107,"Kurt Wimmer",0],
+      ["Signs",2002,6.8,"Drama|Mystery|Sci-Fi",106,"M. Night Shyamalan",0],
+      ["Insomnia",2002,7.2,"Drama|Mystery|Thriller",118,"Christopher Nolan",0],
+      ["Bowling for Columbine",2002,8.0,"Documentary|Crime|Drama",120,"Michael Moore",0],
+      ["Bend It Like Beckham",2002,6.7,"Comedy|Drama|Romance",112,"Gurinder Chadha",0],
+      ["Bloody Sunday",2002,7.6,"Drama|History|War",107,"Paul Greengrass",0],
+      ["Irreversible",2002,7.3,"Crime|Drama|Mystery",97,"Gaspar Noé",0],
+      ["The Count of Monte Cristo",2002,7.7,"Action|Adventure|Drama",131,"Kevin Reynolds",0],
+      ["My Big Fat Greek Wedding",2002,6.6,"Comedy|Drama|Romance",95,"Joel Zwick",1],
+      ["About a Boy",2002,7.1,"Comedy|Drama|Romance",101,"Chris Weitz",0],
+      ["Frida",2002,7.3,"Biography|Drama|Romance",123,"Julie Taymor",0],
+      ["Panic Room",2002,6.8,"Crime|Drama|Thriller",112,"David Fincher",0],
+      ["Dog Soldiers",2002,6.8,"Action|Fantasy|Horror",105,"Neil Marshall",0],
+      // --- 2003 ---
+      ["Oldboy",2003,8.3,"Action|Drama|Mystery",120,"Park Chan-wook",0],
+      ["Pirates of the Caribbean: The Curse of the Black Pearl",2003,8.1,"Action|Adventure|Fantasy",143,"Gore Verbinski",1],
+      ["Lost in Translation",2003,7.7,"Comedy|Drama|Romance",102,"Sofia Coppola",0],
+      ["Finding Nemo",2003,8.2,"Animation|Adventure|Comedy",100,"Andrew Stanton",1],
+      ["Kill Bill: Vol. 1",2003,8.2,"Action|Crime|Thriller",111,"Quentin Tarantino",1],
+      ["Memories of Murder",2003,8.1,"Crime|Drama|Mystery",132,"Bong Joon-ho",0],
+      ["Big Fish",2003,8.0,"Adventure|Drama|Fantasy",125,"Tim Burton",0],
+      ["Mystic River",2003,7.9,"Crime|Drama|Mystery",138,"Clint Eastwood",0],
+      ["Master and Commander: The Far Side of the World",2003,7.5,"Action|Adventure|Drama",138,"Peter Weir",0],
+      ["The Last Samurai",2003,7.8,"Action|Drama",154,"Edward Zwick",0],
+      ["Dogville",2003,8.0,"Crime|Drama",178,"Lars von Trier",0],
+      ["Elephant",2003,7.1,"Crime|Drama",81,"Gus Van Sant",0],
+      ["Love Actually",2003,7.6,"Comedy|Drama|Romance",135,"Richard Curtis",0],
+      ["School of Rock",2003,7.2,"Comedy|Music",109,"Richard Linklater",0],
+      ["Elf",2003,7.1,"Adventure|Comedy|Family",97,"Jon Favreau",0],
+      ["Tokyo Godfathers",2003,7.8,"Animation|Adventure|Comedy",92,"Satoshi Kon",0],
+      ["Spring, Summer, Fall, Winter... and Spring",2003,8.0,"Drama|Romance",103,"Kim Ki-duk",0],
+      ["The Triplets of Belleville",2003,7.7,"Animation|Comedy|Drama",80,"Sylvain Chomet",0],
+      ["Brother Bear",2003,6.9,"Animation|Adventure|Comedy",85,"Aaron Blaise",0],
+      ["21 Grams",2003,7.6,"Crime|Drama|Thriller",124,"Alejandro González Iñárritu",0],
+      ["The Station Agent",2003,7.6,"Comedy|Drama",89,"Tom McCarthy",0],
+      ["Cold Mountain",2003,7.2,"Adventure|Drama|Romance",154,"Anthony Minghella",0],
+      ["Seabiscuit",2003,7.3,"Drama|History|Sport",140,"Gary Ross",0],
+      ["Secondhand Lions",2003,7.5,"Comedy|Drama|Family",109,"Tim McCanlies",0],
+      ["Identity",2003,7.3,"Mystery|Thriller",90,"James Mangold",0],
+      ["A Tale of Two Sisters",2003,7.1,"Drama|Horror|Mystery",114,"Kim Jee-woon",0],
+      ["Touching the Void",2003,8.0,"Documentary|Adventure|Drama",106,"Kevin Macdonald",0],
+      ["American Splendor",2003,7.4,"Biography|Comedy|Drama",101,"Shari Springer Berman",0],
+      ["In America",2003,7.7,"Drama",105,"Jim Sheridan",0],
+      ["House of Sand and Fog",2003,7.5,"Crime|Drama",126,"Vadim Perelman",0],
+      ["The Cooler",2003,6.9,"Drama|Romance",101,"Wayne Kramer",0],
+      ["Shattered Glass",2003,7.1,"Biography|Drama|History",94,"Billy Ray",0],
+      ["Matchstick Men",2003,7.3,"Comedy|Crime|Drama",116,"Ridley Scott",0],
+      ["The Italian Job",2003,7.0,"Action|Crime|Thriller",111,"F. Gary Gray",0],
+      ["Monster",2003,7.3,"Biography|Crime|Drama",109,"Patty Jenkins",0],
+      // --- 2004 ---
+      ["Eternal Sunshine of the Spotless Mind",2004,8.3,"Drama|Romance|Sci-Fi",108,"Michel Gondry",0],
+      ["Shaun of the Dead",2004,7.9,"Comedy|Horror",99,"Edgar Wright",0],
+      ["The Incredibles",2004,8.0,"Animation|Action|Adventure",115,"Brad Bird",1],
+      ["Saw",2004,7.6,"Horror|Mystery|Thriller",103,"James Wan",1],
+      ["Howl's Moving Castle",2004,8.2,"Animation|Adventure|Fantasy",119,"Hayao Miyazaki",0],
+      ["Collateral",2004,7.5,"Action|Crime|Thriller",120,"Michael Mann",0],
+      ["Sideways",2004,7.5,"Comedy|Drama|Romance",127,"Alexander Payne",0],
+      ["Million Dollar Baby",2004,8.1,"Drama|Sport",132,"Clint Eastwood",0],
+      ["Hotel Rwanda",2004,8.1,"Biography|Drama|History",121,"Terry George",0],
+      ["Downfall",2004,8.2,"Biography|Drama|History",156,"Oliver Hirschbiegel",0],
+      ["The Aviator",2004,7.5,"Biography|Drama",170,"Martin Scorsese",0],
+      ["Ray",2004,7.7,"Biography|Drama|Music",152,"Taylor Hackford",0],
+      ["Finding Neverland",2004,7.7,"Biography|Drama|Family",106,"Marc Forster",0],
+      ["The Machinist",2004,7.6,"Drama|Thriller",101,"Brad Anderson",0],
+      ["The Butterfly Effect",2004,7.6,"Drama|Sci-Fi|Thriller",113,"Eric Bress",1],
+      ["The Life Aquatic with Steve Zissou",2004,7.2,"Action|Adventure|Comedy",119,"Wes Anderson",0],
+      ["The Terminal",2004,7.4,"Comedy|Drama|Romance",128,"Steven Spielberg",0],
+      ["Man on Fire",2004,7.7,"Action|Crime|Drama",146,"Tony Scott",0],
+      ["Layer Cake",2004,7.3,"Action|Crime|Drama",105,"Matthew Vaughn",0],
+      ["The Notebook",2004,7.8,"Drama|Romance",123,"Nick Cassavetes",0],
+      ["Mean Girls",2004,7.1,"Comedy",97,"Mark Waters",0],
+      ["Napoleon Dynamite",2004,6.9,"Comedy",96,"Jared Hess",0],
+      ["Anchorman: The Legend of Ron Burgundy",2004,7.1,"Comedy",94,"Adam McKay",1],
+      ["Dodgeball: A True Underdog Story",2004,6.7,"Comedy|Sport",92,"Rawson Marshall Thurber",0],
+      ["Harold & Kumar Go to White Castle",2004,7.0,"Adventure|Comedy",88,"Danny Leiner",1],
+      ["Team America: World Police",2004,7.2,"Action|Comedy|Musical",98,"Trey Parker",0],
+      ["Kung Fu Hustle",2004,7.7,"Action|Comedy|Fantasy",99,"Stephen Chow",0],
+      ["House of Flying Daggers",2004,7.5,"Action|Adventure|Drama",119,"Zhang Yimou",0],
+      ["The Sea Inside",2004,8.0,"Biography|Drama",125,"Alejandro Amenábar",0],
+      ["The Chorus",2004,7.8,"Drama|Music",97,"Christophe Barratier",0],
+      ["Head-On",2004,7.9,"Drama|Romance",121,"Fatih Akin",0],
+      ["A Very Long Engagement",2004,7.6,"Drama|Mystery|Romance",133,"Jean-Pierre Jeunet",0],
+      ["Nobody Knows",2004,8.0,"Drama",141,"Hirokazu Kore-eda",0],
+      ["Primer",2004,6.7,"Drama|Sci-Fi|Thriller",77,"Shane Carruth",0],
+      ["Dead Man's Shoes",2004,7.5,"Crime|Drama|Thriller",90,"Shane Meadows",0],
+      ["Friday Night Lights",2004,7.2,"Action|Drama|Sport",118,"Peter Berg",0],
+      ["National Treasure",2004,6.9,"Action|Adventure|Mystery",131,"Jon Turteltaub",1],
+      ["I, Robot",2004,7.1,"Action|Mystery|Sci-Fi",115,"Alex Proyas",0],
+      ["The Day After Tomorrow",2004,6.5,"Action|Adventure|Sci-Fi",124,"Roland Emmerich",0],
+      ["Crash",2004,7.7,"Crime|Drama|Thriller",112,"Paul Haggis",0],
+      ["Vera Drake",2004,7.6,"Crime|Drama",125,"Mike Leigh",0],
+      ["Garden State",2004,7.4,"Comedy|Drama|Romance",102,"Zach Braff",0],
+      ["Swades",2004,8.2,"Drama|Musical",189,"Ashutosh Gowariker",0],
+      // --- 2005 ---
+      ["Batman Begins",2005,8.2,"Action|Crime|Drama",140,"Christopher Nolan",1],
+      ["Pride & Prejudice",2005,7.8,"Drama|Romance",129,"Joe Wright",0],
+      ["Kiss Kiss Bang Bang",2005,7.5,"Comedy|Crime|Mystery",103,"Shane Black",0],
+      ["V for Vendetta",2005,8.1,"Action|Drama|Sci-Fi",132,"James McTeigue",0],
+      ["The Descent",2005,7.2,"Adventure|Horror|Thriller",99,"Neil Marshall",1],
+      ["Brokeback Mountain",2005,7.7,"Drama|Romance",134,"Ang Lee",0],
+      ["Sin City",2005,8.0,"Crime|Thriller",124,"Robert Rodriguez",1],
+      ["A History of Violence",2005,7.4,"Action|Crime|Drama",96,"David Cronenberg",0],
+      ["Munich",2005,7.5,"Action|Drama|History",164,"Steven Spielberg",0],
+      ["Good Night, and Good Luck.",2005,7.4,"Biography|Drama|History",93,"George Clooney",0],
+      ["Capote",2005,7.3,"Biography|Crime|Drama",114,"Bennett Miller",0],
+      ["Walk the Line",2005,7.8,"Biography|Drama|Music",136,"James Mangold",0],
+      ["Cinderella Man",2005,8.0,"Biography|Drama|Sport",144,"Ron Howard",0],
+      ["Lord of War",2005,7.6,"Crime|Drama",122,"Andrew Niccol",0],
+      ["Match Point",2005,7.6,"Drama|Romance|Thriller",124,"Woody Allen",0],
+      ["The Constant Gardener",2005,7.3,"Drama|Mystery|Romance",129,"Fernando Meirelles",0],
+      ["Syriana",2005,6.9,"Drama|Thriller",128,"Stephen Gaghan",0],
+      ["Thank You for Smoking",2005,7.5,"Comedy|Drama",92,"Jason Reitman",0],
+      ["Brick",2005,7.2,"Crime|Drama|Mystery",110,"Rian Johnson",0],
+      ["The Squid and the Whale",2005,7.3,"Comedy|Drama",81,"Noah Baumbach",0],
+      ["The New World",2005,6.7,"Biography|Drama|History",135,"Terrence Malick",0],
+      ["Serenity",2005,7.8,"Action|Adventure|Sci-Fi",119,"Joss Whedon",0],
+      ["Constantine",2005,7.0,"Action|Fantasy|Horror",121,"Francis Lawrence",0],
+      ["Corpse Bride",2005,7.4,"Animation|Drama|Fantasy",77,"Tim Burton",0],
+      ["Wallace & Gromit: The Curse of the Were-Rabbit",2005,7.5,"Animation|Adventure|Comedy",85,"Nick Park",0],
+      ["Madagascar",2005,6.9,"Animation|Adventure|Comedy",86,"Eric Darnell",1],
+      ["The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",2005,6.9,"Adventure|Family|Fantasy",143,"Andrew Adamson",1],
+      ["King Kong",2005,7.2,"Action|Adventure|Romance",187,"Peter Jackson",0],
+      ["War of the Worlds",2005,6.5,"Action|Adventure|Sci-Fi",116,"Steven Spielberg",0],
+      ["Caché",2005,7.3,"Drama|Mystery|Thriller",117,"Michael Haneke",0],
+      ["The Proposition",2005,7.3,"Crime|Drama|Western",104,"John Hillcoat",0],
+      ["The 40-Year-Old Virgin",2005,7.1,"Comedy|Romance",116,"Judd Apatow",0],
+      ["Wedding Crashers",2005,7.0,"Comedy|Romance",119,"David Dobkin",0],
+      ["Hustle & Flow",2005,7.3,"Crime|Drama|Music",116,"Craig Brewer",0],
+      ["Jarhead",2005,7.0,"Biography|Drama|War",125,"Sam Mendes",0],
+      ["Coach Carter",2005,7.3,"Biography|Drama|Sport",136,"Thomas Carter",0],
+      ["The Exorcism of Emily Rose",2005,6.7,"Drama|Horror|Thriller",119,"Scott Derrickson",0],
+      ["Hard Candy",2005,7.0,"Drama|Thriller",104,"David Slade",0],
+      ["Sympathy for Lady Vengeance",2005,7.5,"Crime|Drama|Thriller",115,"Park Chan-wook",0],
+      ["March of the Penguins",2005,7.5,"Documentary",80,"Luc Jacquet",0],
+      // --- 2006 ---
+      ["The Departed",2006,8.5,"Crime|Drama|Thriller",151,"Martin Scorsese",0],
+      ["The Prestige",2006,8.5,"Drama|Mystery|Sci-Fi",130,"Christopher Nolan",0],
+      ["Pan's Labyrinth",2006,8.2,"Drama|Fantasy|War",118,"Guillermo del Toro",0],
+      ["Children of Men",2006,7.9,"Action|Drama|Sci-Fi",109,"Alfonso Cuarón",0],
+      ["Little Miss Sunshine",2006,7.8,"Comedy|Drama",101,"Jonathan Dayton",0],
+      ["The Lives of Others",2006,8.4,"Drama|Mystery|Thriller",137,"Florian Henckel von Donnersmarck",0],
+      ["Blood Diamond",2006,8.0,"Adventure|Drama|Thriller",143,"Edward Zwick",0],
+      ["The Pursuit of Happyness",2006,8.0,"Biography|Drama",117,"Gabriele Muccino",0],
+      ["Apocalypto",2006,7.8,"Action|Adventure|Drama",139,"Mel Gibson",0],
+      ["300",2006,7.6,"Action|Drama",117,"Zack Snyder",1],
+      ["Babel",2006,7.5,"Drama",143,"Alejandro González Iñárritu",0],
+      ["The Queen",2006,7.3,"Biography|Drama|History",103,"Stephen Frears",0],
+      ["The Last King of Scotland",2006,7.6,"Biography|Drama|History",123,"Kevin Macdonald",0],
+      ["Little Children",2006,7.5,"Drama|Romance",136,"Todd Field",0],
+      ["Notes on a Scandal",2006,7.4,"Crime|Drama|Thriller",92,"Richard Eyre",0],
+      ["Half Nelson",2006,7.1,"Drama",106,"Ryan Fleck",0],
+      ["The Fall",2006,7.8,"Adventure|Drama|Fantasy",117,"Tarsem Singh",0],
+      ["The Fountain",2006,7.1,"Drama|Mystery|Romance",96,"Darren Aronofsky",0],
+      ["A Scanner Darkly",2006,7.0,"Animation|Comedy|Crime",100,"Richard Linklater",0],
+      ["The Host",2006,7.1,"Action|Drama|Horror",120,"Bong Joon-ho",0],
+      ["Paprika",2006,7.7,"Animation|Crime|Drama",90,"Satoshi Kon",0],
+      ["Cars",2006,7.2,"Animation|Adventure|Comedy",117,"John Lasseter",1],
+      ["Happy Feet",2006,6.4,"Animation|Adventure|Comedy",108,"George Miller",1],
+      ["Monster House",2006,6.7,"Animation|Comedy|Family",91,"Gil Kenan",0],
+      ["Borat",2006,7.4,"Comedy",84,"Larry Charles",1],
+      ["The Devil Wears Prada",2006,6.9,"Comedy|Drama",109,"David Frankel",0],
+      ["Stranger Than Fiction",2006,7.5,"Comedy|Drama|Fantasy",113,"Marc Forster",0],
+      ["The Illusionist",2006,7.5,"Drama|Fantasy|Mystery",110,"Neil Burger",0],
+      ["Inside Man",2006,7.6,"Crime|Drama|Mystery",129,"Spike Lee",0],
+      ["Lucky Number Slevin",2006,7.7,"Crime|Drama|Thriller",110,"Paul McGuigan",0],
+      ["Letters from Iwo Jima",2006,7.8,"Action|Adventure|Drama",141,"Clint Eastwood",0],
+      ["Flags of Our Fathers",2006,7.1,"Action|Drama|History",135,"Clint Eastwood",0],
+      ["United 93",2006,7.6,"Action|Crime|Drama",111,"Paul Greengrass",0],
+      ["Rescue Dawn",2006,7.3,"Adventure|Biography|Drama",120,"Werner Herzog",0],
+      ["Talladega Nights: The Ballad of Ricky Bobby",2006,6.6,"Comedy|Sport",108,"Adam McKay",0],
+      ["Idiocracy",2006,6.5,"Adventure|Comedy|Sci-Fi",84,"Mike Judge",0],
+      ["Crank",2006,6.9,"Action|Crime|Thriller",88,"Mark Neveldine",1],
+      ["Rang De Basanti",2006,8.1,"Comedy|Crime|Drama",167,"Rakeysh Omprakash Mehra",0],
+      ["Volver",2006,7.6,"Comedy|Drama",121,"Pedro Almodóvar",0],
+      ["4 Months, 3 Weeks and 2 Days",2007,7.9,"Drama",113,"Cristian Mungiu",0],
+      // --- 2007 ---
+      ["No Country for Old Men",2007,8.2,"Crime|Drama|Thriller",122,"Joel & Ethan Coen",0],
+      ["There Will Be Blood",2007,8.2,"Drama",158,"Paul Thomas Anderson",0],
+      ["Zodiac",2007,7.7,"Crime|Drama|Mystery",157,"David Fincher",0],
+      ["Ratatouille",2007,8.1,"Animation|Adventure|Comedy",111,"Brad Bird",0],
+      ["Superbad",2007,7.6,"Comedy",113,"Greg Mottola",0],
+      ["Hot Fuzz",2007,7.8,"Action|Comedy|Mystery",121,"Edgar Wright",0],
+      ["Into the Wild",2007,8.1,"Adventure|Biography|Drama",148,"Sean Penn",0],
+      ["The Assassination of Jesse James by the Coward Robert Ford",2007,7.5,"Biography|Crime|Drama",160,"Andrew Dominik",0],
+      ["Michael Clayton",2007,7.2,"Crime|Drama|Thriller",119,"Tony Gilroy",0],
+      ["Atonement",2007,7.8,"Drama|Mystery|Romance",123,"Joe Wright",0],
+      ["Juno",2007,7.5,"Comedy|Drama",96,"Jason Reitman",0],
+      ["American Gangster",2007,7.8,"Biography|Crime|Drama",157,"Ridley Scott",0],
+      ["Eastern Promises",2007,7.6,"Crime|Drama|Thriller",100,"David Cronenberg",0],
+      ["Gone Baby Gone",2007,7.6,"Crime|Drama|Mystery",114,"Ben Affleck",0],
+      ["3:10 to Yuma",2007,7.6,"Action|Crime|Drama",122,"James Mangold",0],
+      ["The Diving Bell and the Butterfly",2007,8.0,"Biography|Drama",112,"Julian Schnabel",0],
+      ["Once",2007,7.8,"Drama|Music|Romance",86,"John Carney",0],
+      ["Lars and the Real Girl",2007,7.3,"Comedy|Drama|Romance",106,"Craig Gillespie",0],
+      ["The Darjeeling Limited",2007,7.2,"Adventure|Comedy|Drama",91,"Wes Anderson",0],
+      ["Before the Devil Knows You're Dead",2007,7.3,"Crime|Drama|Thriller",117,"Sidney Lumet",0],
+      ["Persepolis",2007,8.0,"Animation|Biography|Drama",96,"Marjane Satrapi",0],
+      ["I Am Legend",2007,7.2,"Action|Drama|Sci-Fi",101,"Francis Lawrence",0],
+      ["Sunshine",2007,7.2,"Sci-Fi|Thriller",107,"Danny Boyle",0],
+      ["Stardust",2007,7.6,"Adventure|Family|Fantasy",127,"Matthew Vaughn",0],
+      ["Enchanted",2007,7.1,"Animation|Comedy|Family",107,"Kevin Lima",1],
+      ["Sweeney Todd: The Demon Barber of Fleet Street",2007,7.3,"Drama|Horror|Musical",116,"Tim Burton",0],
+      ["The Mist",2007,7.1,"Horror|Sci-Fi|Thriller",126,"Frank Darabont",0],
+      ["[REC]",2007,7.4,"Horror|Mystery|Thriller",78,"Jaume Balagueró",1],
+      ["The Orphanage",2007,7.4,"Drama|Horror|Mystery",105,"J.A. Bayona",0],
+      ["Timecrimes",2007,7.1,"Horror|Mystery|Sci-Fi",92,"Nacho Vigalondo",0],
+      ["Transformers",2007,7.0,"Action|Adventure|Sci-Fi",144,"Michael Bay",1],
+      ["Taken",2007,7.8,"Action|Crime|Thriller",90,"Pierre Morel",1],
+      ["Charlie Wilson's War",2007,7.0,"Biography|Comedy|Drama",102,"Mike Nichols",0],
+      ["The Savages",2007,7.1,"Comedy|Drama",114,"Tamara Jenkins",0],
+      ["The Visitor",2007,7.6,"Drama",104,"Tom McCarthy",0],
+      ["Knocked Up",2007,6.9,"Comedy|Romance",129,"Judd Apatow",0],
+      ["Walk Hard: The Dewey Cox Story",2007,6.9,"Comedy|Music",96,"Jake Kasdan",0],
+      ["Control",2007,7.6,"Biography|Drama|Music",122,"Anton Corbijn",0],
+      ["Taare Zameen Par",2007,8.3,"Drama|Family",165,"Aamir Khan",0],
+      // --- 2008 ---
+      ["Iron Man",2008,7.9,"Action|Adventure|Sci-Fi",126,"Jon Favreau",1],
+      ["WALL·E",2008,8.4,"Animation|Adventure|Sci-Fi",98,"Andrew Stanton",0],
+      ["Slumdog Millionaire",2008,8.0,"Drama|Romance",120,"Danny Boyle",0],
+      ["In Bruges",2008,7.9,"Comedy|Crime|Drama",107,"Martin McDonagh",0],
+      ["Cloverfield",2008,7.0,"Action|Horror|Sci-Fi",85,"Matt Reeves",1],
+      ["Let the Right One In",2008,7.8,"Drama|Horror|Romance",114,"Tomas Alfredson",0],
+      ["The Wrestler",2008,7.9,"Drama|Sport",109,"Darren Aronofsky",0],
+      ["Gran Torino",2008,8.1,"Drama",116,"Clint Eastwood",0],
+      ["The Curious Case of Benjamin Button",2008,7.8,"Drama|Fantasy|Romance",166,"David Fincher",0],
+      ["Milk",2008,7.5,"Biography|Drama",128,"Gus Van Sant",0],
+      ["Frost/Nixon",2008,7.7,"Biography|Drama|History",122,"Ron Howard",0],
+      ["The Reader",2008,7.6,"Drama|Romance",124,"Stephen Daldry",0],
+      ["Revolutionary Road",2008,7.3,"Drama|Romance",119,"Sam Mendes",0],
+      ["Doubt",2008,7.5,"Drama|Mystery",104,"John Patrick Shanley",0],
+      ["Changeling",2008,7.7,"Biography|Crime|Drama",141,"Clint Eastwood",0],
+      ["Tropic Thunder",2008,7.1,"Action|Comedy|War",107,"Ben Stiller",0],
+      ["Kung Fu Panda",2008,7.6,"Animation|Action|Adventure",92,"Mark Osborne",1],
+      ["Bolt",2008,6.8,"Animation|Adventure|Comedy",96,"Byron Howard",0],
+      ["Ponyo",2008,7.6,"Animation|Adventure|Comedy",101,"Hayao Miyazaki",0],
+      ["Waltz with Bashir",2008,8.0,"Animation|Biography|Drama",90,"Ari Folman",0],
+      ["Twilight",2008,5.3,"Drama|Fantasy|Romance",122,"Catherine Hardwicke",1].map ? null : null,
+      ["Man on Wire",2008,7.7,"Documentary|Biography|Crime",94,"James Marsh",0],
+      ["Dear Zachary: A Letter to a Son About His Father",2008,8.5,"Documentary|Biography|Crime",95,"Kurt Kuenne",0],
+      ["Synecdoche, New York",2008,7.5,"Drama",124,"Charlie Kaufman",0],
+      ["Rachel Getting Married",2008,6.7,"Drama|Romance",113,"Jonathan Demme",0],
+      ["Burn After Reading",2008,7.0,"Comedy|Crime|Drama",96,"Joel & Ethan Coen",0],
+      ["Pineapple Express",2008,6.9,"Action|Comedy|Crime",111,"David Gordon Green",0],
+      ["Step Brothers",2008,6.9,"Comedy",98,"Adam McKay",0],
+      ["Forgetting Sarah Marshall",2008,7.1,"Comedy|Drama|Romance",111,"Nicholas Stoller",0],
+      ["Vicky Cristina Barcelona",2008,7.1,"Comedy|Drama|Romance",96,"Woody Allen",0],
+      ["The Boy in the Striped Pyjamas",2008,7.7,"Drama|War",94,"Mark Herman",0],
+      ["RocknRolla",2008,7.2,"Action|Crime|Thriller",114,"Guy Ritchie",0],
+      ["Ip Man",2008,8.0,"Action|Biography|Drama",106,"Wilson Yip",1],
+      ["Departures",2008,8.0,"Drama|Music",130,"Yōjirō Takita",0],
+      ["Gomorrah",2008,7.0,"Crime|Drama",137,"Matteo Garrone",0],
+      ["The Class",2008,7.5,"Drama",128,"Laurent Cantet",0],
+      ["Hunger",2008,7.5,"Biography|Drama",96,"Steve McQueen",0],
+      ["The Hurt Locker",2008,7.5,"Drama|Thriller|War",131,"Kathryn Bigelow",0],
+      ["Defiance",2008,7.1,"Action|Drama|History",137,"Edward Zwick",0],
+      ["Mamma Mia!",2008,6.5,"Comedy|Musical|Romance",108,"Phyllida Lloyd",1],
+      ["The Chaser",2008,7.8,"Action|Crime|Drama",125,"Na Hong-jin",0],
+      ["Martyrs",2008,7.0,"Horror",99,"Pascal Laugier",0],
+      // --- 2009 ---
+      ["Inglourious Basterds",2009,8.4,"Adventure|Drama|War",153,"Quentin Tarantino",0],
+      ["Up",2009,8.3,"Animation|Adventure|Comedy",96,"Pete Docter",0],
+      ["District 9",2009,7.9,"Action|Sci-Fi|Thriller",112,"Neill Blomkamp",0],
+      ["Avatar",2009,7.9,"Action|Adventure|Sci-Fi",162,"James Cameron",1],
+      ["Moon",2009,7.8,"Drama|Mystery|Sci-Fi",97,"Duncan Jones",0],
+      ["(500) Days of Summer",2009,7.7,"Comedy|Drama|Romance",95,"Marc Webb",0],
+      ["Zombieland",2009,7.5,"Action|Comedy|Horror",88,"Ruben Fleischer",1],
+      ["Fantastic Mr. Fox",2009,7.9,"Animation|Adventure|Comedy",87,"Wes Anderson",0],
+      ["Coraline",2009,7.8,"Animation|Fantasy|Horror",100,"Henry Selick",0],
+      ["Up in the Air",2009,7.4,"Comedy|Drama|Romance",109,"Jason Reitman",0],
+      ["A Serious Man",2009,7.0,"Comedy|Drama",106,"Joel & Ethan Coen",0],
+      ["Precious",2009,7.3,"Drama",110,"Lee Daniels",0],
+      ["An Education",2009,7.3,"Drama",100,"Lone Scherfig",0],
+      ["The Secret in Their Eyes",2009,8.2,"Drama|Mystery|Romance",129,"Juan José Campanella",0],
+      ["The White Ribbon",2009,7.8,"Drama|History|Mystery",144,"Michael Haneke",0],
+      ["A Prophet",2009,7.8,"Crime|Drama",155,"Jacques Audiard",0],
+      ["Mary and Max",2009,8.1,"Animation|Comedy|Drama",92,"Adam Elliot",0],
+      ["The Secret of Kells",2009,7.5,"Animation|Adventure|Family",75,"Tomm Moore",0],
+      ["The Princess and the Frog",2009,7.1,"Animation|Adventure|Comedy",97,"Ron Clements",0],
+      ["The Hangover",2009,7.7,"Comedy",100,"Todd Phillips",1],
+      ["Sherlock Holmes",2009,7.6,"Action|Adventure|Mystery",128,"Guy Ritchie",1],
+      ["Watchmen",2009,7.6,"Action|Drama|Mystery",162,"Zack Snyder",0],
+      ["Star Trek",2009,7.9,"Action|Adventure|Sci-Fi",127,"J.J. Abrams",1],
+      ["The Blind Side",2009,7.6,"Biography|Drama|Sport",129,"John Lee Hancock",0],
+      ["Crazy Heart",2009,7.2,"Drama|Music|Romance",112,"Scott Cooper",0],
+      ["Invictus",2009,7.3,"Biography|Drama|History",134,"Clint Eastwood",0],
+      ["The Road",2009,7.2,"Drama|Sci-Fi",111,"John Hillcoat",0],
+      ["Mr. Nobody",2009,7.8,"Drama|Fantasy|Romance",141,"Jaco Van Dormael",0],
+      ["Mother",2009,7.7,"Crime|Drama|Mystery",129,"Bong Joon-ho",0],
+      ["3 Idiots",2009,8.4,"Comedy|Drama",170,"Rajkumar Hirani",0],
+      ["The Cove",2009,8.4,"Documentary",92,"Louie Psihoyos",0],
+      ["Dogtooth",2009,7.2,"Drama|Thriller",97,"Yorgos Lanthimos",0],
+      ["Enter the Void",2009,7.2,"Drama|Fantasy",161,"Gaspar Noé",0],
+      ["Black Dynamite",2009,7.4,"Action|Comedy",84,"Scott Sanders",0],
+      ["Law Abiding Citizen",2009,7.4,"Action|Crime|Drama",109,"F. Gary Gray",0],
+      ["Drag Me to Hell",2009,6.6,"Horror",99,"Sam Raimi",0],
+      ["Triangle",2009,6.9,"Fantasy|Mystery|Sci-Fi",99,"Christopher Smith",0],
+      ["In the Loop",2009,7.4,"Comedy",106,"Armando Iannucci",0],
+      ["A Single Man",2009,7.5,"Drama|Romance",99,"Tom Ford",0],
+      ["Bright Star",2009,7.0,"Biography|Drama|Romance",119,"Jane Campion",0],
+      // --- 2010 ---
+      ["Inception",2010,8.8,"Action|Adventure|Sci-Fi",148,"Christopher Nolan",0],
+      ["The Social Network",2010,7.8,"Drama",120,"David Fincher",0],
+      ["Shutter Island",2010,8.2,"Mystery|Thriller",138,"Martin Scorsese",0],
+      ["Black Swan",2010,8.0,"Drama|Thriller",108,"Darren Aronofsky",0],
+      ["How to Train Your Dragon",2010,8.1,"Animation|Action|Adventure",98,"Dean DeBlois",1],
+      ["Scott Pilgrim vs. the World",2010,7.5,"Action|Comedy|Romance",112,"Edgar Wright",0],
+      ["Despicable Me",2010,7.6,"Animation|Comedy",95,"Pierre Coffin",1],
+      ["The King's Speech",2010,8.0,"Biography|Drama|History",118,"Tom Hooper",0],
+      ["True Grit",2010,7.6,"Drama|Western",110,"Joel & Ethan Coen",0],
+      ["The Fighter",2010,7.8,"Biography|Drama|Sport",116,"David O. Russell",0],
+      ["127 Hours",2010,7.5,"Biography|Drama",94,"Danny Boyle",0],
+      ["The Town",2010,7.5,"Crime|Drama|Thriller",125,"Ben Affleck",0],
+      ["Winter's Bone",2010,7.1,"Crime|Drama|Mystery",100,"Debra Granik",0],
+      ["The Kids Are All Right",2010,7.0,"Comedy|Drama|Romance",106,"Lisa Cholodenko",0],
+      ["Blue Valentine",2010,7.3,"Drama|Romance",112,"Derek Cianfrance",0],
+      ["Tangled",2010,7.7,"Animation|Adventure|Comedy",100,"Nathan Greno",0],
+      ["Megamind",2010,7.3,"Animation|Action|Comedy",95,"Tom McGrath",0],
+      ["Kick-Ass",2010,7.6,"Action|Comedy|Crime",117,"Matthew Vaughn",1],
+      ["RED",2010,7.0,"Action|Comedy|Crime",111,"Robert Schwentke",1],
+      ["Unstoppable",2010,6.8,"Action|Thriller",98,"Tony Scott",0],
+      ["The Book of Eli",2010,6.8,"Action|Adventure|Drama",118,"Albert Hughes",0],
+      ["Easy A",2010,7.0,"Comedy|Drama|Romance",92,"Will Gluck",0],
+      ["The Other Guys",2010,6.6,"Action|Comedy|Crime",107,"Adam McKay",0],
+      ["Incendies",2010,8.3,"Drama|Mystery|War",131,"Denis Villeneuve",0],
+      ["I Saw the Devil",2010,7.8,"Action|Crime|Drama",142,"Kim Jee-woon",0],
+      ["The Man from Nowhere",2010,7.7,"Action|Crime|Drama",119,"Lee Jeong-beom",0],
+      ["Insidious",2010,6.8,"Horror|Mystery|Thriller",103,"James Wan",1],
+      ["Four Lions",2010,7.3,"Comedy|Crime|Drama",97,"Chris Morris",0],
+      ["Submarine",2010,7.3,"Comedy|Drama|Romance",97,"Richard Ayoade",0],
+      ["Animal Kingdom",2010,7.3,"Crime|Drama|Thriller",113,"David Michôd",0],
+      ["Exit Through the Gift Shop",2010,7.9,"Documentary|Comedy|Crime",87,"Banksy",0],
+      ["Senna",2010,8.5,"Documentary|Biography|Sport",106,"Asif Kapadia",0],
+      ["Inside Job",2010,8.2,"Documentary|Crime",109,"Charles Ferguson",0],
+      ["Never Let Me Go",2010,7.1,"Drama|Romance|Sci-Fi",103,"Mark Romanek",0],
+      ["Biutiful",2010,7.4,"Drama",148,"Alejandro González Iñárritu",0],
+      ["The Ghost Writer",2010,7.2,"Crime|Drama|Mystery",128,"Roman Polanski",0],
+      ["The Illusionist",2010,7.5,"Animation|Drama",80,"Sylvain Chomet",0],
+      ["Tucker and Dale vs Evil",2010,7.5,"Comedy|Horror",89,"Eli Craig",0],
+      // --- 2011 ---
+      ["Drive",2011,7.8,"Action|Drama|Crime",100,"Nicolas Winding Refn",0],
+      ["The Intouchables",2011,8.5,"Comedy|Drama",112,"Olivier Nakache",0],
+      ["Moneyball",2011,7.6,"Drama",133,"Bennett Miller",0],
+      ["A Separation",2011,8.3,"Drama",123,"Asghar Farhadi",0],
+      ["Source Code",2011,7.5,"Action|Mystery|Sci-Fi",93,"Duncan Jones",0],
+      ["The Artist",2011,7.9,"Comedy|Drama|Romance",100,"Michel Hazanavicius",0],
+      ["Midnight in Paris",2011,7.6,"Comedy|Fantasy|Romance",94,"Woody Allen",0],
+      ["The Help",2011,8.1,"Drama",146,"Tate Taylor",0],
+      ["Warrior",2011,8.1,"Action|Drama|Sport",140,"Gavin O'Connor",0],
+      ["Hugo",2011,7.5,"Adventure|Drama|Family",126,"Martin Scorsese",0],
+      ["The Tree of Life",2011,6.8,"Drama|Fantasy",139,"Terrence Malick",0],
+      ["The Descendants",2011,7.3,"Comedy|Drama",115,"Alexander Payne",0],
+      ["The Girl with the Dragon Tattoo",2011,7.8,"Crime|Drama|Mystery",158,"David Fincher",0],
+      ["Tinker Tailor Soldier Spy",2011,7.0,"Drama|Mystery|Thriller",127,"Tomas Alfredson",0],
+      ["Bridesmaids",2011,6.8,"Comedy|Romance",125,"Paul Feig",0],
+      ["Crazy, Stupid, Love.",2011,7.4,"Comedy|Drama|Romance",118,"Glenn Ficarra",0],
+      ["50/50",2011,7.6,"Comedy|Drama|Romance",100,"Jonathan Levine",0],
+      ["Shame",2011,7.2,"Drama",101,"Steve McQueen",0],
+      ["Melancholia",2011,7.1,"Drama|Sci-Fi",135,"Lars von Trier",0],
+      ["The Skin I Live In",2011,7.6,"Drama|Horror|Sci-Fi",120,"Pedro Almodóvar",0],
+      ["The Raid",2011,7.6,"Action|Crime|Thriller",101,"Gareth Evans",1],
+      ["Rise of the Planet of the Apes",2011,7.6,"Action|Drama|Sci-Fi",105,"Rupert Wyatt",1],
+      ["Thor",2011,7.0,"Action|Fantasy",115,"Kenneth Branagh",1],
+      ["Captain America: The First Avenger",2011,6.9,"Action|Adventure|Sci-Fi",124,"Joe Johnston",1],
+      ["Limitless",2011,7.4,"Sci-Fi|Thriller",105,"Neil Burger",0],
+      ["Contagion",2011,6.8,"Drama|Thriller",106,"Steven Soderbergh",0],
+      ["Margin Call",2011,7.1,"Drama|Thriller",107,"J.C. Chandor",0],
+      ["The Lincoln Lawyer",2011,7.3,"Crime|Drama|Mystery",118,"Brad Furman",0],
+      ["Super 8",2011,7.0,"Mystery|Sci-Fi|Thriller",112,"J.J. Abrams",0],
+      ["Attack the Block",2011,6.7,"Action|Comedy|Sci-Fi",88,"Joe Cornish",0],
+      ["Rango",2011,7.3,"Animation|Action|Adventure",107,"Gore Verbinski",0],
+      ["The Adventures of Tintin",2011,7.3,"Animation|Action|Adventure",107,"Steven Spielberg",0],
+      ["Real Steel",2011,7.1,"Action|Drama|Sci-Fi",127,"Shawn Levy",0],
+      ["We Need to Talk About Kevin",2011,7.5,"Drama|Mystery|Thriller",112,"Lynne Ramsay",0],
+      ["Take Shelter",2011,7.3,"Drama|Sci-Fi|Thriller",120,"Jeff Nichols",0],
+      ["Beginners",2011,7.2,"Comedy|Drama|Romance",105,"Mike Mills",0],
+      ["Weekend",2011,7.6,"Drama|Romance",97,"Andrew Haigh",0],
+      ["The Guard",2011,7.3,"Comedy|Crime|Thriller",96,"John Michael McDonagh",0],
+      ["Headhunters",2011,7.5,"Action|Crime|Thriller",100,"Morten Tyldum",0],
+      ["Jiro Dreams of Sushi",2011,7.8,"Documentary",81,"David Gelb",0],
+      ["The Cabin in the Woods",2011,7.0,"Horror|Comedy|Sci-Fi",95,"Drew Goddard",0],
+      // --- 2012 ---
+      ["Django Unchained",2012,8.5,"Drama|Western",165,"Quentin Tarantino",0],
+      ["Silver Linings Playbook",2012,7.7,"Comedy|Drama|Romance",122,"David O. Russell",0],
+      ["The Hunt",2012,8.3,"Drama",115,"Thomas Vinterberg",0],
+      ["The Perks of Being a Wallflower",2012,7.9,"Drama|Romance",103,"Stephen Chbosky",0],
+      ["Life of Pi",2012,7.9,"Adventure|Drama|Fantasy",127,"Ang Lee",0],
+      ["Argo",2012,7.7,"Biography|Drama|Thriller",120,"Ben Affleck",0],
+      ["Lincoln",2012,7.3,"Biography|Drama|History",150,"Steven Spielberg",0],
+      ["Zero Dark Thirty",2012,7.4,"Drama|History|Thriller",157,"Kathryn Bigelow",0],
+      ["The Master",2012,7.1,"Drama",138,"Paul Thomas Anderson",0],
+      ["Moonrise Kingdom",2012,7.8,"Comedy|Drama|Romance",94,"Wes Anderson",0],
+      ["Looper",2012,7.4,"Action|Drama|Sci-Fi",119,"Rian Johnson",0],
+      ["Dredd",2012,7.1,"Action|Crime|Sci-Fi",95,"Pete Travis",0],
+      ["Wreck-It Ralph",2012,7.7,"Animation|Adventure|Comedy",101,"Rich Moore",1],
+      ["Brave",2012,7.1,"Animation|Adventure|Comedy",93,"Mark Andrews",0],
+      ["ParaNorman",2012,7.0,"Animation|Adventure|Comedy",92,"Chris Butler",0],
+      ["Rise of the Guardians",2012,7.2,"Animation|Action|Adventure",97,"Peter Ramsey",0],
+      ["The Avengers",2012,8.0,"Action|Sci-Fi",143,"Joss Whedon",1],
+      ["The Hobbit: An Unexpected Journey",2012,7.8,"Adventure|Fantasy",169,"Peter Jackson",1],
+      ["The Hunger Games",2012,7.2,"Action|Adventure|Sci-Fi",142,"Gary Ross",1],
+      ["Pitch Perfect",2012,7.1,"Comedy|Music|Romance",112,"Jason Moore",1],
+      ["21 Jump Street",2012,7.2,"Action|Comedy|Crime",109,"Phil Lord",1],
+      ["Ted",2012,6.9,"Comedy",106,"Seth MacFarlane",1],
+      ["Chronicle",2012,7.0,"Drama|Sci-Fi|Thriller",84,"Josh Trank",0],
+      ["End of Watch",2012,7.6,"Action|Crime|Drama",109,"David Ayer",0],
+      ["The Place Beyond the Pines",2012,7.3,"Crime|Drama|Thriller",140,"Derek Cianfrance",0],
+      ["Cloud Atlas",2012,7.4,"Drama|Mystery|Sci-Fi",172,"Tom Tykwer",0],
+      ["Amour",2012,7.9,"Drama",127,"Michael Haneke",0],
+      ["Beasts of the Southern Wild",2012,7.2,"Adventure|Drama|Fantasy",93,"Benh Zeitlin",0],
+      ["Frances Ha",2012,7.4,"Comedy|Drama|Romance",86,"Noah Baumbach",0],
+      ["Seven Psychopaths",2012,7.1,"Comedy|Crime",110,"Martin McDonagh",0],
+      ["Mud",2012,7.4,"Drama",130,"Jeff Nichols",0],
+      ["Flight",2012,7.3,"Drama|Thriller",138,"Robert Zemeckis",0],
+      ["Les Misérables",2012,7.5,"Drama|Musical|Romance",158,"Tom Hooper",0],
+      ["Ruby Sparks",2012,7.2,"Comedy|Drama|Fantasy",104,"Jonathan Dayton",0],
+      ["Sinister",2012,6.8,"Horror|Mystery|Thriller",110,"Scott Derrickson",1],
+      ["The Imposter",2012,7.5,"Documentary|Biography|Crime",99,"Bart Layton",0],
+      ["Searching for Sugar Man",2012,8.2,"Documentary|Biography|Music",86,"Malik Bendjelloul",0],
+      ["Rust and Bone",2012,7.4,"Drama|Romance",120,"Jacques Audiard",0],
+      ["Safety Not Guaranteed",2012,6.9,"Adventure|Comedy|Drama",86,"Colin Trevorrow",0],
+      // --- 2013 ---
+      ["The Wolf of Wall Street",2013,8.2,"Comedy|Crime|Drama",180,"Martin Scorsese",0],
+      ["Prisoners",2013,8.2,"Crime|Drama|Mystery",153,"Denis Villeneuve",0],
+      ["Her",2013,8.0,"Drama|Romance|Sci-Fi",126,"Spike Jonze",0],
+      ["Gravity",2013,7.7,"Drama|Sci-Fi|Thriller",91,"Alfonso Cuarón",0],
+      ["Frozen",2013,7.4,"Animation|Adventure|Comedy",102,"Chris Buck",1],
+      ["The Conjuring",2013,7.5,"Horror|Mystery|Thriller",112,"James Wan",1],
+      ["12 Years a Slave",2013,8.1,"Biography|Drama|History",134,"Steve McQueen",0],
+      ["Dallas Buyers Club",2013,7.9,"Biography|Drama",117,"Jean-Marc Vallée",0],
+      ["Rush",2013,8.1,"Action|Biography|Drama",123,"Ron Howard",0],
+      ["Captain Phillips",2013,7.8,"Action|Biography|Crime",134,"Paul Greengrass",0],
+      ["American Hustle",2013,7.2,"Crime|Drama",138,"David O. Russell",0],
+      ["Nebraska",2013,7.7,"Adventure|Comedy|Drama",115,"Alexander Payne",0],
+      ["Inside Llewyn Davis",2013,7.4,"Drama|Music",104,"Joel & Ethan Coen",0],
+      ["Snowpiercer",2013,7.1,"Action|Drama|Sci-Fi",126,"Bong Joon-ho",0],
+      ["The Secret Life of Walter Mitty",2013,7.3,"Adventure|Comedy|Drama",114,"Ben Stiller",0],
+      ["About Time",2013,7.8,"Comedy|Drama|Fantasy",123,"Richard Curtis",0],
+      ["Short Term 12",2013,7.9,"Drama",96,"Destin Daniel Cretton",0],
+      ["The Way Way Back",2013,7.4,"Comedy|Drama",103,"Nat Faxon",0],
+      ["The Spectacular Now",2013,7.0,"Comedy|Drama|Romance",95,"James Ponsoldt",0],
+      ["Fruitvale Station",2013,7.5,"Biography|Drama",85,"Ryan Coogler",0],
+      ["Enemy",2013,6.9,"Drama|Mystery|Thriller",91,"Denis Villeneuve",0],
+      ["Locke",2013,7.1,"Drama",85,"Steven Knight",0],
+      ["Coherence",2013,7.2,"Mystery|Sci-Fi|Thriller",89,"James Ward Byrkit",0],
+      ["The Great Gatsby",2013,7.2,"Drama|Romance",143,"Baz Luhrmann",0],
+      ["Blue Jasmine",2013,7.3,"Drama",98,"Woody Allen",0],
+      ["The Great Beauty",2013,7.7,"Drama",141,"Paolo Sorrentino",0],
+      ["Blue Is the Warmest Color",2013,7.7,"Drama|Romance",180,"Abdellatif Kechiche",0],
+      ["The Wind Rises",2013,7.8,"Animation|Biography|Drama",126,"Hayao Miyazaki",0],
+      ["The Tale of the Princess Kaguya",2013,8.0,"Animation|Drama|Fantasy",137,"Isao Takahata",0],
+      ["The Croods",2013,7.1,"Animation|Adventure|Comedy",98,"Chris Sanders",1],
+      ["Pacific Rim",2013,6.9,"Action|Adventure|Sci-Fi",131,"Guillermo del Toro",1],
+      ["Now You See Me",2013,7.2,"Crime|Mystery|Thriller",115,"Louis Leterrier",1],
+      ["World War Z",2013,7.0,"Action|Adventure|Horror",116,"Marc Forster",0],
+      ["Oblivion",2013,7.0,"Action|Adventure|Sci-Fi",124,"Joseph Kosinski",0],
+      ["This Is the End",2013,6.6,"Comedy",107,"Seth Rogen",0],
+      ["The World's End",2013,6.9,"Action|Comedy|Sci-Fi",109,"Edgar Wright",0],
+      ["The Kings of Summer",2013,7.1,"Adventure|Comedy|Drama",95,"Jordan Vogt-Roberts",0],
+      ["The Broken Circle Breakdown",2013,7.7,"Drama|Music|Romance",111,"Felix van Groeningen",0],
+      ["20 Feet from Stardom",2013,7.4,"Documentary|Music",91,"Morgan Neville",0],
+      ["Blackfish",2013,8.1,"Documentary",83,"Gabriela Cowperthwaite",0],
+      // --- 2014 ---
+      ["Interstellar",2014,8.7,"Adventure|Drama|Sci-Fi",169,"Christopher Nolan",0],
+      ["Whiplash",2014,8.5,"Drama|Music",106,"Damien Chazelle",0],
+      ["The Grand Budapest Hotel",2014,8.1,"Adventure|Comedy|Crime",99,"Wes Anderson",0],
+      ["John Wick",2014,7.4,"Action|Crime|Thriller",101,"Chad Stahelski",1],
+      ["Gone Girl",2014,8.1,"Drama|Mystery|Thriller",149,"David Fincher",0],
+      ["Nightcrawler",2014,7.8,"Crime|Drama|Thriller",117,"Dan Gilroy",0],
+      ["Ex Machina",2014,7.7,"Drama|Sci-Fi|Thriller",108,"Alex Garland",0],
+      ["Guardians of the Galaxy",2014,8.0,"Action|Adventure|Comedy",121,"James Gunn",1],
+      ["Edge of Tomorrow",2014,7.9,"Action|Adventure|Sci-Fi",113,"Doug Liman",0],
+      ["Kingsman: The Secret Service",2014,7.7,"Action|Adventure|Comedy",129,"Matthew Vaughn",1],
+      ["Birdman",2014,7.7,"Comedy|Drama",119,"Alejandro González Iñárritu",0],
+      ["Boyhood",2014,7.9,"Drama",165,"Richard Linklater",0],
+      ["The Imitation Game",2014,8.0,"Biography|Drama|Thriller",114,"Morten Tyldum",0],
+      ["The Theory of Everything",2014,7.7,"Biography|Drama|Romance",123,"James Marsh",0],
+      ["Selma",2014,7.5,"Biography|Drama|History",128,"Ava DuVernay",0],
+      ["Foxcatcher",2014,7.0,"Biography|Drama|Sport",134,"Bennett Miller",0],
+      ["American Sniper",2014,7.3,"Action|Biography|Drama",133,"Clint Eastwood",0],
+      ["Fury",2014,7.6,"Action|Drama|War",134,"David Ayer",0],
+      ["The Lego Movie",2014,7.7,"Animation|Action|Adventure",100,"Phil Lord",1],
+      ["Big Hero 6",2014,7.8,"Animation|Action|Adventure",102,"Don Hall",0],
+      ["Song of the Sea",2014,8.0,"Animation|Adventure|Drama",93,"Tomm Moore",0],
+      ["Paddington",2014,7.3,"Adventure|Comedy|Family",95,"Paul King",1],
+      ["The Babadook",2014,6.8,"Drama|Horror|Mystery",94,"Jennifer Kent",0],
+      ["It Follows",2014,6.8,"Horror|Mystery|Thriller",100,"David Robert Mitchell",0],
+      ["What We Do in the Shadows",2014,7.6,"Comedy|Horror",86,"Taika Waititi",0],
+      ["Wild Tales",2014,8.1,"Comedy|Drama|Thriller",122,"Damián Szifron",0],
+      ["Leviathan",2014,7.6,"Crime|Drama",140,"Andrey Zvyagintsev",0],
+      ["Force Majeure",2014,7.2,"Comedy|Drama",120,"Ruben Östlund",0],
+      ["Two Days, One Night",2014,7.3,"Drama",95,"Jean-Pierre Dardenne",0],
+      ["Predestination",2014,7.4,"Action|Drama|Sci-Fi",97,"Michael Spierig",0],
+      ["The Equalizer",2014,7.2,"Action|Crime|Thriller",132,"Antoine Fuqua",1],
+      ["The Maze Runner",2014,6.8,"Action|Mystery|Sci-Fi",113,"Wes Ball",1],
+      ["Chef",2014,7.3,"Adventure|Comedy|Drama",114,"Jon Favreau",0],
+      ["St. Vincent",2014,7.2,"Comedy|Drama",102,"Theodore Melfi",0],
+      ["The Fault in Our Stars",2014,7.7,"Drama|Romance",126,"Josh Boone",0],
+      ["Calvary",2014,7.4,"Drama",102,"John Michael McDonagh",0],
+      ["Frank",2014,7.0,"Comedy|Drama|Music",95,"Lenny Abrahamson",0],
+      ["Citizenfour",2014,8.0,"Documentary|Biography|Thriller",114,"Laura Poitras",0],
+      ["The Salt of the Earth",2014,8.4,"Documentary|Biography|History",110,"Wim Wenders",0],
+      ["PK",2014,8.1,"Comedy|Drama|Sci-Fi",153,"Rajkumar Hirani",0],
+      // --- 2015 ---
+      ["Spotlight",2015,8.1,"Crime|Drama",129,"Tom McCarthy",0],
+      ["Inside Out",2015,8.1,"Animation|Adventure|Comedy",95,"Pete Docter",1],
+      ["Room",2015,8.1,"Drama|Thriller",118,"Lenny Abrahamson",0],
+      ["The Martian",2015,8.0,"Adventure|Drama|Sci-Fi",144,"Ridley Scott",0],
+      ["Sicario",2015,7.7,"Action|Crime|Drama",121,"Denis Villeneuve",1],
+      ["The Big Short",2015,7.8,"Comedy|Drama",130,"Adam McKay",0],
+      ["The Revenant",2015,8.0,"Action|Adventure|Drama",156,"Alejandro González Iñárritu",0],
+      ["Brooklyn",2015,7.5,"Drama|Romance",117,"John Crowley",0],
+      ["Bridge of Spies",2015,7.6,"Drama|History|Thriller",142,"Steven Spielberg",0],
+      ["The Hateful Eight",2015,7.8,"Crime|Drama|Mystery",168,"Quentin Tarantino",0],
+      ["Carol",2015,7.2,"Drama|Romance",118,"Todd Haynes",0],
+      ["The Lobster",2015,7.1,"Drama|Romance|Sci-Fi",119,"Yorgos Lanthimos",0],
+      ["The Witch",2015,7.0,"Drama|Fantasy|Horror",92,"Robert Eggers",0],
+      ["Bone Tomahawk",2015,7.1,"Drama|Horror|Western",132,"S. Craig Zahler",0],
+      ["Green Room",2015,7.0,"Crime|Horror|Music",95,"Jeremy Saulnier",0],
+      ["The Gift",2015,7.0,"Drama|Mystery|Thriller",108,"Joel Edgerton",0],
+      ["Beasts of No Nation",2015,7.7,"Drama|War",137,"Cary Joji Fukunaga",0],
+      ["Son of Saul",2015,7.4,"Drama|War",107,"László Nemes",0],
+      ["Victoria",2015,7.6,"Crime|Drama|Romance",138,"Sebastian Schipper",0],
+      ["Anomalisa",2015,7.2,"Animation|Comedy|Drama",90,"Charlie Kaufman",0],
+      ["Shaun the Sheep Movie",2015,7.3,"Animation|Adventure|Comedy",85,"Mark Burton",1],
+      ["Ant-Man",2015,7.2,"Action|Comedy|Sci-Fi",117,"Peyton Reed",1],
+      ["The Man from U.N.C.L.E.",2015,7.2,"Action|Adventure|Comedy",116,"Guy Ritchie",0],
+      ["Spy",2015,7.0,"Action|Comedy",119,"Paul Feig",0],
+      ["Straight Outta Compton",2015,7.8,"Biography|Drama|Music",147,"F. Gary Gray",0],
+      ["Southpaw",2015,7.3,"Action|Drama|Sport",124,"Antoine Fuqua",0],
+      ["Me and Earl and the Dying Girl",2015,7.7,"Comedy|Drama",105,"Alfonso Gomez-Rejon",0],
+      ["Dope",2015,7.2,"Adventure|Comedy|Crime",103,"Rick Famuyiwa",0],
+      ["The Little Prince",2015,7.6,"Animation|Adventure|Drama",108,"Mark Osborne",0],
+      ["Boy and the World",2015,7.5,"Animation|Adventure|Drama",80,"Alê Abreu",0],
+      ["Mustang",2015,7.6,"Drama",97,"Deniz Gamze Ergüven",0],
+      ["Embrace of the Serpent",2015,7.8,"Adventure|Biography|Drama",125,"Ciro Guerra",0],
+      ["Steve Jobs",2015,7.2,"Biography|Drama",122,"Danny Boyle",0],
+      ["Everest",2015,7.1,"Action|Adventure|Biography",121,"Baltasar Kormákur",0],
+      ["Black Mass",2015,6.9,"Biography|Crime|Drama",123,"Scott Cooper",0],
+      ["Eye in the Sky",2015,7.3,"Drama|Thriller|War",102,"Gavin Hood",0],
+      ["The Intern",2015,7.1,"Comedy|Drama",121,"Nancy Meyers",0],
+      ["Amy",2015,7.8,"Documentary|Biography|Music",128,"Asif Kapadia",0],
+      ["The Look of Silence",2015,8.3,"Documentary|History",103,"Joshua Oppenheimer",0],
+      // --- 2016 ---
+      ["Arrival",2016,7.9,"Drama|Mystery|Sci-Fi",116,"Denis Villeneuve",0],
+      ["La La Land",2016,8.0,"Comedy|Drama|Music",128,"Damien Chazelle",0],
+      ["Your Name.",2016,8.4,"Animation|Drama|Fantasy",106,"Makoto Shinkai",0],
+      ["Train to Busan",2016,7.6,"Action|Horror|Thriller",118,"Yeon Sang-ho",1],
+      ["Zootopia",2016,8.0,"Animation|Adventure|Comedy",108,"Byron Howard",1],
+      ["The Handmaiden",2016,8.1,"Drama|Romance|Thriller",145,"Park Chan-wook",0],
+      ["Moana",2016,7.6,"Animation|Adventure|Comedy",107,"Ron Clements",1],
+      ["Manchester by the Sea",2016,7.8,"Drama",137,"Kenneth Lonergan",0],
+      ["Moonlight",2016,7.4,"Drama",111,"Barry Jenkins",0],
+      ["Hacksaw Ridge",2016,8.1,"Biography|Drama|History",139,"Mel Gibson",0],
+      ["Hell or High Water",2016,7.6,"Crime|Drama|Thriller",102,"David Mackenzie",0],
+      ["Lion",2016,8.0,"Biography|Drama",118,"Garth Davis",0],
+      ["Hidden Figures",2016,7.8,"Biography|Drama|History",127,"Theodore Melfi",0],
+      ["Fences",2016,7.2,"Drama",139,"Denzel Washington",0],
+      ["Deadpool",2016,8.0,"Action|Comedy|Sci-Fi",108,"Tim Miller",1],
+      ["Doctor Strange",2016,7.5,"Action|Adventure|Fantasy",115,"Scott Derrickson",1],
+      ["Rogue One: A Star Wars Story",2016,7.8,"Action|Adventure|Sci-Fi",133,"Gareth Edwards",0],
+      ["Fantastic Beasts and Where to Find Them",2016,7.2,"Adventure|Family|Fantasy",132,"David Yates",1],
+      ["The Nice Guys",2016,7.4,"Action|Comedy|Crime",116,"Shane Black",0],
+      ["Sing Street",2016,7.9,"Comedy|Drama|Music",106,"John Carney",0],
+      ["Hunt for the Wilderpeople",2016,7.8,"Adventure|Comedy|Drama",101,"Taika Waititi",0],
+      ["Captain Fantastic",2016,7.8,"Comedy|Drama",118,"Matt Ross",0],
+      ["Nocturnal Animals",2016,7.5,"Drama|Thriller",116,"Tom Ford",0],
+      ["The Edge of Seventeen",2016,7.3,"Comedy|Drama",104,"Kelly Fremon Craig",0],
+      ["Don't Breathe",2016,7.1,"Crime|Horror|Thriller",88,"Fede Álvarez",1],
+      ["The Wailing",2016,7.4,"Drama|Horror|Mystery",156,"Na Hong-jin",0],
+      ["A Silent Voice",2016,8.1,"Animation|Drama",130,"Naoko Yamada",0],
+      ["Kubo and the Two Strings",2016,7.7,"Animation|Action|Adventure",101,"Travis Knight",0],
+      ["Sing",2016,7.1,"Animation|Comedy|Family",108,"Garth Jennings",1],
+      ["The Accountant",2016,7.3,"Action|Crime|Drama",128,"Gavin O'Connor",1],
+      ["Sully",2016,7.4,"Biography|Drama",96,"Clint Eastwood",0],
+      ["The Founder",2016,7.2,"Biography|Drama",115,"John Lee Hancock",0],
+      ["Patriots Day",2016,7.3,"Action|Crime|Drama",133,"Peter Berg",0],
+      ["Deepwater Horizon",2016,7.1,"Action|Drama|History",107,"Peter Berg",0],
+      ["Dangal",2016,8.3,"Action|Biography|Drama",161,"Nitesh Tiwari",0],
+      ["Elle",2016,7.1,"Crime|Drama|Thriller",130,"Paul Verhoeven",0],
+      ["Toni Erdmann",2016,7.3,"Comedy|Drama",162,"Maren Ade",0],
+      ["I, Daniel Blake",2016,7.8,"Drama",100,"Ken Loach",0],
+      ["13th",2016,8.2,"Documentary|Crime|History",100,"Ava DuVernay",0],
+      ["O.J.: Made in America",2016,8.9,"Documentary|Biography|Crime",467,"Ezra Edelman",0],
+      // --- 2017 ---
+      ["Get Out",2017,7.8,"Horror|Mystery|Thriller",104,"Jordan Peele",0],
+      ["Coco",2017,8.4,"Animation|Adventure|Comedy",105,"Lee Unkrich",0],
+      ["Baby Driver",2017,7.5,"Action|Crime|Drama",113,"Edgar Wright",0],
+      ["Lady Bird",2017,7.4,"Comedy|Drama",94,"Greta Gerwig",0],
+      ["Dunkirk",2017,7.8,"Action|Drama|War",106,"Christopher Nolan",0],
+      ["The Florida Project",2017,7.6,"Drama",111,"Sean Baker",0],
+      ["Wind River",2017,7.7,"Crime|Drama|Mystery",107,"Taylor Sheridan",0],
+      ["Three Billboards Outside Ebbing, Missouri",2017,8.1,"Comedy|Crime|Drama",115,"Martin McDonagh",0],
+      ["Call Me by Your Name",2017,7.8,"Drama|Romance",132,"Luca Guadagnino",0],
+      ["Phantom Thread",2017,7.4,"Drama|Romance",130,"Paul Thomas Anderson",0],
+      ["The Shape of Water",2017,7.3,"Drama|Fantasy|Romance",123,"Guillermo del Toro",0],
+      ["The Post",2017,7.2,"Drama|History|Thriller",116,"Steven Spielberg",0],
+      ["Darkest Hour",2017,7.4,"Biography|Drama|History",125,"Joe Wright",0],
+      ["I, Tonya",2017,7.5,"Biography|Comedy|Drama",119,"Craig Gillespie",0],
+      ["The Big Sick",2017,7.5,"Comedy|Drama|Romance",120,"Michael Showalter",0],
+      ["Molly's Game",2017,7.4,"Biography|Crime|Drama",140,"Aaron Sorkin",0],
+      ["The Greatest Showman",2017,7.5,"Biography|Drama|Musical",105,"Michael Gracey",0],
+      ["Wonder",2017,7.9,"Drama|Family",113,"Stephen Chbosky",0],
+      ["Wonder Woman",2017,7.3,"Action|Adventure|Fantasy",141,"Patty Jenkins",1],
+      ["Jumanji: Welcome to the Jungle",2017,6.9,"Action|Adventure|Comedy",119,"Jake Kasdan",1],
+      ["It",2017,7.3,"Horror",135,"Andy Muschietti",1],
+      ["Atomic Blonde",2017,6.7,"Action|Thriller",115,"David Leitch",0],
+      ["Logan Lucky",2017,7.0,"Comedy|Crime|Drama",118,"Steven Soderbergh",0],
+      ["The Disaster Artist",2017,7.3,"Biography|Comedy|Drama",104,"James Franco",0],
+      ["Good Time",2017,7.3,"Crime|Drama|Thriller",102,"Benny & Josh Safdie",0],
+      ["The Killing of a Sacred Deer",2017,7.0,"Drama|Horror|Mystery",121,"Yorgos Lanthimos",0],
+      ["A Ghost Story",2017,6.8,"Drama|Fantasy|Romance",92,"David Lowery",0],
+      ["Columbus",2017,7.2,"Drama",100,"Kogonada",0],
+      ["Loving Vincent",2017,7.8,"Animation|Biography|Crime",94,"Dorota Kobiela",0],
+      ["The Breadwinner",2017,7.7,"Animation|Drama|Family",94,"Nora Twomey",0],
+      ["Gifted",2017,7.6,"Drama",101,"Marc Webb",0],
+      ["A Fantastic Woman",2017,7.2,"Drama",104,"Sebastián Lelio",0],
+      ["The Square",2017,7.1,"Comedy|Drama",151,"Ruben Östlund",0],
+      ["Loveless",2017,7.6,"Drama",127,"Andrey Zvyagintsev",0],
+      ["Only the Brave",2017,7.6,"Action|Biography|Drama",134,"Joseph Kosinski",0],
+      ["Mudbound",2017,7.4,"Drama|War",134,"Dee Rees",0],
+      ["Icarus",2017,7.9,"Documentary|Sport|Thriller",121,"Bryan Fogel",0],
+      ["Faces Places",2017,7.9,"Documentary",89,"Agnès Varda",0],
+      ["Gerald's Game",2017,6.5,"Drama|Horror|Thriller",103,"Mike Flanagan",0],
+      ["Brawl in Cell Block 99",2017,7.1,"Action|Crime|Drama",132,"S. Craig Zahler",0],
+      // --- 2018 ---
+      ["Spider-Man: Into the Spider-Verse",2018,8.4,"Animation|Action|Adventure",117,"Bob Persichetti",1],
+      ["A Quiet Place",2018,7.5,"Drama|Horror|Sci-Fi",90,"John Krasinski",1],
+      ["Game Night",2018,6.9,"Action|Comedy|Crime",100,"John Francis Daley",0],
+      ["Searching",2018,7.6,"Drama|Mystery|Thriller",102,"Aneesh Chaganty",0],
+      ["Green Book",2018,8.2,"Comedy|Drama",130,"Peter Farrelly",0],
+      ["Free Solo",2018,8.1,"Documentary|Adventure",100,"Elizabeth Chai Vasarhelyi",0],
+      ["Black Panther",2018,7.3,"Action|Adventure|Sci-Fi",134,"Ryan Coogler",1],
+      ["Hereditary",2018,7.3,"Drama|Horror|Mystery",127,"Ari Aster",0],
+      ["Bohemian Rhapsody",2018,7.9,"Biography|Drama|Music",134,"Bryan Singer",0],
+      ["A Star Is Born",2018,7.6,"Drama|Music|Romance",136,"Bradley Cooper",0],
+      ["Roma",2018,7.7,"Drama",135,"Alfonso Cuarón",0],
+      ["The Favourite",2018,7.5,"Biography|Comedy|Drama",119,"Yorgos Lanthimos",0],
+      ["BlacKkKlansman",2018,7.5,"Biography|Comedy|Crime",135,"Spike Lee",0],
+      ["First Man",2018,7.3,"Biography|Drama|History",141,"Damien Chazelle",0],
+      ["If Beale Street Could Talk",2018,7.1,"Drama|Romance",119,"Barry Jenkins",0],
+      ["Vice",2018,7.2,"Biography|Comedy|Drama",132,"Adam McKay",0],
+      ["Eighth Grade",2018,7.4,"Comedy|Drama",93,"Bo Burnham",0],
+      ["Leave No Trace",2018,7.1,"Drama",109,"Debra Granik",0],
+      ["Annihilation",2018,6.8,"Adventure|Drama|Horror",115,"Alex Garland",0],
+      ["Upgrade",2018,7.5,"Action|Sci-Fi|Thriller",100,"Leigh Whannell",0],
+      ["Shoplifters",2018,7.9,"Crime|Drama",121,"Hirokazu Kore-eda",0],
+      ["Burning",2018,7.5,"Drama|Mystery|Thriller",148,"Lee Chang-dong",0],
+      ["Cold War",2018,7.5,"Drama|Music|Romance",89,"Paweł Pawlikowski",0],
+      ["Capernaum",2018,8.4,"Drama",126,"Nadine Labaki",0],
+      ["Crazy Rich Asians",2018,6.9,"Comedy|Drama|Romance",120,"Jon M. Chu",0],
+      ["Blindspotting",2018,7.4,"Comedy|Crime|Drama",95,"Carlos López Estrada",0],
+      ["Sorry to Bother You",2018,6.9,"Comedy|Fantasy|Sci-Fi",112,"Boots Riley",0],
+      ["A Simple Favor",2018,6.8,"Comedy|Crime|Drama",117,"Paul Feig",1],
+      ["Bad Times at the El Royale",2018,7.1,"Crime|Drama|Mystery",141,"Drew Goddard",0],
+      ["The Ballad of Buster Scruggs",2018,7.3,"Comedy|Drama|Western",133,"Joel & Ethan Coen",0],
+      ["The Guilty",2018,7.5,"Crime|Drama|Thriller",85,"Gustav Möller",0],
+      ["Mandy",2018,6.5,"Action|Fantasy|Horror",121,"Panos Cosmatos",0],
+      ["Isle of Dogs",2018,7.8,"Animation|Adventure|Comedy",101,"Wes Anderson",0],
+      ["Mirai",2018,7.0,"Animation|Adventure|Drama",98,"Mamoru Hosoda",0],
+      ["Tumbbad",2018,8.2,"Drama|Fantasy|Horror",104,"Rahi Anil Barve",0],
+      ["Andhadhun",2018,8.2,"Crime|Mystery|Thriller",139,"Sriram Raghavan",0],
+      ["Aquaman",2018,6.8,"Action|Adventure|Fantasy",143,"James Wan",1],
+      ["Widows",2018,6.8,"Crime|Drama|Thriller",129,"Steve McQueen",0],
+      ["Won't You Be My Neighbor?",2018,8.3,"Documentary|Biography",94,"Morgan Neville",0],
+      ["They Shall Not Grow Old",2018,8.2,"Documentary|History|War",99,"Peter Jackson",0],
+      // --- 2019 ---
+      ["Parasite",2019,8.5,"Drama|Thriller|Comedy",132,"Bong Joon-ho",0],
+      ["Knives Out",2019,7.9,"Comedy|Crime|Mystery",130,"Rian Johnson",1],
+      ["1917",2019,8.2,"Drama|War",119,"Sam Mendes",0],
+      ["Ford v Ferrari",2019,8.1,"Action|Drama",152,"James Mangold",0],
+      ["Jojo Rabbit",2019,7.9,"Comedy|Drama|War",108,"Taika Waititi",0],
+      ["Joker",2019,8.4,"Crime|Drama|Thriller",122,"Todd Phillips",1],
+      ["The Lighthouse",2019,7.4,"Drama|Fantasy|Horror",109,"Robert Eggers",0],
+      ["Portrait of a Lady on Fire",2019,8.1,"Drama|Romance",122,"Céline Sciamma",0],
+      ["Uncut Gems",2019,7.4,"Crime|Drama|Thriller",135,"Benny & Josh Safdie",0],
+      ["Klaus",2019,8.2,"Animation|Adventure|Comedy",96,"Sergio Pablos",0],
+      ["Midsommar",2019,7.1,"Drama|Horror|Mystery",148,"Ari Aster",0],
+      ["Once Upon a Time in Hollywood",2019,7.6,"Comedy|Drama",161,"Quentin Tarantino",0],
+      ["Marriage Story",2019,7.9,"Drama|Romance",137,"Noah Baumbach",0],
+      ["Little Women",2019,7.8,"Drama|Romance",135,"Greta Gerwig",0],
+      ["The Irishman",2019,7.8,"Biography|Crime|Drama",209,"Martin Scorsese",0],
+      ["The Farewell",2019,7.5,"Comedy|Drama",100,"Lulu Wang",0],
+      ["The Peanut Butter Falcon",2019,7.6,"Adventure|Comedy|Drama",97,"Tyler Nilson",0],
+      ["Booksmart",2019,7.1,"Comedy",102,"Olivia Wilde",0],
+      ["Waves",2019,7.5,"Drama|Romance|Sport",135,"Trey Edward Shults",0],
+      ["Honey Boy",2019,7.2,"Drama",94,"Alma Har'el",0],
+      ["Rocketman",2019,7.3,"Biography|Drama|Music",121,"Dexter Fletcher",0],
+      ["The Gentlemen",2019,7.8,"Action|Comedy|Crime",113,"Guy Ritchie",0],
+      ["The Two Popes",2019,7.6,"Biography|Comedy|Drama",125,"Fernando Meirelles",0],
+      ["Dark Waters",2019,7.6,"Biography|Drama|History",126,"Todd Haynes",0],
+      ["Just Mercy",2019,7.6,"Biography|Crime|Drama",137,"Destin Daniel Cretton",0],
+      ["Richard Jewell",2019,7.5,"Biography|Crime|Drama",131,"Clint Eastwood",0],
+      ["Us",2019,6.8,"Horror|Mystery|Thriller",116,"Jordan Peele",0],
+      ["Ready or Not",2019,6.9,"Action|Comedy|Horror",95,"Matt Bettinelli-Olpin",0],
+      ["Doctor Sleep",2019,7.3,"Drama|Fantasy|Horror",152,"Mike Flanagan",0],
+      ["Weathering with You",2019,7.5,"Animation|Drama|Fantasy",112,"Makoto Shinkai",0],
+      ["I Lost My Body",2019,7.5,"Animation|Drama|Fantasy",81,"Jérémy Clapin",0],
+      ["Alita: Battle Angel",2019,7.3,"Action|Adventure|Sci-Fi",122,"Robert Rodriguez",0],
+      ["Shazam!",2019,7.0,"Action|Adventure|Comedy",132,"David F. Sandberg",1],
+      ["Dolemite Is My Name",2019,7.2,"Biography|Comedy|Drama",118,"Craig Brewer",0],
+      ["The Platform",2019,7.0,"Horror|Sci-Fi|Thriller",94,"Galder Gaztelu-Urrutia",1],
+      ["Pain and Glory",2019,7.5,"Drama",113,"Pedro Almodóvar",0],
+      ["The Last Black Man in San Francisco",2019,7.3,"Drama",121,"Joe Talbot",0],
+      ["For Sama",2019,8.5,"Documentary|War",100,"Waad Al-Kateab",0],
+      ["Honeyland",2019,8.0,"Documentary|Drama",89,"Tamara Kotevska",0],
+      ["Apollo 11",2019,8.1,"Documentary|History",93,"Todd Douglas Miller",0],
+      // --- 2020 ---
+      ["Palm Springs",2020,7.4,"Comedy|Romance|Sci-Fi",90,"Max Barbakow",0],
+      ["Soul",2020,8.0,"Animation|Adventure|Comedy",100,"Pete Docter",0],
+      ["Another Round",2020,7.7,"Comedy|Drama",117,"Thomas Vinterberg",0],
+      ["Tenet",2020,7.3,"Action|Sci-Fi|Thriller",150,"Christopher Nolan",0],
+      ["Sound of Metal",2020,7.7,"Drama|Music",120,"Darius Marder",0],
+      ["My Octopus Teacher",2020,8.1,"Documentary",85,"Pippa Ehrlich",0],
+      ["Minari",2020,7.4,"Drama",115,"Lee Isaac Chung",0],
+      ["The Father",2020,8.2,"Drama|Mystery",97,"Florian Zeller",0],
+      ["Promising Young Woman",2020,7.5,"Crime|Drama|Mystery",113,"Emerald Fennell",0],
+      ["Nomadland",2020,7.3,"Drama",107,"Chloé Zhao",0],
+      ["The Trial of the Chicago 7",2020,7.7,"Drama|History|Thriller",129,"Aaron Sorkin",0],
+      ["Judas and the Black Messiah",2020,7.4,"Biography|Drama|History",126,"Shaka King",0],
+      ["Mank",2020,6.8,"Biography|Comedy|Drama",131,"David Fincher",0],
+      ["Wolfwalkers",2020,8.0,"Animation|Action|Adventure",103,"Tomm Moore",0],
+      ["Onward",2020,7.4,"Animation|Adventure|Comedy",102,"Dan Scanlon",0],
+      ["The Invisible Man",2020,7.1,"Drama|Horror|Mystery",124,"Leigh Whannell",0],
+      ["Extraction",2020,6.8,"Action|Thriller",116,"Sam Hargrave",1],
+      ["The Old Guard",2020,6.7,"Action|Fantasy",125,"Gina Prince-Bythewood",1],
+      ["Greyhound",2020,7.0,"Action|Drama|History",91,"Aaron Schneider",0],
+      ["The King of Staten Island",2020,7.1,"Comedy|Drama",136,"Judd Apatow",0],
+      ["The Devil All the Time",2020,7.1,"Crime|Drama|Thriller",138,"Antonio Campos",0],
+      ["I'm Thinking of Ending Things",2020,6.6,"Drama|Thriller",134,"Charlie Kaufman",0],
+      ["Da 5 Bloods",2020,6.5,"Adventure|Drama|War",154,"Spike Lee",0],
+      ["Ma Rainey's Black Bottom",2020,6.9,"Drama|Music",94,"George C. Wolfe",0],
+      ["News of the World",2020,6.8,"Action|Adventure|Drama",118,"Paul Greengrass",0],
+      ["Shiva Baby",2020,7.1,"Comedy|Drama",77,"Emma Seligman",0],
+      ["Riders of Justice",2020,7.5,"Action|Comedy|Drama",116,"Anders Thomas Jensen",0],
+      ["Quo Vadis, Aida?",2020,8.0,"Drama|History|War",101,"Jasmila Žbanić",0],
+      ["His House",2020,6.5,"Drama|Horror|Thriller",93,"Remi Weekes",0],
+      ["Host",2020,6.5,"Horror|Mystery",57,"Rob Savage",0],
+      ["Love and Monsters",2020,6.9,"Action|Adventure|Comedy",109,"Michael Matthews",0],
+      ["The Vast of Night",2020,6.7,"Drama|Mystery|Sci-Fi",91,"Andrew Patterson",0],
+      ["Eurovision Song Contest: The Story of Fire Saga",2020,6.5,"Comedy|Music|Romance",123,"David Dobkin",0],
+      ["The Forty-Year-Old Version",2020,7.2,"Comedy|Drama",123,"Radha Blank",0],
+      ["Hamilton",2020,8.3,"Biography|Drama|History",160,"Thomas Kail",0],
+      ["David Attenborough: A Life on Our Planet",2020,8.9,"Documentary|Biography",83,"Alastair Fothergill",0],
+      ["Collective",2020,8.2,"Documentary",109,"Alexander Nanau",0],
+      // --- 2021 ---
+      ["Dune",2021,8.0,"Action|Adventure|Drama",155,"Denis Villeneuve",1],
+      ["CODA",2021,8.0,"Comedy|Drama|Music",111,"Sian Heder",0],
+      ["The Worst Person in the World",2021,7.7,"Comedy|Drama|Romance",128,"Joachim Trier",0],
+      ["Nobody",2021,7.4,"Action|Crime|Thriller",92,"Ilya Naishuller",1],
+      ["The Mitchells vs. the Machines",2021,7.6,"Animation|Adventure|Comedy",114,"Michael Rianda",0],
+      ["Pig",2021,6.9,"Drama|Mystery|Thriller",92,"Michael Sarnoski",0],
+      ["Tick, Tick... Boom!",2021,7.5,"Drama|Music",115,"Lin-Manuel Miranda",0],
+      ["Licorice Pizza",2021,7.1,"Comedy|Drama|Romance",133,"Paul Thomas Anderson",0],
+      ["Drive My Car",2021,7.5,"Drama",179,"Ryusuke Hamaguchi",0],
+      ["The Power of the Dog",2021,6.8,"Drama|Western",126,"Jane Campion",0],
+      ["Belfast",2021,7.3,"Biography|Drama|History",98,"Kenneth Branagh",0],
+      ["King Richard",2021,7.5,"Biography|Drama|Sport",144,"Reinaldo Marcus Green",0],
+      ["West Side Story",2021,7.1,"Crime|Drama|Musical",156,"Steven Spielberg",0],
+      ["Don't Look Up",2021,7.2,"Comedy|Drama|Sci-Fi",138,"Adam McKay",0],
+      ["Nightmare Alley",2021,7.0,"Crime|Drama|Thriller",150,"Guillermo del Toro",0],
+      ["The Last Duel",2021,7.4,"Action|Drama|History",152,"Ridley Scott",0],
+      ["The French Dispatch",2021,7.1,"Comedy|Drama|Romance",107,"Wes Anderson",0],
+      ["The Green Knight",2021,6.6,"Adventure|Drama|Fantasy",130,"David Lowery",0],
+      ["Shang-Chi and the Legend of the Ten Rings",2021,7.4,"Action|Adventure|Fantasy",132,"Destin Daniel Cretton",0],
+      ["Free Guy",2021,7.1,"Action|Adventure|Comedy",115,"Shawn Levy",0],
+      ["Encanto",2021,7.2,"Animation|Comedy|Family",102,"Jared Bush",0],
+      ["Luca",2021,7.4,"Animation|Adventure|Comedy",95,"Enrico Casarosa",0],
+      ["Raya and the Last Dragon",2021,7.3,"Animation|Action|Adventure",107,"Don Hall",0],
+      ["Belle",2021,7.1,"Animation|Adventure|Drama",121,"Mamoru Hosoda",0],
+      ["Flee",2021,7.9,"Documentary|Animation|Biography",89,"Jonas Poher Rasmussen",0],
+      ["Summer of Soul",2021,8.0,"Documentary|Music",118,"Questlove",0],
+      ["The Rescue",2021,8.3,"Documentary|Adventure",107,"Elizabeth Chai Vasarhelyi",0],
+      ["C'mon C'mon",2021,7.4,"Drama",109,"Mike Mills",0],
+      ["Red Rocket",2021,7.1,"Comedy|Drama",130,"Sean Baker",0],
+      ["Mass",2021,7.6,"Drama",111,"Fran Kranz",0],
+      ["Boiling Point",2021,7.5,"Drama|Thriller",92,"Philip Barantini",0],
+      ["Wrath of Man",2021,7.1,"Action|Crime|Thriller",119,"Guy Ritchie",0],
+      ["The Black Phone",2021,6.9,"Horror|Thriller",103,"Scott Derrickson",1],
+      ["Cruella",2021,7.3,"Adventure|Comedy|Crime",134,"Craig Gillespie",0],
+      ["Sardar Udham",2021,8.4,"Biography|Crime|Drama",164,"Shoojit Sircar",0],
+      ["Jai Bhim",2021,8.7,"Crime|Drama|Mystery",164,"T.J. Gnanavel",0],
+      ["The Alpinist",2021,7.9,"Documentary|Sport",92,"Peter Mortimer",0],
+      ["Petite Maman",2021,7.4,"Drama|Fantasy",72,"Céline Sciamma",0],
+      ["A Hero",2021,7.5,"Drama|Thriller",127,"Asghar Farhadi",0],
+      ["Shiva Baby",2020,7.1,"Comedy|Drama",77,"Emma Seligman",0],
+      // --- 2022 ---
+      ["Everything Everywhere All at Once",2022,7.8,"Action|Adventure|Comedy",139,"Daniel Kwan",0],
+      ["The Banshees of Inisherin",2022,7.7,"Comedy|Drama",114,"Martin McDonagh",0],
+      ["Aftersun",2022,7.6,"Drama",102,"Charlotte Wells",0],
+      ["RRR",2022,7.8,"Action|Drama",187,"S.S. Rajamouli",0],
+      ["Bullet Train",2022,7.3,"Action|Comedy|Thriller",127,"David Leitch",0],
+      ["The Menu",2022,7.2,"Comedy|Horror|Thriller",107,"Mark Mylod",0],
+      ["Barbarian",2022,7.0,"Horror|Mystery|Thriller",102,"Zach Cregger",0],
+      ["Decision to Leave",2022,7.3,"Crime|Drama|Mystery",139,"Park Chan-wook",0],
+      ["Marcel the Shell with Shoes On",2022,7.7,"Animation|Comedy|Drama",90,"Dean Fleischer Camp",0],
+      ["The Batman",2022,7.8,"Action|Crime|Drama",176,"Matt Reeves",1],
+      ["Tár",2022,7.4,"Drama|Music",158,"Todd Field",0],
+      ["The Fabelmans",2022,7.5,"Drama",151,"Steven Spielberg",0],
+      ["All Quiet on the Western Front",2022,7.8,"Action|Drama|War",148,"Edward Berger",0],
+      ["Triangle of Sadness",2022,7.3,"Comedy|Drama",147,"Ruben Östlund",0],
+      ["Elvis",2022,7.3,"Biography|Drama|Music",159,"Baz Luhrmann",0],
+      ["The Whale",2022,7.6,"Drama",117,"Darren Aronofsky",0],
+      ["Babylon",2022,7.1,"Comedy|Drama|History",189,"Damien Chazelle",0],
+      ["Nope",2022,6.8,"Horror|Mystery|Sci-Fi",130,"Jordan Peele",0],
+      ["The Northman",2022,7.0,"Action|Adventure|Drama",137,"Robert Eggers",0],
+      ["Guillermo del Toro's Pinocchio",2022,7.6,"Animation|Drama|Fantasy",117,"Guillermo del Toro",0],
+      ["Turning Red",2022,7.0,"Animation|Adventure|Comedy",100,"Domee Shi",0],
+      ["The Bad Guys",2022,6.8,"Animation|Adventure|Comedy",100,"Pierre Perifel",1],
+      ["The Sea Beast",2022,7.0,"Animation|Adventure|Comedy",115,"Chris Williams",0],
+      ["Suzume",2022,7.6,"Animation|Action|Adventure",122,"Makoto Shinkai",0],
+      ["X",2022,6.5,"Horror|Mystery|Thriller",105,"Ti West",1],
+      ["Bodies Bodies Bodies",2022,6.2,"Comedy|Horror|Mystery",94,"Halina Reijn",0],
+      ["Smile",2022,6.5,"Horror|Mystery|Thriller",115,"Parker Finn",1],
+      ["The Unbearable Weight of Massive Talent",2022,7.0,"Action|Comedy|Crime",107,"Tom Gormican",0],
+      ["Thirteen Lives",2022,7.8,"Action|Adventure|Biography",147,"Ron Howard",0],
+      ["The Woman King",2022,6.9,"Action|Drama|History",135,"Gina Prince-Bythewood",0],
+      ["She Said",2022,7.2,"Drama|History",129,"Maria Schrader",0],
+      ["Close",2022,7.8,"Drama",104,"Lukas Dhont",0],
+      ["Fire of Love",2022,7.6,"Documentary|Biography",93,"Sara Dosa",0],
+      ["All the Beauty and the Bloodshed",2022,7.6,"Documentary",117,"Laura Poitras",0],
+      ["Navalny",2022,7.7,"Documentary|Biography|Thriller",98,"Daniel Roher",0],
+      ["Kantara",2022,8.2,"Action|Adventure|Drama",148,"Rishab Shetty",1],
+      ["Cha Cha Real Smooth",2022,7.3,"Comedy|Drama|Romance",107,"Cooper Raiff",0],
+      ["Hustle",2022,7.3,"Comedy|Drama|Sport",117,"Jeremiah Zagar",0],
+      ["Prey",2022,7.1,"Action|Adventure|Horror",100,"Dan Trachtenberg",0],
+      ["Speak No Evil",2022,6.6,"Drama|Horror|Thriller",97,"Christian Tafdrup",0],
+      // --- 2023 ---
+      ["Oppenheimer",2023,8.3,"Drama|Thriller",180,"Christopher Nolan",0],
+      ["The Holdovers",2023,7.9,"Comedy|Drama",133,"Alexander Payne",0],
+      ["Past Lives",2023,7.8,"Drama|Romance",105,"Celine Song",0],
+      ["Anatomy of a Fall",2023,7.7,"Crime|Drama|Mystery",151,"Justine Triet",0],
+      ["Barbie",2023,6.8,"Adventure|Comedy|Fantasy",114,"Greta Gerwig",0],
+      ["Poor Things",2023,7.8,"Comedy|Drama|Romance",141,"Yorgos Lanthimos",0],
+      ["The Zone of Interest",2023,7.4,"Drama|War",105,"Jonathan Glazer",0],
+      ["Killers of the Flower Moon",2023,7.6,"Crime|Drama",206,"Martin Scorsese",0],
+      ["Talk to Me",2023,7.1,"Horror|Thriller",95,"Danny Philippou",1],
+      ["The Boy and the Heron",2023,7.4,"Animation|Adventure|Drama",124,"Hayao Miyazaki",0],
+      ["American Fiction",2023,7.5,"Comedy|Drama",117,"Cord Jefferson",0],
+      ["The Iron Claw",2023,7.6,"Biography|Drama|Sport",132,"Sean Durkin",0],
+      ["All of Us Strangers",2023,7.6,"Drama|Fantasy|Romance",105,"Andrew Haigh",0],
+      ["May December",2023,6.7,"Comedy|Drama",117,"Todd Haynes",0],
+      ["BlackBerry",2023,7.4,"Biography|Comedy|Drama",120,"Matt Johnson",0],
+      ["Air",2023,7.4,"Drama|Sport",111,"Ben Affleck",0],
+      ["Society of the Snow",2023,7.8,"Adventure|Drama|History",144,"J.A. Bayona",0],
+      ["Godzilla Minus One",2023,7.7,"Action|Adventure|Drama",124,"Takashi Yamazaki",0],
+      ["The Super Mario Bros. Movie",2023,7.0,"Animation|Adventure|Comedy",92,"Aaron Horvath",1],
+      ["Elemental",2023,7.0,"Animation|Adventure|Comedy",101,"Peter Sohn",0],
+      ["Nimona",2023,7.5,"Animation|Action|Adventure",101,"Nick Bruno",0],
+      ["Robot Dreams",2023,7.6,"Animation|Drama|Music",102,"Pablo Berger",0],
+      ["Monster",2023,7.8,"Drama|Thriller",126,"Hirokazu Kore-eda",0],
+      ["Perfect Days",2023,7.9,"Drama",124,"Wim Wenders",0],
+      ["Fallen Leaves",2023,7.2,"Comedy|Drama|Romance",81,"Aki Kaurismäki",0],
+      ["Dungeons & Dragons: Honor Among Thieves",2023,7.2,"Action|Adventure|Comedy",134,"John Francis Daley",0],
+      ["The Covenant",2023,7.5,"Action|Drama|Thriller",123,"Guy Ritchie",0],
+      ["Sound of Freedom",2023,7.6,"Biography|Crime|Drama",131,"Alejandro Monteverde",0],
+      ["Are You There God? It's Me, Margaret.",2023,7.3,"Comedy|Drama",106,"Kelly Fremon Craig",0],
+      ["Bottoms",2023,6.7,"Comedy",91,"Emma Seligman",0],
+      ["Rye Lane",2023,7.2,"Comedy|Drama|Romance",82,"Raine Allen-Miller",0],
+      ["The Taste of Things",2023,7.4,"Drama|History|Romance",135,"Tran Anh Hung",0],
+      ["Asteroid City",2023,6.5,"Comedy|Drama|Romance",105,"Wes Anderson",0],
+      ["Saltburn",2023,7.0,"Comedy|Drama|Thriller",131,"Emerald Fennell",0],
+      ["Leave the World Behind",2023,6.4,"Drama|Mystery|Sci-Fi",138,"Sam Esmail",0],
+      ["When Evil Lurks",2023,7.0,"Horror",99,"Demián Rugna",0],
+      ["Dream Scenario",2023,6.8,"Comedy|Horror",102,"Kristoffer Borgli",0],
+      ["12th Fail",2023,8.8,"Biography|Drama",147,"Vidhu Vinod Chopra",0],
+      ["20 Days in Mariupol",2023,8.5,"Documentary|War",94,"Mstyslav Chernov",0],
+      ["Still: A Michael J. Fox Movie",2023,8.1,"Documentary|Biography",95,"Davis Guggenheim",0],
+      // --- 2024 ---
+      ["Anora",2024,7.5,"Comedy|Drama|Romance",139,"Sean Baker",0],
+      ["The Wild Robot",2024,8.2,"Animation|Adventure|Sci-Fi",102,"Chris Sanders",1],
+      ["Challengers",2024,7.1,"Comedy|Drama|Romance",131,"Luca Guadagnino",0],
+      ["The Substance",2024,7.3,"Drama|Horror|Sci-Fi",141,"Coralie Fargeat",0],
+      ["Conclave",2024,7.4,"Drama|Mystery|Thriller",120,"Edward Berger",0],
+      ["Flow",2024,7.9,"Animation|Adventure|Fantasy",85,"Gints Zilbalodis",0],
+      ["A Real Pain",2024,7.1,"Comedy|Drama",90,"Jesse Eisenberg",0],
+      ["Civil War",2024,7.0,"Action|Drama|Thriller",109,"Alex Garland",0],
+      ["Longlegs",2024,6.6,"Crime|Horror|Thriller",101,"Osgood Perkins",0],
+      ["The Brutalist",2024,7.6,"Drama",215,"Brady Corbet",0],
+      ["A Complete Unknown",2024,7.4,"Biography|Drama|Music",141,"James Mangold",0],
+      ["Nickel Boys",2024,7.3,"Drama",140,"RaMell Ross",0],
+      ["Sing Sing",2024,7.7,"Drama",107,"Greg Kwedar",0],
+      ["I'm Still Here",2024,8.2,"Biography|Drama|History",137,"Walter Salles",0],
+      ["Wicked",2024,7.5,"Fantasy|Musical|Romance",160,"Jon M. Chu",1],
+      ["The Fall Guy",2024,6.8,"Action|Comedy|Drama",126,"David Leitch",0],
+      ["Furiosa: A Mad Max Saga",2024,7.5,"Action|Adventure|Sci-Fi",148,"George Miller",0],
+      ["Hit Man",2024,6.8,"Action|Comedy|Crime",115,"Richard Linklater",0],
+      ["Monkey Man",2024,6.8,"Action|Thriller",121,"Dev Patel",0],
+      ["Nosferatu",2024,7.2,"Fantasy|Horror|Mystery",132,"Robert Eggers",0],
+      ["Heretic",2024,7.0,"Horror|Thriller",111,"Scott Beck",0],
+      ["Strange Darling",2024,7.0,"Horror|Thriller",97,"JT Mollner",0],
+      ["Late Night with the Devil",2024,7.0,"Horror",93,"Cameron Cairnes",0],
+      ["Look Back",2024,7.9,"Animation|Drama",58,"Kiyotaka Oshiyama",0],
+      ["Memoir of a Snail",2024,7.8,"Animation|Drama",94,"Adam Elliot",0],
+      ["Transformers One",2024,7.6,"Animation|Action|Adventure",104,"Josh Cooley",1],
+      ["The Apprentice",2024,7.1,"Biography|Drama|History",122,"Ali Abbasi",0],
+      ["September 5",2024,7.1,"Drama|History|Thriller",95,"Tim Fehlbaum",0],
+      ["Juror #2",2024,7.0,"Crime|Drama|Mystery",114,"Clint Eastwood",0],
+      ["Didi",2024,7.4,"Comedy|Drama",94,"Sean Wang",0],
+      ["Kneecap",2024,7.6,"Comedy|Drama|Music",105,"Rich Peppiatt",0],
+      ["The Seed of the Sacred Fig",2024,7.6,"Crime|Drama|Thriller",167,"Mohammad Rasoulof",0],
+      ["All We Imagine as Light",2024,7.2,"Drama|Romance",118,"Payal Kapadia",0],
+      ["No Other Land",2024,8.3,"Documentary",92,"Basel Adra",0],
+      ["Super/Man: The Christopher Reeve Story",2024,8.1,"Documentary|Biography",104,"Ian Bonhôte",0],
+      ["Will & Harper",2024,7.5,"Documentary|Comedy",114,"Josh Greenbaum",0],
+      ["Maharaja",2024,8.4,"Action|Crime|Drama",141,"Nithilan Swaminathan",0],
+      ["Laapataa Ladies",2024,8.4,"Comedy|Drama",122,"Kiran Rao",0],
+      ["How to Make Millions Before Grandma Dies",2024,8.0,"Drama",125,"Pat Boonnitipat",0],
+      ["Saturday Night",2024,6.9,"Biography|Comedy|Drama",109,"Jason Reitman",0],
+      // --- 2025 ---
+      ["Sinners",2025,7.9,"Action|Horror|Thriller",137,"Ryan Coogler",0],
+      ["Mickey 17",2025,6.8,"Adventure|Comedy|Sci-Fi",137,"Bong Joon-ho",0],
+      ["F1",2025,7.7,"Action|Drama",155,"Joseph Kosinski",0],
+      ["Weapons",2025,7.6,"Horror|Mystery|Thriller",128,"Zach Cregger",0],
+      ["One Battle After Another",2025,8.1,"Action|Crime|Drama",161,"Paul Thomas Anderson",0],
+      ["Black Bag",2025,6.7,"Drama|Mystery|Thriller",93,"Steven Soderbergh",0],
+      ["Companion",2025,7.0,"Sci-Fi|Horror|Thriller",97,"Drew Hancock",0],
+      ["Hamnet",2025,7.9,"Drama|Romance",125,"Chloé Zhao",0],
+      ["Marty Supreme",2025,7.8,"Drama|Comedy",149,"Josh Safdie",0],
+      ["Superman",2025,7.4,"Action|Adventure|Sci-Fi",129,"James Gunn",1],
+      ["The Fantastic Four: First Steps",2025,7.2,"Action|Adventure|Sci-Fi",115,"Matt Shakman",1],
+      ["Thunderbolts*",2025,7.1,"Action|Adventure|Crime",126,"Jake Schreier",0],
+      ["Bugonia",2025,7.4,"Comedy|Crime|Sci-Fi",118,"Yorgos Lanthimos",0],
+      ["Sentimental Value",2025,7.9,"Drama",133,"Joachim Trier",0],
+      ["Train Dreams",2025,7.6,"Drama",102,"Clint Bentley",0],
+      ["Materialists",2025,6.6,"Comedy|Drama|Romance",116,"Celine Song",0],
+      ["Sorry, Baby",2025,7.3,"Comedy|Drama",103,"Eva Victor",0],
+      ["The Phoenician Scheme",2025,6.9,"Comedy|Crime|Drama",101,"Wes Anderson",0],
+      ["Bring Her Back",2025,7.2,"Horror|Mystery|Thriller",104,"Danny Philippou",0],
+      ["The Ugly Stepsister",2025,7.0,"Comedy|Drama|Horror",109,"Emilie Blichfeldt",0],
+      ["Warfare",2025,7.3,"Action|Drama|War",95,"Alex Garland",0],
+      ["KPop Demon Hunters",2025,7.7,"Animation|Action|Musical",95,"Maggie Kang",0],
+      ["Elio",2025,6.9,"Animation|Adventure|Sci-Fi",98,"Adrian Molina",0],
+      ["Caught Stealing",2025,7.0,"Comedy|Crime|Thriller",107,"Darren Aronofsky",0],
+      ["The Running Man",2025,6.9,"Action|Sci-Fi|Thriller",133,"Edgar Wright",0],
+      ["Frankenstein",2025,7.6,"Drama|Fantasy|Horror",149,"Guillermo del Toro",0],
+      ["No Other Choice",2025,7.7,"Comedy|Crime|Thriller",139,"Park Chan-wook",0],
+      ["It Was Just an Accident",2025,7.6,"Drama|Mystery|Thriller",103,"Jafar Panahi",0],
+      ["The Secret Agent",2025,7.5,"Crime|Drama|Thriller",158,"Kleber Mendonça Filho",0],
+      ["A House of Dynamite",2025,7.0,"Drama|Thriller",112,"Kathryn Bigelow",0],
+      ["Eddington",2025,6.7,"Comedy|Drama|Western",148,"Ari Aster",0],
+      ["The Life of Chuck",2025,7.4,"Drama|Fantasy|Sci-Fi",110,"Mike Flanagan",0],
+      ["Novocaine",2025,6.6,"Action|Comedy|Thriller",110,"Dan Berk",0],
+      ["Ballad of a Small Player",2025,6.5,"Crime|Drama|Thriller",101,"Edward Berger",0],
+      ["Good Fortune",2025,6.8,"Comedy|Fantasy",97,"Aziz Ansari",0],
+      ["Roofman",2025,7.0,"Biography|Comedy|Crime",126,"Derek Cianfrance",0],
+      ["If I Had Legs I'd Kick You",2025,7.1,"Comedy|Drama",113,"Mary Bronstein",0],
+      ["One of Them Days",2025,6.7,"Comedy",97,"Lawrence Lamont",0],
+      // --- 2026 ---
+      ["Project Hail Mary",2026,8.2,"Adventure|Drama|Sci-Fi",156,"Phil Lord & Christopher Miller",0],
+      ["The Odyssey",2026,8.4,"Action|Adventure|Fantasy",165,"Christopher Nolan",0],
+      ["Disclosure Day",2026,7.6,"Mystery|Sci-Fi|Thriller",132,"Steven Spielberg",0],
+      ["Digger",2026,7.4,"Comedy|Drama",125,"Alejandro González Iñárritu",0],
+      ["Wuthering Heights",2026,7.1,"Drama|Romance",130,"Emerald Fennell",0],
+      ["Hoppers",2026,7.3,"Animation|Adventure|Comedy",102,"Daniel Chong",0],
+      ["The Bride!",2026,7.0,"Drama|Horror|Sci-Fi",126,"Maggie Gyllenhaal",0],
+      ["Supergirl",2026,7.2,"Action|Adventure|Sci-Fi",128,"Craig Gillespie",0],
+      ["Clayface",2026,6.9,"Crime|Horror|Sci-Fi",114,"James Watkins",0],
+      ["Send Help",2026,7.1,"Horror|Thriller",110,"Sam Raimi",0],
+      ["Crime 101",2026,7.2,"Crime|Drama|Thriller",124,"Bart Layton",0],
+      ["Animals",2026,7.0,"Crime|Thriller",118,"Ben Affleck",0],
+      ["The Rip",2026,7.1,"Crime|Thriller",116,"Joe Carnahan",0],
+      ["Mercy",2026,6.7,"Action|Sci-Fi|Thriller",105,"Timur Bekmambetov",0],
+      ["The Drama",2026,7.2,"Comedy|Drama|Romance",106,"Kristoffer Borgli",0],
+      ["Good Luck, Have Fun, Don't Die",2026,7.3,"Action|Adventure|Sci-Fi",128,"Gore Verbinski",0],
+      ["Goat",2026,6.8,"Animation|Comedy|Sport",98,"Tyree Dillihay",0],
+      ["Flowervale Street",2026,7.0,"Adventure|Mystery|Sci-Fi",112,"David Robert Mitchell",0],
+      ["Coyote vs. Acme",2026,7.5,"Animation|Adventure|Comedy",96,"Dave Green",0],
+      ["Klara and the Sun",2026,7.1,"Drama|Sci-Fi",118,"Taika Waititi",0],
+      ["At the Sea",2026,7.0,"Drama",108,"Kornél Mundruczó",0],
+      ["The Shepherd",2026,6.9,"Drama|Thriller",104,"John Crowley",0],
+      ["Werwulf",2026,7.3,"Horror|Mystery",124,"Robert Eggers",0],
+      ["Jack of Spades",2026,7.1,"Crime|Mystery|Thriller",115,"Joel Coen",0],
+      ["The Adventures of Cliff Booth",2026,7.6,"Comedy|Drama",138,"David Fincher",0],
+      ["Wild Horse Nine",2026,7.4,"Comedy|Drama",116,"Martin McDonagh",0],
+      ["Behemoth!",2026,7.2,"Drama|Music",122,"Tony Gilroy",0],
+      ["Fjord",2026,7.0,"Drama",118,"Cristian Mungiu",0],
+      ["Rosebush Pruning",2026,6.9,"Drama|Thriller",112,"Karim Aïnouz",0],
+      ["Bucking Fastard",2026,6.8,"Drama",109,"Werner Herzog",0],
+      ["Flesh of the Gods",2026,7.0,"Fantasy|Horror|Thriller",114,"Panos Cosmatos",0],
+      ["Ink",2026,7.2,"Biography|Drama",126,"Danny Boyle",0],
+      ["Paper Tiger",2026,7.1,"Crime|Drama",119,"James Gray",0],
+      ["The Entertainment System Is Down",2026,7.5,"Comedy|Drama",135,"Ruben Östlund",0],
+      ["Bunker",2026,6.8,"Drama|Thriller",110,"Florian Zeller",0],
+      ["Alpha",2026,7.0,"Drama|Horror",128,"Julia Ducournau",0],
+      ["The Social Reckoning",2026,7.4,"Biography|Drama",124,"Aaron Sorkin",0],
+      ["I Love Boosters",2026,6.9,"Comedy|Crime|Sci-Fi",104,"Boots Riley",0],
+      ["Mother Mary",2026,7.1,"Drama|Music",120,"David Lowery",0],
+      ["Way of the Warrior Kid",2026,6.8,"Drama|Family",106,"McG",0],
+      ["Matchbox",2026,6.7,"Action|Adventure|Comedy",112,"Sam Hargrave",0],
+      ["Masters of the Universe",2026,6.9,"Action|Adventure|Fantasy",130,"Travis Knight",0],
+      ["Madden",2026,7.2,"Biography|Drama|Sport",124,"David O. Russell",0],
+      ["Verity",2026,6.8,"Mystery|Thriller",118,"Michael Showalter",0],
+      ["The Dog Stars",2026,7.5,"Action|Drama|Sci-Fi",132,"Ridley Scott",0],
+      ["How to Rob a Bank",2026,6.9,"Action|Crime|Thriller",110,"David Leitch",0],
+      ["Hope",2026,7.4,"Mystery|Sci-Fi|Thriller",134,"Na Hong-jin",0],
+      ["All You Need Is Kill",2026,7.2,"Animation|Action|Sci-Fi",98,"Kenichiro Akimoto",0],
+      ["Forgotten Island",2026,7.0,"Animation|Adventure|Comedy",96,"Joel Crawford",0],
+      ["Hexed",2026,6.9,"Animation|Adventure|Fantasy",100,"Josie Trinidad",0]
+    ].filter(Boolean);
 
-      // --- 2000–2009 ---
-      { title: "Memento", year: 2000, imdbRating: 8.4, genres: ["Mystery", "Thriller"], director: "Christopher Nolan", runtime: 113, series: "Standalone", synopsis: "A man with short-term memory loss uses Polaroid photos and tattoos to track down his wife's killer." },
-      { title: "Gladiator", year: 2000, imdbRating: 8.5, genres: ["Action", "Drama", "Adventure"], director: "Ridley Scott", runtime: 155, series: "First in Series", synopsis: "A betrayed Roman general is forced into slavery and rises through the ranks of the gladiatorial arena to seek vengeance." },
-      { title: "Snatch", year: 2000, imdbRating: 8.2, genres: ["Comedy", "Crime"], director: "Guy Ritchie", runtime: 102, series: "Standalone", synopsis: "Unscrupulous boxing promoters, violent bookmakers, and eccentric gangsters collide over a missing stolen diamond in London." },
-      { title: "In the Mood for Love", year: 2000, imdbRating: 8.1, genres: ["Drama", "Romance", "International"], director: "Wong Kar-wai", runtime: 98, series: "Standalone", synopsis: "In 1962 Hong Kong, two neighbors form a deep, restrained bond after realizing their spouses are having an affair." },
-      { title: "Almost Famous", year: 2000, imdbRating: 7.9, genres: ["Comedy", "Drama", "Music"], director: "Cameron Crowe", runtime: 122, series: "Standalone", synopsis: "A 15-year-old aspiring music journalist hits the road with an up-and-coming rock band in the early 1970s." },
-      { title: "Requiem for a Dream", year: 2000, imdbRating: 8.3, genres: ["Drama"], director: "Darren Aronofsky", runtime: 102, series: "Standalone", synopsis: "Four Coney Island residents chase their dreams while slowly succumbing to the devastating grip of addiction." },
-      { title: "Spirited Away", year: 2001, imdbRating: 8.6, genres: ["Animation", "Adventure", "Fantasy", "International"], director: "Hayao Miyazaki", runtime: 125, series: "Standalone", synopsis: "A young girl enters a magical bathhouse world ruled by gods and spirits and must work to free her transformed parents." },
-      { title: "The Lord of the Rings: The Fellowship of the Ring", year: 2001, imdbRating: 8.9, genres: ["Action", "Adventure", "Fantasy"], director: "Peter Jackson", runtime: 178, series: "First in Series", synopsis: "A humble hobbit inherits a dangerous ancient ring and sets out with an unlikely fellowship to destroy it." },
-      { title: "Amélie", year: 2001, imdbRating: 8.3, genres: ["Comedy", "Romance", "International"], director: "Jean-Pierre Jeunet", runtime: 122, series: "Standalone", synopsis: "An imaginative Parisian waitress decides to secretly improve the lives of the people around her while grappling with her own loneliness." },
-      { title: "Donnie Darko", year: 2001, imdbRating: 8.0, genres: ["Drama", "Mystery", "Sci-Fi"], director: "Richard Kelly", runtime: 113, series: "Standalone", synopsis: "A troubled teenager narrowly escapes a freak accident and begins receiving eerie visions from a figure in a rabbit suit." },
-      { title: "Shrek", year: 2001, imdbRating: 7.9, genres: ["Animation", "Adventure", "Comedy"], director: "Andrew Adamson", runtime: 90, series: "First in Series", synopsis: "A grumpy ogre's quiet swamp is overrun by fairy-tale creatures, sending him on a quest to rescue a princess." },
-      { title: "Monsters, Inc.", year: 2001, imdbRating: 8.1, genres: ["Animation", "Comedy", "Adventure"], director: "Pete Docter", runtime: 92, series: "First in Series", synopsis: "Two monsters working at a city power plant fueled by children's screams face chaos when a fearless little girl wanders inside." },
-      { title: "Mulholland Drive", year: 2001, imdbRating: 7.9, genres: ["Drama", "Mystery", "Thriller"], director: "David Lynch", runtime: 147, series: "Standalone", synopsis: "An aspiring actress in Los Angeles helps an amnesiac woman unravel the dark mystery of her identity." },
-      { title: "The Fast and the Furious", year: 2001, imdbRating: 6.8, genres: ["Action", "Crime", "Thriller"], director: "Rob Cohen", runtime: 106, series: "First in Series", synopsis: "An undercover LAPD officer infiltrates the underground street-racing scene to investigate a series of truck hijackings." },
-      { title: "City of God", year: 2002, imdbRating: 8.6, genres: ["Crime", "Drama", "International"], director: "Fernando Meirelles", runtime: 130, series: "Standalone", synopsis: "In the favelas of Rio de Janeiro, two boys take drastically different paths as one becomes a photographer and the other a kingpin." },
-      { title: "Catch Me If You Can", year: 2002, imdbRating: 8.1, genres: ["Crime", "Drama"], director: "Steven Spielberg", runtime: 141, series: "Standalone", synopsis: "A charming young con artist poses as a pilot, doctor, and lawyer while a determined FBI agent chases him across the globe." },
-      { title: "28 Days Later", year: 2002, imdbRating: 7.5, genres: ["Horror", "Sci-Fi", "Thriller"], director: "Danny Boyle", runtime: 113, series: "First in Series", synopsis: "A bike courier wakes from a coma to find London deserted after a rage virus devastates the population." },
-      { title: "The Bourne Identity", year: 2002, imdbRating: 7.9, genres: ["Action", "Mystery", "Thriller"], director: "Doug Liman", runtime: 119, series: "First in Series", synopsis: "Rescued from the sea with amnesia and lethal combat skills, a man races across Europe to discover who he truly is." },
-      { title: "Oldboy", year: 2003, imdbRating: 8.3, genres: ["Action", "Drama", "Mystery", "Thriller", "International"], director: "Park Chan-wook", runtime: 120, series: "Standalone", synopsis: "Imprisoned mysteriously for fifteen years and suddenly released, a man is given five days to uncover why he was captured." },
-      { title: "Pirates of the Caribbean: The Curse of the Black Pearl", year: 2003, imdbRating: 8.1, genres: ["Action", "Adventure", "Fantasy"], director: "Gore Verbinski", runtime: 143, series: "First in Series", synopsis: "A blacksmith teams up with eccentric pirate Captain Jack Sparrow to rescue a kidnapped woman from a cursed crew." },
-      { title: "Lost in Translation", year: 2003, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance"], director: "Sofia Coppola", runtime: 102, series: "Standalone", synopsis: "A fading movie star and a neglected young wife form an unexpected, tender friendship while jet-lagged in Tokyo." },
-      { title: "Finding Nemo", year: 2003, imdbRating: 8.2, genres: ["Animation", "Adventure", "Comedy"], director: "Andrew Stanton", runtime: 100, series: "First in Series", synopsis: "After his son is captured by a diver, an overprotective clownfish crosses the ocean with a forgetful tang to bring him home." },
-      { title: "Kill Bill: Vol. 1", year: 2003, imdbRating: 8.2, genres: ["Action", "Crime", "Thriller"], director: "Quentin Tarantino", runtime: 111, series: "First in Series", synopsis: "After awakening from a four-year coma, a former assassin hunts down the squad who betrayed her on her wedding day." },
-      { title: "Memories of Murder", year: 2003, imdbRating: 8.1, genres: ["Crime", "Drama", "Mystery", "International"], director: "Bong Joon-ho", runtime: 132, series: "Standalone", synopsis: "In 1986 rural South Korea, two mismatched detectives struggle to catch the nation's first known serial killer." },
-      { title: "Eternal Sunshine of the Spotless Mind", year: 2004, imdbRating: 8.3, genres: ["Drama", "Romance", "Sci-Fi"], director: "Michel Gondry", runtime: 108, series: "Standalone", synopsis: "After a painful breakup, a couple undergoes a medical procedure to erase each other from their memories." },
-      { title: "Shaun of the Dead", year: 2004, imdbRating: 7.9, genres: ["Comedy", "Horror"], director: "Edgar Wright", runtime: 99, series: "Standalone", synopsis: "An aimless Londoner decides to turn his life around by winning back his ex and surviving a sudden zombie apocalypse." },
-      { title: "The Incredibles", year: 2004, imdbRating: 8.0, genres: ["Animation", "Action", "Adventure"], director: "Brad Bird", runtime: 115, series: "First in Series", synopsis: "A family of undercover superheroes is pulled out of suburban retirement to stop a bitter inventor's deadly plot." },
-      { title: "Saw", year: 2004, imdbRating: 7.6, genres: ["Horror", "Mystery", "Thriller"], director: "James Wan", runtime: 103, series: "First in Series", synopsis: "Two strangers wake up chained in a grim bathroom as pawns in a sadistic mastermind's twisted moral game." },
-      { title: "Before Sunset", year: 2004, imdbRating: 8.1, genres: ["Drama", "Romance"], director: "Richard Linklater", runtime: 80, series: "Standalone", synopsis: "Nine years after meeting briefly, two former travelers reconnect in Paris for one fleeting afternoon before his flight departs." },
-      { title: "Howl's Moving Castle", year: 2004, imdbRating: 8.2, genres: ["Animation", "Adventure", "Fantasy", "International"], director: "Hayao Miyazaki", runtime: 119, series: "Standalone", synopsis: "Cursed with an old woman's body by a jealous witch, a quiet hatmaker seeks refuge in a wizard's walking castle." },
-      { title: "Collateral", year: 2004, imdbRating: 7.5, genres: ["Action", "Crime", "Thriller"], director: "Michael Mann", runtime: 120, series: "Standalone", synopsis: "A mild-mannered Los Angeles cab driver becomes a reluctant chauffeur for a methodical hitman with five stops in one night." },
-      { title: "Sideways", year: 2004, imdbRating: 7.5, genres: ["Comedy", "Drama", "Romance"], director: "Alexander Payne", runtime: 127, series: "Standalone", synopsis: "Two middle-aged friends embark on a California wine-country road trip before one of them gets married." },
-      { title: "Batman Begins", year: 2005, imdbRating: 8.2, genres: ["Action", "Crime", "Drama"], director: "Christopher Nolan", runtime: 140, series: "First in Series", synopsis: "After witnessing his parents' murder, Bruce Wayne trains with a secret order before returning to Gotham as a masked vigilante." },
-      { title: "Pride & Prejudice", year: 2005, imdbRating: 7.8, genres: ["Drama", "Romance"], director: "Joe Wright", runtime: 129, series: "Standalone", synopsis: "In Georgian England, sparks fly when spirited Elizabeth Bennet clashes with the proud, wealthy Mr. Darcy." },
-      { title: "Kiss Kiss Bang Bang", year: 2005, imdbRating: 7.5, genres: ["Comedy", "Crime", "Mystery"], director: "Shane Black", runtime: 103, series: "Standalone", synopsis: "A petty thief posing as an actor teams up with a cynical private eye to investigate a tangled Los Angeles murder." },
-      { title: "V for Vendetta", year: 2005, imdbRating: 8.1, genres: ["Action", "Drama", "Sci-Fi", "Thriller"], director: "James McTeigue", runtime: 132, series: "Standalone", synopsis: "In a totalitarian future Britain, a masked freedom fighter inspires a young woman and a nation to revolt." },
-      { title: "The Descent", year: 2005, imdbRating: 7.2, genres: ["Adventure", "Horror", "Thriller"], director: "Neil Marshall", runtime: 99, series: "First in Series", synopsis: "A group of friends exploring an uncharted cave system discovers they are trapped with predatory creatures in the dark." },
-      { title: "The Departed", year: 2006, imdbRating: 8.5, genres: ["Crime", "Drama", "Thriller"], director: "Martin Scorsese", runtime: 151, series: "Standalone", synopsis: "An undercover cop and a mob mole try to identify each other while infiltrating an Irish gang and the Boston police." },
-      { title: "The Prestige", year: 2006, imdbRating: 8.5, genres: ["Drama", "Mystery", "Sci-Fi", "Thriller"], director: "Christopher Nolan", runtime: 130, series: "Standalone", synopsis: "Two rival stage magicians in Victorian London engage in an obsessive battle to create the ultimate illusion." },
-      { title: "Pan's Labyrinth", year: 2006, imdbRating: 8.2, genres: ["Drama", "Fantasy", "War", "International"], director: "Guillermo del Toro", runtime: 118, series: "Standalone", synopsis: "In post-Civil War Spain, a young girl escapes her cruel stepfather's shadow by entering a dark, mythical labyrinth." },
-      { title: "Children of Men", year: 2006, imdbRating: 7.9, genres: ["Action", "Drama", "Sci-Fi", "Thriller"], director: "Alfonso Cuarón", runtime: 109, series: "Standalone", synopsis: "In a chaotic future where humanity has become infertile, a disillusioned bureaucrat protects a miraculously pregnant woman." },
-      { title: "Little Miss Sunshine", year: 2006, imdbRating: 7.8, genres: ["Comedy", "Drama"], director: "Jonathan Dayton & Valerie Faris", runtime: 101, series: "Standalone", synopsis: "A dysfunctional family squeezes into a battered yellow VW bus to drive their young daughter to a California beauty pageant." },
-      { title: "The Lives of Others", year: 2006, imdbRating: 8.4, genres: ["Drama", "Mystery", "Thriller", "International"], director: "Florian Henckel von Donnersmarck", runtime: 137, series: "Standalone", synopsis: "In 1984 East Berlin, a Stasi agent tasked with wiretapping a playwright becomes increasingly sympathetic to his subjects." },
-      { title: "No Country for Old Men", year: 2007, imdbRating: 8.2, genres: ["Crime", "Drama", "Thriller"], director: "Joel & Ethan Coen", runtime: 122, series: "Standalone", synopsis: "A hunter stumbles upon a drug deal gone wrong and takes two million dollars, drawing the pursuit of an unstoppable hitman." },
-      { title: "There Will Be Blood", year: 2007, imdbRating: 8.2, genres: ["Drama"], director: "Paul Thomas Anderson", runtime: 158, series: "Standalone", synopsis: "An ambitious silver miner turns oilman in turn-of-the-century California, consumed by greed and ruthless rivalry." },
-      { title: "Zodiac", year: 2007, imdbRating: 7.7, genres: ["Crime", "Drama", "Mystery", "Thriller"], director: "David Fincher", runtime: 157, series: "Standalone", synopsis: "A cartoonist and two detectives become deeply obsessed with catching the elusive Zodiac killer terrorizing San Francisco." },
-      { title: "Ratatouille", year: 2007, imdbRating: 8.1, genres: ["Animation", "Adventure", "Comedy"], director: "Brad Bird", runtime: 111, series: "Standalone", synopsis: "A rat with an extraordinary palate teams up with a clumsy kitchen worker to succeed in a famous Parisian restaurant." },
-      { title: "Superbad", year: 2007, imdbRating: 7.6, genres: ["Comedy"], director: "Greg Mottola", runtime: 113, series: "Standalone", synopsis: "Two inseparable high school seniors embark on a chaotic quest to buy alcohol for a party before graduation." },
-      { title: "Hot Fuzz", year: 2007, imdbRating: 7.8, genres: ["Action", "Comedy", "Mystery"], director: "Edgar Wright", runtime: 121, series: "Standalone", synopsis: "An overachieving London cop is reassigned to a sleepy country village where a string of gruesome accidents hides a dark secret." },
-      { title: "Iron Man", year: 2008, imdbRating: 7.9, genres: ["Action", "Adventure", "Sci-Fi"], director: "Jon Favreau", runtime: 126, series: "First in Series", synopsis: "After surviving a kidnapping by building a makeshift armored suit, a billionaire weapons maker reinvents himself as a hero." },
-      { title: "WALL·E", year: 2008, imdbRating: 8.4, genres: ["Animation", "Adventure", "Sci-Fi"], director: "Andrew Stanton", runtime: 98, series: "Standalone", synopsis: "A lonely waste-collecting robot on an abandoned Earth falls for a sleek probe and sparks humanity's return home." },
-      { title: "Slumdog Millionaire", year: 2008, imdbRating: 8.0, genres: ["Drama", "Romance"], director: "Danny Boyle", runtime: 120, series: "Standalone", synopsis: "A Mumbai teen accused of cheating on a game show recounts the life experiences that gave him every answer." },
-      { title: "In Bruges", year: 2008, imdbRating: 7.9, genres: ["Comedy", "Crime", "Drama"], director: "Martin McDonagh", runtime: 107, series: "Standalone", synopsis: "After a botched job, two hitmen are ordered to lie low in the picturesque medieval Belgian city of Bruges." },
-      { title: "Cloverfield", year: 2008, imdbRating: 7.0, genres: ["Action", "Horror", "Sci-Fi"], director: "Matt Reeves", runtime: 85, series: "First in Series", synopsis: "A going-away party in Manhattan turns into a found-footage nightmare when a colossal monster attacks the city." },
-      { title: "Let the Right One In", year: 2008, imdbRating: 7.8, genres: ["Drama", "Horror", "Romance", "International"], director: "Tomas Alfredson", runtime: 114, series: "Standalone", synopsis: "A bullied Swedish boy befriends a pale, enigmatic girl who moves in next door just as bizarre killings begin." },
-      { title: "Inglourious Basterds", year: 2009, imdbRating: 8.4, genres: ["Adventure", "Drama", "War"], director: "Quentin Tarantino", runtime: 153, series: "Standalone", synopsis: "In Nazi-occupied France, a Jewish theater owner and a squad of Allied soldiers hatch separate plots to assassinate Nazi leaders." },
-      { title: "Up", year: 2009, imdbRating: 8.3, genres: ["Animation", "Adventure", "Comedy"], director: "Pete Docter", runtime: 96, series: "Standalone", synopsis: "A grumpy widower ties thousands of balloons to his house to fulfill a dream trip, accidentally bringing a young scout along." },
-      { title: "District 9", year: 2009, imdbRating: 7.9, genres: ["Action", "Sci-Fi", "Thriller"], director: "Neill Blomkamp", runtime: 112, series: "Standalone", synopsis: "A bureaucrat overseeing the relocation of alien refugees in Johannesburg becomes exposed to a fluid that changes his DNA." },
-      { title: "Avatar", year: 2009, imdbRating: 7.9, genres: ["Action", "Adventure", "Sci-Fi"], director: "James Cameron", runtime: 162, series: "First in Series", synopsis: "A paraplegic Marine sent to the lush moon Pandora finds himself torn between orders and the indigenous world he comes to love." },
-      { title: "Moon", year: 2009, imdbRating: 7.8, genres: ["Drama", "Mystery", "Sci-Fi"], director: "Duncan Jones", runtime: 97, series: "Standalone", synopsis: "Nearing the end of a solitary three-year mining contract on the Moon, an astronaut makes a startling discovery." },
-      { title: "(500) Days of Summer", year: 2009, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance"], director: "Marc Webb", runtime: 95, series: "Standalone", synopsis: "A hopeless romantic greeting-card writer reflects nonlinearly on his relationship with a free-spirited coworker." },
-      { title: "Zombieland", year: 2009, imdbRating: 7.5, genres: ["Action", "Comedy", "Horror"], director: "Ruben Fleischer", runtime: 88, series: "First in Series", synopsis: "A cautious college student joins forces with three eccentric survivors on a road trip through a zombie-overrun America." },
-      { title: "Fantastic Mr. Fox", year: 2009, imdbRating: 7.9, genres: ["Animation", "Adventure", "Comedy"], director: "Wes Anderson", runtime: 87, series: "Standalone", synopsis: "A suave fox breaks his promise to his wife and raids three cruel farmers' stores, putting his woodland community in danger." },
-      { title: "Coraline", year: 2009, imdbRating: 7.8, genres: ["Animation", "Fantasy", "Horror"], director: "Henry Selick", runtime: 100, series: "Standalone", synopsis: "An adventurous girl discovers a secret door to an idealized alternate version of her life that hides a sinister catch." },
-
-      // --- 2010–2019 ---
-      { title: "Inception", year: 2010, imdbRating: 8.8, genres: ["Action", "Adventure", "Sci-Fi", "Thriller"], director: "Christopher Nolan", runtime: 148, series: "Standalone", synopsis: "A thief who steals corporate secrets through dream-sharing technology is tasked with planting an idea in a CEO's mind." },
-      { title: "The Social Network", year: 2010, imdbRating: 7.8, genres: ["Drama"], director: "David Fincher", runtime: 120, series: "Standalone", synopsis: "Harvard student Mark Zuckerberg builds a social networking site in his dorm room, sparking global success and bitter lawsuits." },
-      { title: "Shutter Island", year: 2010, imdbRating: 8.2, genres: ["Mystery", "Thriller"], director: "Martin Scorsese", runtime: 138, series: "Standalone", synopsis: "In 1954, a U.S. Marshal investigates the disappearance of a patient from a fortress-like hospital for the criminally insane." },
-      { title: "Black Swan", year: 2010, imdbRating: 8.0, genres: ["Drama", "Thriller"], director: "Darren Aronofsky", runtime: 108, series: "Standalone", synopsis: "A perfectionist ballerina wins the lead in Swan Lake, only to unravel under immense pressure and a fierce new rival." },
-      { title: "How to Train Your Dragon", year: 2010, imdbRating: 8.1, genres: ["Animation", "Action", "Adventure"], director: "Dean DeBlois & Chris Sanders", runtime: 98, series: "First in Series", synopsis: "A misfit Viking teen befriends an injured dragon, challenging his village's centuries-old tradition of hunting them." },
-      { title: "Scott Pilgrim vs. the World", year: 2010, imdbRating: 7.5, genres: ["Action", "Comedy", "Romance"], director: "Edgar Wright", runtime: 112, series: "Standalone", synopsis: "To date the girl of his dreams, a slacker bassist in Toronto must defeat her seven evil exes in stylized battles." },
-      { title: "Despicable Me", year: 2010, imdbRating: 7.6, genres: ["Animation", "Comedy"], director: "Pierre Coffin & Chris Renaud", runtime: 95, series: "First in Series", synopsis: "A supervillain plotting to steal the Moon adopts three orphan girls as part of his scheme and finds his heart softened." },
-      { title: "Drive", year: 2011, imdbRating: 7.8, genres: ["Action", "Drama", "Crime"], director: "Nicolas Winding Refn", runtime: 100, series: "Standalone", synopsis: "A quiet Hollywood stuntman who moonlights as a getaway driver gets drawn into a dangerous heist to protect his neighbor." },
-      { title: "The Intouchables", year: 2011, imdbRating: 8.5, genres: ["Comedy", "Drama", "International"], director: "Olivier Nakache & Éric Toledano", runtime: 112, series: "Standalone", synopsis: "A wealthy quadriplegic aristocrat hires an energetic, street-smart caregiver from the projects, transforming both their lives." },
-      { title: "Moneyball", year: 2011, imdbRating: 7.6, genres: ["Drama"], director: "Bennett Miller", runtime: 133, series: "Standalone", synopsis: "The Oakland A's general manager uses unconventional computer-generated statistics to assemble a competitive baseball team on a budget." },
-      { title: "A Separation", year: 2011, imdbRating: 8.3, genres: ["Drama", "International"], director: "Asghar Farhadi", runtime: 123, series: "Standalone", synopsis: "A married couple in Tehran faces a wrenching moral crisis after a domestic dispute with a caregiver spirals into court." },
-      { title: "Source Code", year: 2011, imdbRating: 7.5, genres: ["Action", "Mystery", "Sci-Fi", "Thriller"], director: "Duncan Jones", runtime: 93, series: "Standalone", synopsis: "A soldier repeatedly relives the final eight minutes of a commuter train bombing to find the culprit before another attack." },
-      { title: "Django Unchained", year: 2012, imdbRating: 8.5, genres: ["Drama", "Western"], director: "Quentin Tarantino", runtime: 165, series: "Standalone", synopsis: "With the help of a German bounty hunter, a freed slave travels across the American South to rescue his wife." },
-      { title: "Silver Linings Playbook", year: 2012, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance"], director: "David O. Russell", runtime: 122, series: "Standalone", synopsis: "After a stint in a mental institution, a former teacher partners with a sharp-tongued widow for a dance competition." },
-      { title: "The Cabin in the Woods", year: 2012, imdbRating: 7.0, genres: ["Horror", "Comedy", "Sci-Fi"], director: "Drew Goddard", runtime: 95, series: "Standalone", synopsis: "Five college friends visit a remote forest cabin, unaware their horror clichés are being manipulated from a high-tech facility." },
-      { title: "The Hunt", year: 2012, imdbRating: 8.3, genres: ["Drama", "International"], director: "Thomas Vinterberg", runtime: 115, series: "Standalone", synopsis: "A beloved kindergarten teacher in a tight-knit Danish town becomes the target of mass hysteria after a false accusation." },
-      { title: "The Perks of Being a Wallflower", year: 2012, imdbRating: 7.9, genres: ["Drama", "Romance"], director: "Stephen Chbosky", runtime: 103, series: "Standalone", synopsis: "An introverted freshman finds belonging when two charismatic seniors welcome him into their circle of friends." },
-      { title: "The Wolf of Wall Street", year: 2013, imdbRating: 8.2, genres: ["Comedy", "Crime", "Drama"], director: "Martin Scorsese", runtime: 180, series: "Standalone", synopsis: "The outrageous rise and fall of a charismatic stockbroker who built an empire on fraud and excess in 1990s New York." },
-      { title: "Prisoners", year: 2013, imdbRating: 8.2, genres: ["Crime", "Drama", "Mystery", "Thriller"], director: "Denis Villeneuve", runtime: 153, series: "Standalone", synopsis: "When his young daughter goes missing, a desperate father takes matters into his own hands as a detective pursues every lead." },
-      { title: "Her", year: 2013, imdbRating: 8.0, genres: ["Drama", "Romance", "Sci-Fi"], director: "Spike Jonze", runtime: 126, series: "Standalone", synopsis: "In a near-future Los Angeles, a lonely writer develops a deep emotional relationship with an advanced AI operating system." },
-      { title: "Gravity", year: 2013, imdbRating: 7.7, genres: ["Drama", "Sci-Fi", "Thriller"], director: "Alfonso Cuarón", runtime: 91, series: "Standalone", synopsis: "Stranded in orbit after debris destroys their shuttle, a medical engineer fights to survive and return to Earth." },
-      { title: "Frozen", year: 2013, imdbRating: 7.4, genres: ["Animation", "Adventure", "Comedy"], director: "Chris Buck & Jennifer Lee", runtime: 102, series: "First in Series", synopsis: "A fearless optimist teams up with a rugged iceman to find her sister, whose icy powers trapped their kingdom in eternal winter." },
-      { title: "The Conjuring", year: 2013, imdbRating: 7.5, genres: ["Horror", "Mystery", "Thriller"], director: "James Wan", runtime: 112, series: "First in Series", synopsis: "Paranormal investigators Ed and Lorraine Warren work to help a family terrorized by a dark presence in their farmhouse." },
-      { title: "Interstellar", year: 2014, imdbRating: 8.7, genres: ["Adventure", "Drama", "Sci-Fi"], director: "Christopher Nolan", runtime: 169, series: "Standalone", synopsis: "With Earth dying, a team of explorers travels through a wormhole in search of a habitable planet to ensure humanity's survival." },
-      { title: "Whiplash", year: 2014, imdbRating: 8.5, genres: ["Drama", "Music"], director: "Damien Chazelle", runtime: 106, series: "Standalone", synopsis: "An ambitious young jazz drummer enrolls at a cutthroat conservatory under the ruthless instruction of an abusive maestro." },
-      { title: "The Grand Budapest Hotel", year: 2014, imdbRating: 8.1, genres: ["Adventure", "Comedy", "Crime"], director: "Wes Anderson", runtime: 99, series: "Standalone", synopsis: "A legendary hotel concierge and his loyal lobby boy are framed for murder after inheriting a priceless Renaissance painting." },
-      { title: "John Wick", year: 2014, imdbRating: 7.4, genres: ["Action", "Crime", "Thriller"], director: "Chad Stahelski", runtime: 101, series: "First in Series", synopsis: "A grieving retired hitman comes back into the criminal underworld to avenge the theft of his car and the loss of his dog." },
-      { title: "Gone Girl", year: 2014, imdbRating: 8.1, genres: ["Drama", "Mystery", "Thriller"], director: "David Fincher", runtime: 149, series: "Standalone", synopsis: "When his wife vanishes on their fifth wedding anniversary, media scrutiny turns a husband into the prime suspect." },
-      { title: "Nightcrawler", year: 2014, imdbRating: 7.8, genres: ["Crime", "Drama", "Thriller"], director: "Dan Gilroy", runtime: 117, series: "Standalone", synopsis: "A driven loner breaks into the nocturnal world of Los Angeles freelance crime journalism, crossing darker ethical lines each night." },
-      { title: "Ex Machina", year: 2014, imdbRating: 7.7, genres: ["Drama", "Sci-Fi", "Thriller"], director: "Alex Garland", runtime: 108, series: "Standalone", synopsis: "A young programmer is invited to administer a Turing test to an eerily lifelike humanoid AI at a reclusive CEO's estate." },
-      { title: "Guardians of the Galaxy", year: 2014, imdbRating: 8.0, genres: ["Action", "Adventure", "Comedy", "Sci-Fi"], director: "James Gunn", runtime: 121, series: "First in Series", synopsis: "An unlikely band of intergalactic misfits must team up to protect a powerful orb from a fanatical villain." },
-      { title: "Edge of Tomorrow", year: 2014, imdbRating: 7.9, genres: ["Action", "Adventure", "Sci-Fi"], director: "Doug Liman", runtime: 113, series: "Standalone", synopsis: "A soldier fighting invading aliens gets caught in a time loop, reliving the same battle day while growing more skilled." },
-      { title: "Kingsman: The Secret Service", year: 2014, imdbRating: 7.7, genres: ["Action", "Adventure", "Comedy"], director: "Matthew Vaughn", runtime: 129, series: "First in Series", synopsis: "A streetwise London youth is recruited into a suave, ultra-secret spy organization as a tech billionaire threatens the globe." },
-      { title: "Spotlight", year: 2015, imdbRating: 8.1, genres: ["Crime", "Drama"], director: "Tom McCarthy", runtime: 129, series: "Standalone", synopsis: "The Boston Globe's investigative journalism team uncovers a decades-long systemic cover-up inside the city." },
-      { title: "Inside Out", year: 2015, imdbRating: 8.1, genres: ["Animation", "Adventure", "Comedy"], director: "Pete Docter", runtime: 95, series: "First in Series", synopsis: "After a young girl moves to a new city, the personified emotions inside her mind clash over how to guide her through change." },
-      { title: "Room", year: 2015, imdbRating: 8.1, genres: ["Drama", "Thriller"], director: "Lenny Abrahamson", runtime: 118, series: "Standalone", synopsis: "Held captive for years in a small shed, a devoted mother and her five-year-old son devise a daring plan to escape." },
-      { title: "The Martian", year: 2015, imdbRating: 8.0, genres: ["Adventure", "Drama", "Sci-Fi"], director: "Ridley Scott", runtime: 144, series: "Standalone", synopsis: "Mistaken for dead and stranded alone on Mars, a resourceful astronaut uses science and wit to survive until rescue." },
-      { title: "Sicario", year: 2015, imdbRating: 7.7, genres: ["Action", "Crime", "Drama", "Thriller"], director: "Denis Villeneuve", runtime: 121, series: "First in Series", synopsis: "An idealistic FBI agent is recruited into a secretive government task force fighting the escalating war on drugs at the border." },
-      { title: "The Big Short", year: 2015, imdbRating: 7.8, genres: ["Comedy", "Drama"], director: "Adam McKay", runtime: 130, series: "Standalone", synopsis: "A handful of eccentric investors spot the impending 2008 housing bubble collapse and bet against the biggest banks." },
-      { title: "Arrival", year: 2016, imdbRating: 7.9, genres: ["Drama", "Mystery", "Sci-Fi"], director: "Denis Villeneuve", runtime: 116, series: "Standalone", synopsis: "When mysterious alien spacecraft touch down worldwide, a linguist races against time to decode their language and purpose." },
-      { title: "La La Land", year: 2016, imdbRating: 8.0, genres: ["Comedy", "Drama", "Music", "Romance"], director: "Damien Chazelle", runtime: 128, series: "Standalone", synopsis: "An aspiring actress and a passionate jazz pianist fall in love in Los Angeles while fighting to achieve their dreams." },
-      { title: "Your Name.", year: 2016, imdbRating: 8.4, genres: ["Animation", "Drama", "Fantasy", "Romance", "International"], director: "Makoto Shinkai", runtime: 106, series: "Standalone", synopsis: "Two teenagers in Japan inexplicably begin swapping bodies and search for each other across space and time." },
-      { title: "Train to Busan", year: 2016, imdbRating: 7.6, genres: ["Action", "Horror", "Thriller", "International"], director: "Yeon Sang-ho", runtime: 118, series: "First in Series", synopsis: "As a sudden zombie outbreak grips South Korea, passengers aboard a high-speed train fight to stay alive until Busan." },
-      { title: "Zootopia", year: 2016, imdbRating: 8.0, genres: ["Animation", "Adventure", "Comedy"], director: "Byron Howard & Rich Moore", runtime: 108, series: "First in Series", synopsis: "A rookie rabbit police officer teams up with a slick fox con artist to solve a citywide mammal-disappearance conspiracy." },
-      { title: "The Handmaiden", year: 2016, imdbRating: 8.1, genres: ["Drama", "Romance", "Thriller", "International"], director: "Park Chan-wook", runtime: 145, series: "Standalone", synopsis: "In 1930s Korea, a pickpocket is hired as a handmaiden to a wealthy heiress as part of a twisted, multi-layered con." },
-      { title: "Moana", year: 2016, imdbRating: 7.6, genres: ["Animation", "Adventure", "Comedy"], director: "Ron Clements & John Musker", runtime: 107, series: "First in Series", synopsis: "A spirited Polynesian teen sails beyond her reef with a boastful demigod to restore the heart of an ancient island." },
-      { title: "Manchester by the Sea", year: 2016, imdbRating: 7.8, genres: ["Drama"], director: "Kenneth Lonergan", runtime: 137, series: "Standalone", synopsis: "A brooding janitor returns to his coastal hometown after his brother's death and is unexpectedly named guardian of his nephew." },
-      { title: "Get Out", year: 2017, imdbRating: 7.8, genres: ["Horror", "Mystery", "Thriller"], director: "Jordan Peele", runtime: 104, series: "Standalone", synopsis: "A young photographer visits his girlfriend's affluent family estate for the weekend, uncovering a deeply disturbing secret." },
-      { title: "Coco", year: 2017, imdbRating: 8.4, genres: ["Animation", "Adventure", "Comedy", "Music"], director: "Lee Unkrich", runtime: 105, series: "Standalone", synopsis: "An aspiring young musician journeys into the vibrant Land of the Dead to uncover his family's forgotten musical past." },
-      { title: "Baby Driver", year: 2017, imdbRating: 7.5, genres: ["Action", "Crime", "Drama", "Music"], director: "Edgar Wright", runtime: 113, series: "Standalone", synopsis: "A talented getaway driver who syncs his escapes to personal playlists tries to leave the heist life behind for love." },
-      { title: "Lady Bird", year: 2017, imdbRating: 7.4, genres: ["Comedy", "Drama"], director: "Greta Gerwig", runtime: 94, series: "Standalone", synopsis: "A fiercely independent high school senior in Sacramento navigates friendship, first love, and her turbulent bond with her mother." },
-      { title: "Dunkirk", year: 2017, imdbRating: 7.8, genres: ["Action", "Drama", "War"], director: "Christopher Nolan", runtime: 106, series: "Standalone", synopsis: "Allied soldiers stranded on the beaches of Dunkirk await a desperate evacuation by land, sea, and air." },
-      { title: "The Florida Project", year: 2017, imdbRating: 7.6, genres: ["Drama"], director: "Sean Baker", runtime: 111, series: "Standalone", synopsis: "A rebellious six-year-old spends a sun-drenched summer playing in the shadow of Disney World while her mother struggles to get by." },
-      { title: "Wind River", year: 2017, imdbRating: 7.7, genres: ["Crime", "Drama", "Mystery", "Thriller"], director: "Taylor Sheridan", runtime: 107, series: "Standalone", synopsis: "A wildlife tracker and a rookie FBI agent team up to solve a chilling murder on a remote Wyoming reservation." },
-      { title: "Spider-Man: Into the Spider-Verse", year: 2018, imdbRating: 8.4, genres: ["Animation", "Action", "Adventure", "Sci-Fi"], director: "Bob Persichetti et al.", runtime: 117, series: "First in Series", synopsis: "Brooklyn teen Miles Morales becomes Spider-Man and teams up with counterparts from other dimensions to stop a collider threat." },
-      { title: "A Quiet Place", year: 2018, imdbRating: 7.5, genres: ["Drama", "Horror", "Sci-Fi"], director: "John Krasinski", runtime: 90, series: "First in Series", synopsis: "In a post-apocalyptic world, a family must live in absolute silence to hide from blind creatures that hunt by sound." },
-      { title: "Game Night", year: 2018, imdbRating: 6.9, genres: ["Action", "Comedy", "Crime", "Mystery"], director: "John Francis Daley & Jonathan Goldstein", runtime: 100, series: "Standalone", synopsis: "A competitive couple's regular game night spirals into a real-life kidnapping mystery where nobody knows who is acting." },
-      { title: "Searching", year: 2018, imdbRating: 7.6, genres: ["Drama", "Mystery", "Thriller"], director: "Aneesh Chaganty", runtime: 102, series: "Standalone", synopsis: "After his teenage daughter disappears, a father breaks into her laptop and traces clues entirely through computer screens." },
-      { title: "Green Book", year: 2018, imdbRating: 8.2, genres: ["Comedy", "Drama"], director: "Peter Farrelly", runtime: 130, series: "Standalone", synopsis: "A working-class bouncer drives a refined classical pianist on a 1962 concert tour through the segregated American South." },
-      { title: "Free Solo", year: 2018, imdbRating: 8.1, genres: ["Documentary", "Adventure"], director: "Elizabeth Chai Vasarhelyi & Jimmy Chin", runtime: 100, series: "Standalone", synopsis: "Follow climber Alex Honnold as he prepares to scale Yosemite's sheer 3,000-foot El Capitan rock face without a rope." },
-      { title: "Parasite", year: 2019, imdbRating: 8.5, genres: ["Drama", "Thriller", "Comedy", "International"], director: "Bong Joon-ho", runtime: 132, series: "Standalone", synopsis: "A struggling South Korean family schemes their way into working for a wealthy household, sparking an unpredictable chain reaction." },
-      { title: "Knives Out", year: 2019, imdbRating: 7.9, genres: ["Comedy", "Crime", "Mystery"], director: "Rian Johnson", runtime: 130, series: "First in Series", synopsis: "An eccentric detective investigates the suspicious death of a wealthy crime novelist surrounded by his greedy family." },
-      { title: "1917", year: 2019, imdbRating: 8.2, genres: ["Drama", "War"], director: "Sam Mendes", runtime: 119, series: "Standalone", synopsis: "Two British soldiers race across World War I battlefields in real time to deliver a message that could save 1,600 men." },
-      { title: "Ford v Ferrari", year: 2019, imdbRating: 8.1, genres: ["Action", "Drama"], director: "James Mangold", runtime: 152, series: "Standalone", synopsis: "An automotive designer and a fearless driver battle corporate interference to build a revolutionary race car for Le Mans." },
-      { title: "Jojo Rabbit", year: 2019, imdbRating: 7.9, genres: ["Comedy", "Drama", "War"], director: "Taika Waititi", runtime: 108, series: "Standalone", synopsis: "A young German boy's blind nationalism is challenged when he discovers his mother is hiding a Jewish girl in their attic." },
-      { title: "Joker", year: 2019, imdbRating: 8.4, genres: ["Crime", "Drama", "Thriller"], director: "Todd Phillips", runtime: 122, series: "First in Series", synopsis: "Forever alone in a crumbling Gotham, a struggling comedian spirals down a path of disillusionment and chaos." },
-      { title: "The Lighthouse", year: 2019, imdbRating: 7.4, genres: ["Drama", "Fantasy", "Horror", "Mystery"], director: "Robert Eggers", runtime: 109, series: "Standalone", synopsis: "Two lighthouse keepers stationed on a remote 1890s New England island slowly lose their grip on sanity." },
-      { title: "Portrait of a Lady on Fire", year: 2019, imdbRating: 8.1, genres: ["Drama", "Romance", "International"], director: "Céline Sciamma", runtime: 122, series: "Standalone", synopsis: "On an isolated island in 1770 Brittany, a painter secretly creates a wedding portrait of a reluctant young bride." },
-      { title: "Uncut Gems", year: 2019, imdbRating: 7.4, genres: ["Crime", "Drama", "Thriller"], director: "Benny & Josh Safdie", runtime: 135, series: "Standalone", synopsis: "A charismatic New York jeweler makes increasingly high-stakes bets while juggling debts, family, and a rare Ethiopian opal." },
-      { title: "Klaus", year: 2019, imdbRating: 8.2, genres: ["Animation", "Adventure", "Comedy"], director: "Sergio Pablos", runtime: 96, series: "Standalone", synopsis: "A selfish postman posted to a frozen town strikes up an unlikely friendship with a reclusive toymaker." },
-      { title: "Midsommar", year: 2019, imdbRating: 7.1, genres: ["Drama", "Horror", "Mystery", "Thriller"], director: "Ari Aster", runtime: 148, series: "Standalone", synopsis: "A grieving woman joins her boyfriend at a remote Swedish village's midsummer festival that grows eerily sinister in broad daylight." },
-      { title: "Palm Springs", year: 2020, imdbRating: 7.4, genres: ["Comedy", "Romance", "Sci-Fi"], director: "Max Barbakow", runtime: 90, series: "Standalone", synopsis: "Two strangers who meet at a desert wedding get trapped together reliving the exact same day over and over." },
-
-      // --- 2020–2026 ---
-      { title: "Soul", year: 2020, imdbRating: 8.0, genres: ["Animation", "Adventure", "Comedy", "Music"], director: "Pete Docter", runtime: 100, series: "Standalone", synopsis: "A middle-school band teacher who finally lands his dream gig finds his soul separated from his body in the Great Before." },
-      { title: "Another Round", year: 2020, imdbRating: 7.7, genres: ["Comedy", "Drama", "International"], director: "Thomas Vinterberg", runtime: 117, series: "Standalone", synopsis: "Four weary Danish teachers test a theory that maintaining a mild, steady level of alcohol improves creativity and life." },
-      { title: "Tenet", year: 2020, imdbRating: 7.3, genres: ["Action", "Sci-Fi", "Thriller"], director: "Christopher Nolan", runtime: 150, series: "Standalone", synopsis: "A secret agent manipulates the flow of time itself to prevent a catastrophic global war from unfolding." },
-      { title: "Sound of Metal", year: 2020, imdbRating: 7.7, genres: ["Drama", "Music"], director: "Darius Marder", runtime: 120, series: "Standalone", synopsis: "A heavy-metal drummer's life is upended when he begins losing his hearing and must adapt to a quiet new community." },
-      { title: "My Octopus Teacher", year: 2020, imdbRating: 8.1, genres: ["Documentary"], director: "Pippa Ehrlich & James Reed", runtime: 85, series: "Standalone", synopsis: "A filmmaker diving daily in a South African kelp forest forms an extraordinary bond with an intelligent wild octopus." },
-      { title: "Minari", year: 2020, imdbRating: 7.4, genres: ["Drama"], director: "Lee Isaac Chung", runtime: 115, series: "Standalone", synopsis: "A Korean-American family moves to rural Arkansas in the 1980s in pursuit of their own small-farm American dream." },
-      { title: "The Father", year: 2020, imdbRating: 8.2, genres: ["Drama", "Mystery"], director: "Florian Zeller", runtime: 97, series: "Standalone", synopsis: "An aging Londoner refuses assistance from his daughter as he struggles to make sense of his shifting memories." },
-      { title: "Dune", year: 2021, imdbRating: 8.0, genres: ["Action", "Adventure", "Drama", "Sci-Fi"], director: "Denis Villeneuve", runtime: 155, series: "First in Series", synopsis: "A gifted young nobleman travels to the universe's most dangerous desert planet to secure his family's and people's future." },
-      { title: "CODA", year: 2021, imdbRating: 8.0, genres: ["Comedy", "Drama", "Music"], director: "Sian Heder", runtime: 111, series: "Standalone", synopsis: "As the only hearing member of a deaf fishing family, a teenager is torn between family duty and her passion for singing." },
-      { title: "The Worst Person in the World", year: 2021, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance", "International"], director: "Joachim Trier", runtime: 128, series: "Standalone", synopsis: "Over four chaotic years in Oslo, a young woman navigates shifting careers, love interests, and the pressure of growing up." },
-      { title: "Nobody", year: 2021, imdbRating: 7.4, genres: ["Action", "Crime", "Thriller"], director: "Ilya Naishuller", runtime: 92, series: "First in Series", synopsis: "A seemingly mild suburban dad reveals his buried, lethal past after a home burglary pushes him past the brink." },
-      { title: "The Mitchells vs. the Machines", year: 2021, imdbRating: 7.6, genres: ["Animation", "Adventure", "Comedy", "Sci-Fi"], director: "Michael Rianda", runtime: 114, series: "Standalone", synopsis: "A quirky family's cross-country road trip is interrupted by a global robot apocalypse, leaving them as humanity's last hope." },
-      { title: "Pig", year: 2021, imdbRating: 6.9, genres: ["Drama", "Mystery", "Thriller"], director: "Michael Sarnoski", runtime: 92, series: "Standalone", synopsis: "A reclusive truffle hunter living in the Oregon wilderness returns to Portland to rescue his stolen foraging pig." },
-      { title: "Tick, Tick... Boom!", year: 2021, imdbRating: 7.5, genres: ["Drama", "Music"], director: "Lin-Manuel Miranda", runtime: 115, series: "Standalone", synopsis: "On the cusp of his 30th birthday, an ambitious young theater composer races to finish his breakthrough musical in 1990 New York." },
-      { title: "Everything Everywhere All at Once", year: 2022, imdbRating: 7.8, genres: ["Action", "Adventure", "Comedy", "Sci-Fi"], director: "Daniel Kwan & Daniel Scheinert", runtime: 139, series: "Standalone", synopsis: "An exhausted laundromat owner is swept into a multiverse adventure where only she can save reality by embracing her wildest selves." },
-      { title: "The Banshees of Inisherin", year: 2022, imdbRating: 7.7, genres: ["Comedy", "Drama"], director: "Martin McDonagh", runtime: 114, series: "Standalone", synopsis: "On a remote Irish island, two lifelong friends hit a bizarre impasse when one abruptly declares he no longer wants to be friends." },
-      { title: "Aftersun", year: 2022, imdbRating: 7.6, genres: ["Drama"], director: "Charlotte Wells", runtime: 102, series: "Standalone", synopsis: "Twenty years later, a woman reflects on the tender, bittersweet joy and quiet melancholy of a Turkish holiday with her father." },
-      { title: "RRR", year: 2022, imdbRating: 7.8, genres: ["Action", "Drama", "International"], director: "S. S. Rajamouli", runtime: 187, series: "Standalone", synopsis: "A fearless revolutionary and an officer in 1920s British-ruled India form a legendary friendship before clashing over duty." },
-      { title: "Bullet Train", year: 2022, imdbRating: 7.3, genres: ["Action", "Comedy", "Thriller"], director: "David Leitch", runtime: 127, series: "Standalone", synopsis: "Five eccentric assassins aboard a high-speed train across Japan discover their individual missions are all tangled together." },
-      { title: "The Menu", year: 2022, imdbRating: 7.2, genres: ["Comedy", "Horror", "Thriller"], director: "Mark Mylod", runtime: 107, series: "Standalone", synopsis: "A young couple travels to a remote island for an exclusive tasting menu where a celebrity chef serves shocking surprises." },
-      { title: "Barbarian", year: 2022, imdbRating: 7.0, genres: ["Horror", "Mystery", "Thriller"], director: "Zach Cregger", runtime: 102, series: "Standalone", synopsis: "A woman arriving at her Detroit rental home discovers it has been double-booked—and hides something far worse underground." },
-      { title: "Decision to Leave", year: 2022, imdbRating: 7.3, genres: ["Crime", "Drama", "Mystery", "Romance", "International"], director: "Park Chan-wook", runtime: 139, series: "Standalone", synopsis: "A meticulous detective investigating a mountain climber's death grows dangerously infatuated with the victim's enigmatic widow." },
-      { title: "Marcel the Shell with Shoes On", year: 2022, imdbRating: 7.7, genres: ["Animation", "Comedy", "Drama"], director: "Dean Fleischer Camp", runtime: 90, series: "Standalone", synopsis: "A tiny one-inch shell living with his grandmother goes viral as a documentary guest helps him search for his missing family." },
-      { title: "Oppenheimer", year: 2023, imdbRating: 8.3, genres: ["Drama", "Thriller"], director: "Christopher Nolan", runtime: 180, series: "Standalone", synopsis: "The sweeping portrait of physicist J. Robert Oppenheimer and the moral fallout of leading the Manhattan Project." },
-      { title: "The Holdovers", year: 2023, imdbRating: 7.9, genres: ["Comedy", "Drama"], director: "Alexander Payne", runtime: 133, series: "Standalone", synopsis: "A curmudgeonly prep school teacher is forced to stay on campus over Christmas break with a sharp student and the head cook." },
-      { title: "Past Lives", year: 2023, imdbRating: 7.8, genres: ["Drama", "Romance"], director: "Celine Song", runtime: 105, series: "Standalone", synopsis: "Childhood sweethearts separated between Seoul and New York reunite twenty years later for one quiet, fateful week." },
-      { title: "Anatomy of a Fall", year: 2023, imdbRating: 7.7, genres: ["Crime", "Drama", "Mystery", "Thriller", "International"], director: "Justine Triet", runtime: 151, series: "Standalone", synopsis: "A German writer living in the French Alps stands trial after her husband is found dead outside their secluded chalet." },
-      { title: "Barbie", year: 2023, imdbRating: 6.8, genres: ["Adventure", "Comedy", "Fantasy"], director: "Greta Gerwig", runtime: 114, series: "Standalone", synopsis: "Suffering an existential crisis in colorful Barbieland, Barbie ventures into the real world alongside an eager Ken." },
-      { title: "Poor Things", year: 2023, imdbRating: 7.8, genres: ["Comedy", "Drama", "Romance", "Sci-Fi"], director: "Yorgos Lanthimos", runtime: 141, series: "Standalone", synopsis: "Brought back to life by an eccentric scientist, a spirited woman sets off on a whirlwind journey of self-discovery." },
-      { title: "The Zone of Interest", year: 2023, imdbRating: 7.4, genres: ["Drama", "War", "International"], director: "Jonathan Glazer", runtime: 105, series: "Standalone", synopsis: "A haunting portrait of the mundane domestic life cultivated by a commandant's family right beside Auschwitz's walls." },
-      { title: "Killers of the Flower Moon", year: 2023, imdbRating: 7.6, genres: ["Crime", "Drama"], director: "Martin Scorsese", runtime: 206, series: "Standalone", synopsis: "When oil is discovered beneath Osage land in 1920s Oklahoma, a chilling wave of betrayal and murder follows." },
-      { title: "Talk to Me", year: 2023, imdbRating: 7.1, genres: ["Horror", "Thriller"], director: "Danny & Michael Philippou", runtime: 95, series: "First in Series", synopsis: "Friends discover how to conjure spirits using an embalmed hand, becoming hooked on the thrill until one session goes too far." },
-      { title: "The Boy and the Heron", year: 2023, imdbRating: 7.4, genres: ["Animation", "Adventure", "Drama", "Fantasy", "International"], director: "Hayao Miyazaki", runtime: 124, series: "Standalone", synopsis: "A grieving boy follows a persistent gray heron into an abandoned tower that leads to a surreal world shared by the living and dead." },
-      { title: "Anora", year: 2024, imdbRating: 7.5, genres: ["Comedy", "Drama", "Romance"], director: "Sean Baker", runtime: 139, series: "Standalone", synopsis: "A young Brooklyn woman's whirlwind marriage to the impulsive son of a Russian oligarch spirals into a chaotic rescue mission." },
-      { title: "The Wild Robot", year: 2024, imdbRating: 8.2, genres: ["Animation", "Adventure", "Sci-Fi"], director: "Chris Sanders", runtime: 102, series: "First in Series", synopsis: "Shipwrecked on an uninhabited island, an intelligent robot learns to survive and unexpectedly becomes the adoptive parent of a gosling." },
-      { title: "Challengers", year: 2024, imdbRating: 7.1, genres: ["Comedy", "Drama", "Romance"], director: "Luca Guadagnino", runtime: 131, series: "Standalone", synopsis: "A former tennis prodigy turned coach enters her husband in a lower-tier tournament where he faces his old best friend—her ex." },
-      { title: "The Substance", year: 2024, imdbRating: 7.3, genres: ["Drama", "Horror", "Sci-Fi"], director: "Coralie Fargeat", runtime: 141, series: "Standalone", synopsis: "A fading celebrity uses a black-market serum that creates a younger version of herself, with terrifying consequences." },
-      { title: "Conclave", year: 2024, imdbRating: 7.4, genres: ["Drama", "Mystery", "Thriller"], director: "Edward Berger", runtime: 120, series: "Standalone", synopsis: "Tasked with running the secretive election of a new pope, a cardinal uncovers buried scandals behind Vatican doors." },
-      { title: "Flow", year: 2024, imdbRating: 7.9, genres: ["Animation", "Adventure", "Fantasy", "International"], director: "Gints Zilbalodis", runtime: 85, series: "Standalone", synopsis: "After a catastrophic flood, a solitary dark cat teams up with a capybara, a lemur, and a dog aboard a drifting sailboat." },
-      { title: "A Real Pain", year: 2024, imdbRating: 7.1, genres: ["Comedy", "Drama"], director: "Jesse Eisenberg", runtime: 90, series: "Standalone", synopsis: "Mismatched cousins reunite for a tour through Poland to honor their late grandmother, reopening old tensions along the way." },
-      { title: "Civil War", year: 2024, imdbRating: 7.0, genres: ["Action", "Drama", "Thriller"], director: "Alex Garland", runtime: 109, series: "Standalone", synopsis: "A team of war journalists races across a fractured near-future America toward Washington, D.C. before the capital falls." },
-      { title: "Longlegs", year: 2024, imdbRating: 6.6, genres: ["Crime", "Horror", "Thriller"], director: "Osgood Perkins", runtime: 101, series: "Standalone", synopsis: "A sharp rookie FBI agent uncovers occult clues tying a decade-spanning string of family murders to her own past." },
-      { title: "Sinners", year: 2025, imdbRating: 7.9, genres: ["Action", "Horror", "Thriller", "Music"], director: "Ryan Coogler", runtime: 137, series: "Standalone", synopsis: "Twin brothers return to their 1930s Mississippi hometown to start fresh, only to encounter a chilling supernatural evil." },
-      { title: "Mickey 17", year: 2025, imdbRating: 6.8, genres: ["Adventure", "Comedy", "Sci-Fi"], director: "Bong Joon-ho", runtime: 137, series: "Standalone", synopsis: "An expendable space colonist who is reprinted every time he dies faces chaos when his previous body survives a mission." },
-      { title: "F1", year: 2025, imdbRating: 7.7, genres: ["Action", "Drama"], director: "Joseph Kosinski", runtime: 155, series: "Standalone", synopsis: "A retired Formula One veteran returns to the cockpit to mentor a hotshot rookie and save a struggling racing team." },
-      { title: "Weapons", year: 2025, imdbRating: 7.6, genres: ["Horror", "Mystery", "Thriller"], director: "Zach Cregger", runtime: 128, series: "Standalone", synopsis: "When every child in a single classroom except one vanishes simultaneously at 2:17 a.m., a small town unravels in paranoia." },
-      { title: "One Battle After Another", year: 2025, imdbRating: 8.1, genres: ["Action", "Crime", "Drama", "Thriller"], director: "Paul Thomas Anderson", runtime: 161, series: "Standalone", synopsis: "A washed-up former revolutionary is pulled out of hiding when an old nemesis resurfaces and threatens his daughter." },
-      { title: "Black Bag", year: 2025, imdbRating: 6.7, genres: ["Drama", "Mystery", "Thriller"], director: "Steven Soderbergh", runtime: 93, series: "Standalone", synopsis: "An intelligence agent faces an impossible test of loyalty when his own wife becomes the prime suspect in a treason leak." },
-      { title: "Companion", year: 2025, imdbRating: 7.0, genres: ["Sci-Fi", "Horror", "Thriller"], director: "Drew Hancock", runtime: 97, series: "Standalone", synopsis: "A weekend getaway at a lakeside estate spirals into chaos after a shocking revelation about one of the guests." },
-      { title: "Hamnet", year: 2025, imdbRating: 7.9, genres: ["Drama", "Romance"], director: "Chloé Zhao", runtime: 125, series: "Standalone", synopsis: "An intimate portrait of Agnes and William Shakespeare grappling with profound grief that echoes through timeless art." },
-      { title: "Marty Supreme", year: 2025, imdbRating: 7.8, genres: ["Drama", "Comedy"], director: "Josh Safdie", runtime: 149, series: "Standalone", synopsis: "In 1950s New York, a relentlessly ambitious hustler sets out to turn table tennis into his ticket to global stardom." },
-      { title: "Project Hail Mary", year: 2026, imdbRating: 8.2, genres: ["Adventure", "Drama", "Sci-Fi"], director: "Phil Lord & Christopher Miller", runtime: 156, series: "Standalone", synopsis: "A lone astronaut wakes with amnesia aboard a starship far from Earth, piecing together his mission to save a dying sun." }
-    ];
+    const BASE_MOVIES = COMPACT_MOVIES.map(([title, year, imdbRating, g, runtime, director, seriesFlag]) => ({
+      title,
+      year,
+      imdbRating,
+      genres: g.split('|'),
+      runtime,
+      director,
+      series: seriesFlag === 1 ? "First in Series" : "Standalone",
+      synopsis: `${title} (${year}) — Directed by ${director}. A ${seriesFlag === 1 ? "series-launching" : "standalone"} ${g.replace(/\|/g, ", ")} feature rated ${imdbRating}/10 on IMDb.`
+    }));
 
     // Add stable unique IDs
     const normalizeId = (m) => `${m.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${m.year}`;
@@ -865,11 +1867,14 @@
       customMovies: [],     // User imported movies or manual logs
       watched: {},          // { [id]: { id, title, year, imdbRating, genres, director, runtime, watchedAt } }
       watchlist: [],        // [id, ...]
+      skipped: [],          // [id, ...]
     };
 
     let allMovies = [];
     let currentMovie = null;
     let isSpinning = false;
+    let catalogPage = 1;
+    const CATALOG_PER_PAGE = 36;
 
     function loadState() {
       try {
@@ -879,6 +1884,7 @@
           state.customMovies = Array.isArray(parsed.customMovies) ? parsed.customMovies : [];
           state.watched = parsed.watched && typeof parsed.watched === 'object' ? parsed.watched : {};
           state.watchlist = Array.isArray(parsed.watchlist) ? parsed.watchlist : [];
+          state.skipped = Array.isArray(parsed.skipped) ? parsed.skipped : [];
         }
       } catch (e) {
         console.warn('Could not load saved state:', e);
@@ -1006,8 +2012,89 @@
         if (decade === '2010s' && (m.year < 2010 || m.year > 2019)) return false;
         if (decade === '2020s' && (m.year < 2020 || m.year > 2026)) return false;
         if (excludeWatched && state.watched[m.id]) return false;
+        if (state.skipped.includes(m.id)) return false;
         return true;
       });
+    }
+
+    function calculateStreak() {
+      const dates = new Set(
+        Object.values(state.watched)
+          .map((e) => e.watchedAt ? new Date(e.watchedAt).toISOString().slice(0, 10) : null)
+          .filter(Boolean)
+      );
+      if (dates.size === 0) return 0;
+      let streak = 0;
+      const d = new Date();
+      // Allow starting from today or yesterday
+      if (!dates.has(d.toISOString().slice(0, 10))) {
+        d.setDate(d.getDate() - 1);
+      }
+      while (dates.has(d.toISOString().slice(0, 10))) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function updateProgressAndCounts() {
+      const watchedCount = Object.keys(state.watched).length;
+      const pct = Math.min(100, (watchedCount / 365) * 100);
+      document.getElementById('progress-watched-text').textContent = watchedCount;
+      document.getElementById('progress-percent-text').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      document.getElementById('nav-watched-count').textContent = watchedCount;
+      document.getElementById('nav-watched-count-m').textContent = watchedCount;
+      document.getElementById('nav-watchlist-count').textContent = state.watchlist.length;
+      document.getElementById('nav-watchlist-count-m').textContent = state.watchlist.length;
+
+      const vaultBadge = document.getElementById('header-vault-badge');
+      if (vaultBadge) vaultBadge.textContent = `${allMovies.length} Movies Loaded`;
+
+      const skippedCount = state.skipped.length;
+      document.getElementById('pool-stats-text').textContent = `Library: ${allMovies.length} non-sequel movies loaded${skippedCount ? ` • ${skippedCount} skipped` : ''}`;
+      document.getElementById('footer-movie-count').textContent = allMovies.length;
+
+      const streak = calculateStreak();
+      const streakEl = document.getElementById('streak-text');
+      if (streakEl) streakEl.textContent = `Streak: ${streak} ${streak === 1 ? 'day' : 'days'}`;
+
+      const eligible = getFilteredMoviesForSpinner();
+      document.getElementById('eligible-count').textContent = eligible.length;
+
+      // Day of year calculation
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      const oneDay = 1000 * 60 * 60 * 24;
+      const dayOfYear = Math.max(1, Math.min(365, Math.floor(diff / oneDay)));
+      document.getElementById('day-of-year-text').textContent = `Day ${dayOfYear} of 365 • ${now.getFullYear()}`;
+    }
+
+    function skipCurrentMovie() {
+      if (!currentMovie) return;
+      if (!state.skipped.includes(currentMovie.id)) {
+        state.skipped.push(currentMovie.id);
+        saveState();
+        updateProgressAndCounts();
+        showToast(`Skipped "${currentMovie.title}" — won't show again in spins.`);
+      }
+      spinForMovie();
+    }
+
+    function exportProgress() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `365-movies-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!', 'success');
     }
 
     function updateProgressAndCounts() {
@@ -1270,21 +2357,28 @@
       });
 
       document.getElementById('catalog-count-badge').textContent = `${list.length} Movies`;
+      const totalPages = Math.max(1, Math.ceil(list.length / CATALOG_PER_PAGE));
+      if (catalogPage > totalPages) catalogPage = totalPages;
+      if (catalogPage < 1) catalogPage = 1;
+
+      const startIdx = (catalogPage - 1) * CATALOG_PER_PAGE;
+      const pageItems = list.slice(startIdx, startIdx + CATALOG_PER_PAGE);
+
       const grid = document.getElementById('catalog-grid');
       grid.innerHTML = '';
-      list.forEach((m) => grid.appendChild(createMovieMiniCard(m)));
-    }
+      pageItems.forEach((m) => grid.appendChild(createMovieMiniCard(m)));
 
-    function renderWatchlist() {
-      const grid = document.getElementById('watchlist-grid');
-      const empty = document.getElementById('watchlist-empty');
-      grid.innerHTML = '';
-      const savedMovies = state.watchlist.map((id) => allMovies.find((m) => m.id === id)).filter(Boolean);
-      if (savedMovies.length === 0) {
-        empty.classList.remove('hidden');
-      } else {
-        empty.classList.add('hidden');
-        savedMovies.forEach((m) => grid.appendChild(createMovieMiniCard(m)));
+      const pag = document.getElementById('catalog-pagination');
+      if (pag) {
+        if (totalPages <= 1) {
+          pag.innerHTML = '';
+        } else {
+          pag.innerHTML = `
+            <button onclick="catalogPage = Math.max(1, catalogPage - 1); renderCatalog(); window.scrollTo({top: 220, behavior: 'smooth'});" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 disabled:opacity-40 cursor-pointer" ${catalogPage === 1 ? 'disabled' : ''}>← Prev</button>
+            <span class="px-3 py-2 text-xs text-zinc-400">Page <strong class="text-white">${catalogPage}</strong> of <strong class="text-white">${totalPages}</strong></span>
+            <button onclick="catalogPage = Math.min(${totalPages}, catalogPage + 1); renderCatalog(); window.scrollTo({top: 220, behavior: 'smooth'});" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 disabled:opacity-40 cursor-pointer" ${catalogPage === totalPages ? 'disabled' : ''}>Next →</button>
+          `;
+        }
       }
     }
 
@@ -1336,6 +2430,37 @@
             </div>
           `;
         }).join('');
+      }
+
+      // Decade breakdown
+      const decadeCounts = { '1998–1999': 0, '2000s': 0, '2010s': 0, '2020s': 0 };
+      entries.forEach((e) => {
+        if (e.year <= 1999) decadeCounts['1998–1999']++;
+        else if (e.year <= 2009) decadeCounts['2000s']++;
+        else if (e.year <= 2019) decadeCounts['2010s']++;
+        else decadeCounts['2020s']++;
+      });
+      const decadeEl = document.getElementById('decade-breakdown');
+      if (decadeEl) {
+        if (total === 0) {
+          decadeEl.innerHTML = 'Mark a few movies as watched to see your decade breakdown.';
+        } else {
+          const maxDecade = Math.max(1, ...Object.values(decadeCounts));
+          decadeEl.innerHTML = Object.entries(decadeCounts).map(([dec, count]) => {
+            const width = count === 0 ? 0 : Math.max(6, Math.round((count / maxDecade) * 100));
+            return `
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-zinc-200 font-medium">${dec}</span>
+                  <span class="text-cinema-gold font-bold">${count}</span>
+                </div>
+                <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-500 to-cinema-gold rounded-full" style="width:${width}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
 
       // List
@@ -1413,6 +2538,7 @@
     function performResetProgress() {
       state.watched = {};
       state.watchlist = [];
+      state.skipped = [];
       saveState();
       updateProgressAndCounts();
       renderHistoryAndStats();
@@ -1510,9 +2636,9 @@
       });
 
       // Catalog listeners
-      document.getElementById('catalog-search').addEventListener('input', renderCatalog);
+      document.getElementById('catalog-search').addEventListener('input', () => { catalogPage = 1; renderCatalog(); });
       ['catalog-genre', 'catalog-type', 'catalog-sort'].forEach((id) => {
-        document.getElementById(id).addEventListener('change', renderCatalog);
+        document.getElementById(id).addEventListener('change', () => { catalogPage = 1; renderCatalog(); });
       });
 
       // File upload reader for import modal
