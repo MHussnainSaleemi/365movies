@@ -444,14 +444,38 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <span id="catalog-count-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-cinema-gold/15 text-cinema-gold border border-cinema-gold/30">
-            0 Movies
+            Showing 0 of 0 movies
           </span>
         </div>
       </div>
 
-      <!-- Search & Filter Bar -->
-      <div class="glass rounded-2xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <input id="catalog-search" type="text" placeholder="Search title, director, year..." class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold placeholder:text-zinc-500" />
+      <!-- Prominent Dedicated Search Bar -->
+      <div class="relative mb-4">
+        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+          <svg class="w-5 h-5 text-cinema-gold/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <input
+          id="catalog-search"
+          type="text"
+          autocomplete="off"
+          placeholder="Search movies by title, year, or genre..."
+          class="w-full rounded-2xl bg-zinc-900/95 border border-white/15 text-sm sm:text-base text-white pl-12 pr-12 py-3.5 shadow-gold-soft focus:outline-none focus:border-cinema-gold focus:ring-1 focus:ring-cinema-gold/40 placeholder:text-zinc-500 transition"
+        />
+        <button
+          id="catalog-search-clear"
+          type="button"
+          onclick="clearCatalogSearch()"
+          aria-label="Clear search"
+          class="hidden absolute inset-y-0 right-0 flex items-center pr-4 text-zinc-400 hover:text-white transition cursor-pointer"
+        >
+          <span class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg leading-none">&times;</span>
+        </button>
+      </div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="glass rounded-2xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <select id="catalog-genre" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold">
           <option value="ALL">All Genres</option>
         </select>
@@ -470,6 +494,20 @@
 
       <!-- Catalog Grid -->
       <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Empty Search State -->
+      <div id="catalog-empty" class="hidden glass rounded-2xl p-12 text-center border border-dashed border-white/15">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-cinema-gold/10 border border-cinema-gold/25 flex items-center justify-center text-cinema-gold">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-1">No matching movies found</h3>
+        <p class="text-sm text-zinc-400 mb-5">Try a different title, year, or genre, or reset your search filters.</p>
+        <button type="button" onclick="clearCatalogSearch(true)" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black font-bold text-xs sm:text-sm transition cursor-pointer">
+          Clear search
+        </button>
+      </div>
 
       <!-- Pagination Controls -->
       <div id="catalog-pagination" class="mt-8 flex flex-wrap items-center justify-center gap-2"></div>
@@ -2302,39 +2340,28 @@
       const card = document.createElement('div');
       card.className = 'glass rounded-2xl p-5 flex flex-col justify-between border border-white/10 hover:border-cinema-gold/40 transition-all duration-200 hover:-translate-y-0.5';
       card.innerHTML = `
-        <div>
-          <div class="flex items-start justify-between gap-2 mb-2.5">
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeCls}">
-              ${movie.series || 'Standalone'}
-            </span>
-            <span class="text-xs font-extrabold text-cinema-gold bg-cinema-gold/10 px-2 py-0.5 rounded-lg border border-cinema-gold/25 shrink-0">
-              ★ ${Number(movie.imdbRating).toFixed(1)}
-            </span>
-          </div>
-          <h3 class="font-display text-lg font-bold text-white leading-snug">${movie.title}</h3>
-          <p class="text-xs text-zinc-400 mt-0.5">${movie.year} • ${movie.runtime || 110} min • ${movie.director || 'Unknown'}</p>
-          <p class="text-xs text-zinc-300/90 mt-3 leading-relaxed line-clamp-3">${movie.synopsis || ''}</p>
-          <div class="flex flex-wrap gap-1.5 mt-3">
-            ${(movie.genres || []).slice(0, 3).map((g) => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-zinc-300">${g}</span>`).join('')}
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-white/5 flex items-center gap-2">
-          <button onclick="toggleWatched('${movie.id}'); renderCatalog(); renderWatchlist();" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer ${isWatched ? 'bg-emerald-500 text-black' : 'bg-cinema-gold/15 text-cinema-gold hover:bg-cinema-gold hover:text-black'}">
-            ${isWatched ? 'Watched ✓' : 'Mark Watched'}
-          </button>
-          <button onclick="toggleWatchlist('${movie.id}'); renderCatalog(); renderWatchlist();" class="py-2 px-3 rounded-lg text-xs font-semibold border border-white/10 transition cursor-pointer ${inWatchlist ? 'bg-white/15 text-cinema-gold' : 'bg-white/5 text-zinc-300 hover:bg-white/10'}">
-            ${inWatchlist ? 'Saved' : 'Save'}
-          </button>
-          <a href="https://www.imdb.com/find/?q=${encodeURIComponent(movie.title + ' ' + movie.year)}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10" title="View on IMDb">
-            ↗
-          </a>
-        </div>
-      `;
-      return card;
+    function clearCatalogSearch(resetFilters = false) {
+      const searchInput = document.getElementById('catalog-search');
+      if (searchInput) searchInput.value = '';
+      if (resetFilters) {
+        const genreSel = document.getElementById('catalog-genre');
+        const typeSel = document.getElementById('catalog-type');
+        if (genreSel) genreSel.value = 'ALL';
+        if (typeSel) typeSel.value = 'ALL';
+      }
+      catalogPage = 1;
+      renderCatalog();
+      if (searchInput) searchInput.focus();
     }
 
     function renderCatalog() {
-      const search = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
+      const rawSearch = document.getElementById('catalog-search').value || '';
+      const search = rawSearch.toLowerCase().trim();
+      const clearBtn = document.getElementById('catalog-search-clear');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', rawSearch.length === 0);
+      }
+
       const genre = document.getElementById('catalog-genre').value;
       const type = document.getElementById('catalog-type').value;
       const sort = document.getElementById('catalog-sort').value;
@@ -2343,7 +2370,7 @@
         if (genre !== 'ALL' && !(m.genres || []).includes(genre)) return false;
         if (type !== 'ALL' && (m.series || 'Standalone') !== type) return false;
         if (search) {
-          const hay = `${m.title} ${m.director || ''} ${m.year} ${(m.genres || []).join(' ')}`.toLowerCase();
+          const hay = `${m.title} ${m.year} ${(m.genres || []).join(' ')} ${m.director || ''}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -2356,7 +2383,21 @@
         return a.title.localeCompare(b.title);
       });
 
-      document.getElementById('catalog-count-badge').textContent = `${list.length} Movies`;
+      document.getElementById('catalog-count-badge').textContent = `Showing ${list.length} of ${allMovies.length} movies`;
+
+      const grid = document.getElementById('catalog-grid');
+      const emptyState = document.getElementById('catalog-empty');
+      const pag = document.getElementById('catalog-pagination');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        if (pag) pag.innerHTML = '';
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+
       const totalPages = Math.max(1, Math.ceil(list.length / CATALOG_PER_PAGE));
       if (catalogPage > totalPages) catalogPage = totalPages;
       if (catalogPage < 1) catalogPage = 1;
@@ -2364,11 +2405,9 @@
       const startIdx = (catalogPage - 1) * CATALOG_PER_PAGE;
       const pageItems = list.slice(startIdx, startIdx + CATALOG_PER_PAGE);
 
-      const grid = document.getElementById('catalog-grid');
       grid.innerHTML = '';
       pageItems.forEach((m) => grid.appendChild(createMovieMiniCard(m)));
 
-      const pag = document.getElementById('catalog-pagination');
       if (pag) {
         if (totalPages <= 1) {
           pag.innerHTML = '';
