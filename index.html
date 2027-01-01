@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>365 Random Movies Challenge — 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel/Outfit for cinematic feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            cinema: {
+              bg: '#09090b',
+              surface: '#111115',
+              card: '#16161c',
+              border: '#272730',
+              gold: '#f5b942',
+              goldHover: '#ffd166',
+              amber: '#d97706',
+              muted: '#9ca3af',
+            }
+          },
+          boxShadow: {
+            'gold-glow': '0 0 35px -8px rgba(245, 185, 66, 0.35)',
+            'gold-soft': '0 0 20px -5px rgba(245, 185, 66, 0.18)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom cinematic styling & scrollbars */
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(245, 185, 66, 0.12), transparent 52%),
+        radial-gradient(circle at 85% 20%, rgba(217, 119, 6, 0.06), transparent 40%),
+        radial-gradient(circle at 15% 60%, rgba(245, 185, 66, 0.04), transparent 40%);
+      background-attachment: fixed;
+    }
+
+    .glass {
+      background: rgba(22, 22, 28, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .glass-strong {
+      background: rgba(17, 17, 21, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Slot-machine reveal animation */
+    @keyframes reelPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.985); opacity: 0.78; }
+    }
+    .reel-spinning {
+      animation: reelPulse 0.18s ease-in-out infinite;
+    }
+
+    @keyframes cardReveal {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-reveal {
+      animation: cardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Film strip perforations decoration */
+    .film-strip {
+      background-image: repeating-linear-gradient(
+        to right,
+        rgba(245, 185, 66, 0.18) 0px,
+        rgba(245, 185, 66, 0.18) 12px,
+        transparent 12px,
+        transparent 24px
+      );
+      height: 3px;
+    }
+
+    /* Custom range slider */
+    input[type="range"].gold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #272730;
+      outline: none;
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f5b942;
+      cursor: pointer;
+      border: 2px solid #09090b;
+      box-shadow: 0 0 10px rgba(245, 185, 66, 0.55);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272730;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f4e;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cinema-gold selection:text-black">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-strong border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('spinner')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cinema-gold to-cinema-amber flex items-center justify-center text-black font-extrabold shadow-gold-soft shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+            <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
+            365 Random Movies
+          </div>
+          <div class="text-[11px] text-cinema-gold/90 font-medium tracking-wide uppercase">
+            2027 Challenge • No Sequels
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
+        <button data-tab="spinner" onclick="switchTab('spinner')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all">
+          Spin & Watch
+        </button>
+        <button data-tab="catalog" onclick="switchTab('catalog')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all">
+          Browse Catalog
+        </button>
+        <button data-tab="watchlist" onclick="switchTab('watchlist')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          Watchlist <span id="nav-watchlist-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300">0</span>
+        </button>
+        <button data-tab="history" onclick="switchTab('history')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          History & Stats <span id="nav-watched-count" class="text-xs px-1.5 py-0.5 rounded-md bg-cinema-gold/20 text-cinema-gold">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Action: Import CSV/JSON -->
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('import-modal')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-cinema-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"></path>
+          </svg>
+          <span class="hidden sm:inline">Import CSV/JSON</span>
+          <span class="sm:hidden">Import</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <div class="md:hidden border-t border-white/5 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button data-tab="spinner" onclick="switchTab('spinner')" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Spin</button>
+      <button data-tab="catalog" onclick="switchTab('catalog')" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Catalog</button>
+      <button data-tab="watchlist" onclick="switchTab('watchlist')" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Watchlist (<span id="nav-watchlist-count-m">0</span>)</button>
+      <button data-tab="history" onclick="switchTab('history')" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all">History (<span id="nav-watched-count-m">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Persistent 365-Day Challenge Progress Bar -->
+    <section class="glass rounded-2xl p-4 sm:p-5 mb-8 shadow-gold-soft">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-cinema-gold animate-pulse"></span>
+            <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-zinc-300">2027 Challenge Progress</h2>
+          </div>
+          <p class="text-xs text-zinc-400 mt-0.5">
+            Goal: 365 random films • Strictly 1998–2026 • IMDb 6.0+ • Zero sequels
+          </p>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="progress-watched-text" class="text-2xl sm:text-3xl font-extrabold text-white">0</span>
+          <span class="text-sm text-zinc-400 font-medium">/ 365 movies</span>
+          <span id="progress-percent-text" class="ml-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-cinema-gold/15 text-cinema-gold border border-cinema-gold/30">0.0%</span>
+        </div>
+      </div>
+      <div class="w-full h-3 bg-zinc-900 rounded-full overflow-hidden border border-white/5">
+        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-cinema-amber via-cinema-gold to-yellow-300 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px] text-zinc-400">
+        <span id="pool-stats-text">Library: 0 movies loaded</span>
+        <span id="day-of-year-text">Day 1 of 365 • 2027</span>
+      </div>
+    </section>
+
+    <!-- ========================= TAB 1: SPINNER ========================= -->
+    <div id="tab-spinner" class="tab-panel">
+      <!-- Hero -->
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cinema-gold/10 border border-cinema-gold/25 text-cinema-gold text-xs font-semibold tracking-wide uppercase mb-4">
+          <span>★</span> Curated Non-Sequel Vault • 1998–2026
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight">
+          365 Random Movies Challenge
+        </h1>
+        <p class="mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl mx-auto">
+          Let fate choose tonight’s screening. Every film in this vault is rated <strong class="text-zinc-200">6.0+ on IMDb</strong>, released <strong class="text-zinc-200">after 1997</strong>, and is either a <strong class="text-zinc-200">standalone film</strong> or the <strong class="text-zinc-200">first entry</strong> in its series.
+        </p>
+      </div>
+
+      <!-- Filters Card -->
+      <div class="glass rounded-2xl p-4 sm:p-6 mb-8 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-end">
+          <!-- Genre Filter -->
+          <div>
+            <label for="filter-genre" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Genre</label>
+            <select id="filter-genre" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold transition">
+              <option value="ALL">All Genres</option>
+            </select>
+          </div>
+
+          <!-- Decade Filter -->
+          <div>
+            <label for="filter-decade" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Era / Decade</label>
+            <select id="filter-decade" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold transition">
+              <option value="ALL">All Years (1998–2026)</option>
+              <option value="1990s">1998–1999</option>
+              <option value="2000s">2000s (2000–2009)</option>
+              <option value="2010s">2010s (2010–2019)</option>
+              <option value="2020s">2020s (2020–2026)</option>
+            </select>
+          </div>
+
+          <!-- Min IMDb Rating Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="filter-rating" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Min IMDb Rating</label>
+              <span id="filter-rating-val" class="text-xs font-bold text-cinema-gold bg-cinema-gold/10 px-2 py-0.5 rounded-md">6.0+</span>
+            </div>
+            <input id="filter-rating" type="range" min="6.0" max="8.5" step="0.1" value="6.0" class="gold-slider w-full mt-2" />
+            <div class="flex justify-between text-[10px] text-zinc-500 mt-1.5">
+              <span>6.0</span>
+              <span>7.0</span>
+              <span>8.0</span>
+              <span>8.5+</span>
+            </div>
+          </div>
+
+          <!-- Exclude Watched Toggle -->
+          <div class="flex items-center justify-between sm:justify-start lg:justify-end gap-3 pb-1">
+            <label for="filter-exclude-watched" class="flex items-center gap-3 cursor-pointer select-none">
+              <div class="relative">
+                <input id="filter-exclude-watched" type="checkbox" checked class="sr-only peer" />
+                <div class="w-11 h-6 bg-zinc-800 border border-white/10 rounded-full peer peer-checked:bg-cinema-gold transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+              </div>
+              <span class="text-xs sm:text-sm font-medium text-zinc-200">Exclude watched</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Eligible count & Spin Button -->
+        <div class="mt-6 pt-5 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs sm:text-sm text-zinc-400">
+            <span id="eligible-count" class="font-bold text-white">0</span> movies match your current filters
+          </div>
+          <button id="spin-btn" onclick="spinForMovie()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-cinema-gold via-yellow-400 to-cinema-amber text-black font-extrabold text-sm sm:text-base tracking-wide shadow-gold-glow hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2.5 cursor-pointer">
+            <svg id="spin-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span id="spin-btn-label">Spin for Today's Movie</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Slot Machine / Revealed Movie Display -->
+      <div class="max-w-4xl mx-auto">
+        <!-- Empty / Ready State -->
+        <div id="reel-placeholder" class="glass rounded-3xl p-10 sm:p-14 text-center border border-dashed border-white/15">
+          <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-cinema-gold/10 border border-cinema-gold/25 flex items-center justify-center text-cinema-gold">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path>
+            </svg>
+          </div>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-2">Ready for Tonight's Feature?</h3>
+          <p class="text-sm text-zinc-400 max-w-md mx-auto mb-6">
+            Click <span class="text-cinema-gold font-semibold">Spin for Today's Movie</span> above to shuffle the reel and reveal a strictly non-sequel movie from our 1998–2026 vault.
+          </p>
+        </div>
+
+        <!-- Spinning Reel Preview -->
+        <div id="reel-spinner-box" class="hidden glass rounded-3xl p-10 sm:p-14 text-center border border-cinema-gold/40 shadow-gold-glow reel-spinning">
+          <div class="text-xs uppercase tracking-[0.25em] text-cinema-gold font-semibold mb-3">Shuffling the Reel...</div>
+          <div id="reel-shuffle-title" class="font-display text-3xl sm:text-5xl font-bold text-white truncate">Inception</div>
+          <div class="flex items-center justify-center gap-3 mt-4 text-sm text-zinc-400">
+            <span id="reel-shuffle-year">2010</span>
+            <span>•</span>
+            <span id="reel-shuffle-rating" class="text-cinema-gold font-bold">★ 8.8</span>
+            <span>•</span>
+            <span id="reel-shuffle-genre">Sci-Fi</span>
+          </div>
+        </div>
+
+        <!-- Revealed Movie Card -->
+        <div id="revealed-card" class="hidden glass rounded-3xl overflow-hidden border border-white/10 shadow-2xl card-reveal">
+          <div class="film-strip w-full"></div>
+          <div class="p-6 sm:p-8 lg:p-10">
+            <!-- Top meta badges -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="card-series-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  Standalone
+                </span>
+                <span id="card-year" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-zinc-200">
+                  2010
+                </span>
+                <span id="card-runtime" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/5 text-zinc-300">
+                  148 min
+                </span>
+              </div>
+              <!-- IMDb Badge -->
+              <div class="flex items-center gap-2 bg-cinema-gold/15 border border-cinema-gold/35 px-3 py-1.5 rounded-xl">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cinema-gold">IMDb</span>
+                <span id="card-rating" class="text-lg font-extrabold text-white leading-none">8.8</span>
+                <span class="text-xs text-zinc-400">/10</span>
+              </div>
+            </div>
+
+            <!-- Title & Director -->
+            <h2 id="card-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+              Movie Title
+            </h2>
+            <p class="text-sm text-zinc-400 mt-2">
+              Directed by <span id="card-director" class="text-zinc-200 font-medium">Director Name</span>
+            </p>
+
+            <!-- Genres -->
+            <div id="card-genres" class="flex flex-wrap gap-2 mt-4"></div>
+
+            <!-- Synopsis -->
+            <p id="card-synopsis" class="mt-6 text-base sm:text-lg text-zinc-300 leading-relaxed border-l-2 border-cinema-gold/60 pl-4">
+              Synopsis goes here.
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-3">
+              <button id="btn-mark-watched" onclick="toggleWatchedCurrent()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Mark as Watched</span>
+              </button>
+
+              <button id="btn-watchlist" onclick="toggleWatchlistCurrent()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                </svg>
+                <span>Save to Watchlist</span>
+              </button>
+
+              <button onclick="spinForMovie()" class="px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-zinc-200 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>Skip / Re-roll</span>
+              </button>
+
+              <a id="btn-imdb-link" href="#" target="_blank" rel="noopener noreferrer" class="sm:ml-auto px-4 py-3 rounded-xl bg-transparent hover:bg-white/5 border border-cinema-gold/40 text-cinema-gold font-semibold text-sm transition flex items-center justify-center gap-2">
+                <span>View on IMDb</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="film-strip w-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================= TAB 2: CATALOG ========================= -->
+    <div id="tab-catalog" class="tab-panel hidden">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-display text-3xl font-bold text-white">Browse Non-Sequel Catalog</h2>
+          <p class="text-sm text-zinc-400 mt-1">
+            Every entry is verified post-1997, IMDb 6.0+, and strictly standalone or first-in-series. Zero sequels allowed.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="catalog-count-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-cinema-gold/15 text-cinema-gold border border-cinema-gold/30">
+            0 Movies
+          </span>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="glass rounded-2xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <input id="catalog-search" type="text" placeholder="Search title, director, year..." class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold placeholder:text-zinc-500" />
+        <select id="catalog-genre" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold">
+          <option value="ALL">All Genres</option>
+        </select>
+        <select id="catalog-type" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold">
+          <option value="ALL">All Types (Standalone & 1st)</option>
+          <option value="Standalone">Standalone Only</option>
+          <option value="First in Series">First in Series Only</option>
+        </select>
+        <select id="catalog-sort" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold">
+          <option value="rating-desc">Sort: Highest IMDb Rating</option>
+          <option value="year-desc">Sort: Newest First</option>
+          <option value="year-asc">Sort: Oldest First (1998+)</option>
+          <option value="title-asc">Sort: Title (A–Z)</option>
+        </select>
+      </div>
+
+      <!-- Catalog Grid -->
+      <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- ========================= TAB 3: WATCHLIST ========================= -->
+    <div id="tab-watchlist" class="tab-panel hidden">
+      <div class="mb-6">
+        <h2 class="font-display text-3xl font-bold text-white">Saved Watchlist</h2>
+        <p class="text-sm text-zinc-400 mt-1">Movies you've bookmarked from the spinner or catalog for upcoming nights.</p>
+      </div>
+      <div id="watchlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="watchlist-empty" class="hidden glass rounded-2xl p-12 text-center">
+        <p class="text-zinc-300 font-medium mb-1">Your watchlist is empty.</p>
+        <p class="text-sm text-zinc-500">Spin for a movie or browse the catalog to save films for later.</p>
+      </div>
+    </div>
+
+    <!-- ========================= TAB 4: HISTORY & STATS ========================= -->
+    <div id="tab-history" class="tab-panel hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-display text-3xl font-bold text-white">Watched History & Stats</h2>
+          <p class="text-sm text-zinc-400 mt-1">Track your 2027 progress, favorite genres, and log extra movies manually.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openModal('manual-log-modal')" class="px-4 py-2 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black font-bold text-xs sm:text-sm transition cursor-pointer">
+            + Log Extra Movie
+          </button>
+          <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+            Reset Progress
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="glass rounded-2xl p-5">
+          <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Completed</div>
+          <div id="stat-total" class="text-3xl font-extrabold text-white mt-1">0</div>
+          <div class="text-xs text-zinc-500 mt-1">of 365 goal</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Avg IMDb Rating</div>
+          <div id="stat-avg-rating" class="text-3xl font-extrabold text-cinema-gold mt-1">—</div>
+          <div class="text-xs text-zinc-500 mt-1">across watched films</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Top Genre</div>
+          <div id="stat-top-genre" class="text-2xl font-extrabold text-white mt-1 truncate">—</div>
+          <div class="text-xs text-zinc-500 mt-1">most watched</div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Total Runtime</div>
+          <div id="stat-runtime" class="text-3xl font-extrabold text-white mt-1">0h</div>
+          <div class="text-xs text-zinc-500 mt-1">hours of cinema</div>
+        </div>
+      </div>
+
+      <!-- Genre Breakdown -->
+      <div class="glass rounded-2xl p-5 sm:p-6 mb-8">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4">Genre Breakdown</h3>
+        <div id="genre-breakdown" class="space-y-3 text-sm text-zinc-400">
+          Mark a few movies as watched to see your genre breakdown.
+        </div>
+      </div>
+
+      <!-- Watched List -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300">Completed Films</h3>
+          <span id="history-count-label" class="text-xs text-zinc-400">0 movies</span>
+        </div>
+        <div id="history-list" class="divide-y divide-white/5"></div>
+        <div id="history-empty" class="p-10 text-center text-sm text-zinc-500">
+          No movies logged yet. Spin for your first movie of 2027!
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-black/40 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+      <p class="max-w-2xl leading-relaxed text-center md:text-left">
+        <strong class="text-zinc-200">Note on the Vault:</strong> Because IMDb hosts tens of thousands of titles and does not allow live client-side scraping without an API key, this site ships with a carefully hand-curated starter library of <span id="footer-movie-count" class="text-cinema-gold font-semibold">0</span> post-1997, 6.0+ IMDb, strictly non-sequel/first-entry films. Use the <button onclick="openModal('import-modal')" class="underline text-cinema-gold hover:text-cinema-goldHover">Import CSV/JSON List</button> button anytime to expand it to 365+ titles.
+      </p>
+      <div class="text-zinc-500 shrink-0">
+        365 Random Movies Challenge • 2027
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================= MODAL: IMPORT CSV/JSON ========================= -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-xl w-full p-6 border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-2xl font-bold text-white">Import Custom CSV / JSON</h3>
+        <button onclick="closeModal('import-modal')" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-400 mb-4 leading-relaxed">
+        Expand your vault to 365+ movies by pasting a JSON array or CSV lines. Duplicate titles (same title & year) are skipped automatically.
+      </p>
+      <div class="bg-black/50 rounded-xl p-3 mb-3 text-[11px] font-mono text-zinc-400 border border-white/5 overflow-x-auto">
+        CSV format: <span class="text-cinema-gold">Title,Year,Rating,Genres,Director,Runtime,SeriesType,Synopsis</span><br/>
+        Example: <span class="text-zinc-300">Past Lives,2023,7.8,Drama|Romance,Celine Song,106,Standalone,Two childhood friends reunite in New York.</span>
+      </div>
+      <textarea id="import-textarea" rows="6" placeholder='Paste JSON array or CSV rows here...' class="w-full rounded-xl bg-zinc-900 border border-white/10 text-xs font-mono text-white p-3 focus:outline-none focus:border-cinema-gold mb-4"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <label class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-zinc-200 cursor-pointer">
+          Upload File (.csv / .json)
+          <input type="file" id="import-file-input" accept=".csv,.json,.txt" class="hidden" />
+        </label>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('import-modal')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 cursor-pointer">Cancel</button>
+          <button onclick="processImport()" class="px-5 py-2 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black text-xs font-bold cursor-pointer">Import Movies</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= MODAL: MANUAL LOG ========================= -->
+  <div id="manual-log-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-md w-full p-6 border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-2xl font-bold text-white">Log Extra Movie</h3>
+        <button onclick="closeModal('manual-log-modal')" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <form id="manual-log-form" onsubmit="submitManualLog(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1">Movie Title *</label>
+          <input id="manual-title" required type="text" placeholder="e.g., Aftersun" class="w-full rounded-xl bg-zinc-900 border border-white/10 text-sm text-white px-3 py-2 focus:outline-none focus:border-cinema-gold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Year *</label>
+            <input id="manual-year" required type="number" min="1998" max="2027" value="2024" class="w-full rounded-xl bg-zinc-900 border border-white/10 text-sm text-white px-3 py-2 focus:outline-none focus:border-cinema-gold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">IMDb Rating *</label>
+            <input id="manual-rating" required type="number" step="0.1" min="6.0" max="10.0" value="7.5" class="w-full rounded-xl bg-zinc-900 border border-white/10 text-sm text-white px-3 py-2 focus:outline-none focus:border-cinema-gold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Genre</label>
+            <input id="manual-genre" type="text" placeholder="Drama" class="w-full rounded-xl bg-zinc-900 border border-white/10 text-sm text-white px-3 py-2 focus:outline-none focus:border-cinema-gold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Runtime (min)</label>
+            <input id="manual-runtime" type="number" min="30" max="300" value="110" class="w-full rounded-xl bg-zinc-900 border border-white/10 text-sm text-white px-3 py-2 focus:outline-none focus:border-cinema-gold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1">Director</label>
+          <input id="manual-director" type="text" placeholder="Director name" class="w-full rounded-xl bg-zinc-900 border border-white/10 text-sm text-white px-3 py-2 focus:outline-none focus:border-cinema-gold" />
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('manual-log-modal')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black text-xs font-bold cursor-pointer">Mark as Watched</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================= MODAL: CONFIRM RESET ========================= -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-sm w-full p-6 border border-red-500/30 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-1">Reset All Progress?</h3>
+      <p class="text-xs text-zinc-400 mb-5">This will clear your watched history and watchlist from this browser. Your custom imported movies will stay.</p>
+      <div class="flex gap-2 justify-center">
+        <button onclick="closeModal('reset-modal')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 cursor-pointer">Cancel</button>
+        <button onclick="performResetProgress()" class="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CURATED NON-SEQUEL MOVIE DATABASE (1998–2026 | IMDb 6.0+ | No Sequels)
+    // =========================================================================
+    const BASE_MOVIES = [
+      // --- 1998–1999 ---
+      { title: "The Truman Show", year: 1998, imdbRating: 8.2, genres: ["Comedy", "Drama", "Sci-Fi"], director: "Peter Weir", runtime: 103, series: "Standalone", synopsis: "An insurance salesman begins to suspect his idyllic hometown is actually the set of a massive 24-hour television show." },
+      { title: "Saving Private Ryan", year: 1998, imdbRating: 8.6, genres: ["Drama", "War"], director: "Steven Spielberg", runtime: 169, series: "Standalone", synopsis: "Following the Normandy landings, a squad of U.S. soldiers goes behind enemy lines to retrieve a paratrooper whose brothers have all been killed." },
+      { title: "The Big Lebowski", year: 1998, imdbRating: 8.1, genres: ["Comedy", "Crime"], director: "Joel Coen", runtime: 117, series: "Standalone", synopsis: "A laid-back bowler is mistaken for a millionaire of the same name and dragged into a bizarre kidnapping plot." },
+      { title: "American History X", year: 1998, imdbRating: 8.5, genres: ["Crime", "Drama"], director: "Tony Kaye", runtime: 119, series: "Standalone", synopsis: "After serving time in prison, a former neo-Nazi tries to prevent his younger brother from following the same destructive path." },
+      { title: "Dark City", year: 1998, imdbRating: 7.6, genres: ["Mystery", "Sci-Fi", "Thriller"], director: "Alex Proyas", runtime: 100, series: "Standalone", synopsis: "A man wakes up with no memory in a sunless metropolis where mysterious beings rearrange the city and its citizens' memories every night." },
+      { title: "Run Lola Run", year: 1998, imdbRating: 7.6, genres: ["Action", "Crime", "Thriller", "International"], director: "Tom Tykwer", runtime: 80, series: "Standalone", synopsis: "In Berlin, a woman has twenty minutes to find 100,000 marks to save her boyfriend's life across three frantic timelines." },
+      { title: "Rushmore", year: 1998, imdbRating: 7.6, genres: ["Comedy", "Drama", "Romance"], director: "Wes Anderson", runtime: 93, series: "Standalone", synopsis: "An eccentric teenager at a prestigious prep school falls in love with a first-grade teacher and rivals his wealthy mentor for her affection." },
+      { title: "Lock, Stock and Two Smoking Barrels", year: 1998, imdbRating: 8.1, genres: ["Comedy", "Crime"], director: "Guy Ritchie", runtime: 107, series: "Standalone", synopsis: "Four friends in London owe a fortune to a mob boss after a rigged card game and plot to rob their drug-dealing neighbors." },
+      { title: "The Matrix", year: 1999, imdbRating: 8.7, genres: ["Action", "Sci-Fi"], director: "Lana & Lilly Wachowski", runtime: 136, series: "First in Series", synopsis: "A computer hacker discovers that reality is a simulated world controlled by machines and joins a rebellion to free humanity." },
+      { title: "Fight Club", year: 1999, imdbRating: 8.8, genres: ["Drama", "Thriller"], director: "David Fincher", runtime: 139, series: "Standalone", synopsis: "An insomniac office worker forms an underground fighting club with a charismatic soap maker that spirals out of control." },
+      { title: "The Sixth Sense", year: 1999, imdbRating: 8.2, genres: ["Drama", "Mystery", "Thriller"], director: "M. Night Shyamalan", runtime: 107, series: "Standalone", synopsis: "A child psychologist tries to help a troubled young boy who claims he can see and talk to the dead." },
+      { title: "The Green Mile", year: 1999, imdbRating: 8.6, genres: ["Crime", "Drama", "Fantasy"], director: "Frank Darabont", runtime: 189, series: "Standalone", synopsis: "A death row corrections officer witnesses miraculous events after a gentle giant with mysterious abilities arrives on the block." },
+      { title: "The Iron Giant", year: 1999, imdbRating: 8.1, genres: ["Animation", "Action", "Sci-Fi"], director: "Brad Bird", runtime: 86, series: "Standalone", synopsis: "A young boy in 1957 Maine befriends a giant alien robot and tries to keep him hidden from a paranoid government agent." },
+      { title: "10 Things I Hate About You", year: 1999, imdbRating: 7.3, genres: ["Comedy", "Romance"], director: "Gil Junger", runtime: 97, series: "Standalone", synopsis: "A high school student can't date until her fiercely independent older sister does, sparking a scheme to hire a rebellious teen." },
+      { title: "Being John Malkovich", year: 1999, imdbRating: 7.7, genres: ["Comedy", "Drama", "Fantasy"], director: "Spike Jonze", runtime: 113, series: "Standalone", synopsis: "A struggling puppeteer discovers a hidden portal in his office wall that leads directly into the mind of actor John Malkovich." },
+      { title: "Office Space", year: 1999, imdbRating: 7.6, genres: ["Comedy"], director: "Mike Judge", runtime: 89, series: "Standalone", synopsis: "Fed up with soulless cubicle life, three programmers plot a penny-stealing revenge against their company." },
+      { title: "The Mummy", year: 1999, imdbRating: 7.1, genres: ["Action", "Adventure", "Fantasy"], director: "Stephen Sommers", runtime: 124, series: "First in Series", synopsis: "An adventurer and a librarian accidentally awaken an ancient cursed Egyptian priest during a 1920s expedition." },
+      { title: "American Beauty", year: 1999, imdbRating: 8.3, genres: ["Drama"], director: "Sam Mendes", runtime: 122, series: "Standalone", synopsis: "A disillusioned suburban father decides to turn his midlife crisis into a radical break from his monotonous routine." },
+      { title: "Galaxy Quest", year: 1999, imdbRating: 7.4, genres: ["Comedy", "Sci-Fi", "Adventure"], director: "Dean Parisot", runtime: 102, series: "Standalone", synopsis: "Washed-up actors from a canceled sci-fi TV show are recruited by real aliens who believe the show's broadcasts are historical documents." },
+
+      // --- 2000–2009 ---
+      { title: "Memento", year: 2000, imdbRating: 8.4, genres: ["Mystery", "Thriller"], director: "Christopher Nolan", runtime: 113, series: "Standalone", synopsis: "A man with short-term memory loss uses Polaroid photos and tattoos to track down his wife's killer." },
+      { title: "Gladiator", year: 2000, imdbRating: 8.5, genres: ["Action", "Drama", "Adventure"], director: "Ridley Scott", runtime: 155, series: "First in Series", synopsis: "A betrayed Roman general is forced into slavery and rises through the ranks of the gladiatorial arena to seek vengeance." },
+      { title: "Snatch", year: 2000, imdbRating: 8.2, genres: ["Comedy", "Crime"], director: "Guy Ritchie", runtime: 102, series: "Standalone", synopsis: "Unscrupulous boxing promoters, violent bookmakers, and eccentric gangsters collide over a missing stolen diamond in London." },
+      { title: "In the Mood for Love", year: 2000, imdbRating: 8.1, genres: ["Drama", "Romance", "International"], director: "Wong Kar-wai", runtime: 98, series: "Standalone", synopsis: "In 1962 Hong Kong, two neighbors form a deep, restrained bond after realizing their spouses are having an affair." },
+      { title: "Almost Famous", year: 2000, imdbRating: 7.9, genres: ["Comedy", "Drama", "Music"], director: "Cameron Crowe", runtime: 122, series: "Standalone", synopsis: "A 15-year-old aspiring music journalist hits the road with an up-and-coming rock band in the early 1970s." },
+      { title: "Requiem for a Dream", year: 2000, imdbRating: 8.3, genres: ["Drama"], director: "Darren Aronofsky", runtime: 102, series: "Standalone", synopsis: "Four Coney Island residents chase their dreams while slowly succumbing to the devastating grip of addiction." },
+      { title: "Spirited Away", year: 2001, imdbRating: 8.6, genres: ["Animation", "Adventure", "Fantasy", "International"], director: "Hayao Miyazaki", runtime: 125, series: "Standalone", synopsis: "A young girl enters a magical bathhouse world ruled by gods and spirits and must work to free her transformed parents." },
+      { title: "The Lord of the Rings: The Fellowship of the Ring", year: 2001, imdbRating: 8.9, genres: ["Action", "Adventure", "Fantasy"], director: "Peter Jackson", runtime: 178, series: "First in Series", synopsis: "A humble hobbit inherits a dangerous ancient ring and sets out with an unlikely fellowship to destroy it." },
+      { title: "Amélie", year: 2001, imdbRating: 8.3, genres: ["Comedy", "Romance", "International"], director: "Jean-Pierre Jeunet", runtime: 122, series: "Standalone", synopsis: "An imaginative Parisian waitress decides to secretly improve the lives of the people around her while grappling with her own loneliness." },
+      { title: "Donnie Darko", year: 2001, imdbRating: 8.0, genres: ["Drama", "Mystery", "Sci-Fi"], director: "Richard Kelly", runtime: 113, series: "Standalone", synopsis: "A troubled teenager narrowly escapes a freak accident and begins receiving eerie visions from a figure in a rabbit suit." },
+      { title: "Shrek", year: 2001, imdbRating: 7.9, genres: ["Animation", "Adventure", "Comedy"], director: "Andrew Adamson", runtime: 90, series: "First in Series", synopsis: "A grumpy ogre's quiet swamp is overrun by fairy-tale creatures, sending him on a quest to rescue a princess." },
+      { title: "Monsters, Inc.", year: 2001, imdbRating: 8.1, genres: ["Animation", "Comedy", "Adventure"], director: "Pete Docter", runtime: 92, series: "First in Series", synopsis: "Two monsters working at a city power plant fueled by children's screams face chaos when a fearless little girl wanders inside." },
+      { title: "Mulholland Drive", year: 2001, imdbRating: 7.9, genres: ["Drama", "Mystery", "Thriller"], director: "David Lynch", runtime: 147, series: "Standalone", synopsis: "An aspiring actress in Los Angeles helps an amnesiac woman unravel the dark mystery of her identity." },
+      { title: "The Fast and the Furious", year: 2001, imdbRating: 6.8, genres: ["Action", "Crime", "Thriller"], director: "Rob Cohen", runtime: 106, series: "First in Series", synopsis: "An undercover LAPD officer infiltrates the underground street-racing scene to investigate a series of truck hijackings." },
+      { title: "City of God", year: 2002, imdbRating: 8.6, genres: ["Crime", "Drama", "International"], director: "Fernando Meirelles", runtime: 130, series: "Standalone", synopsis: "In the favelas of Rio de Janeiro, two boys take drastically different paths as one becomes a photographer and the other a kingpin." },
+      { title: "Catch Me If You Can", year: 2002, imdbRating: 8.1, genres: ["Crime", "Drama"], director: "Steven Spielberg", runtime: 141, series: "Standalone", synopsis: "A charming young con artist poses as a pilot, doctor, and lawyer while a determined FBI agent chases him across the globe." },
+      { title: "28 Days Later", year: 2002, imdbRating: 7.5, genres: ["Horror", "Sci-Fi", "Thriller"], director: "Danny Boyle", runtime: 113, series: "First in Series", synopsis: "A bike courier wakes from a coma to find London deserted after a rage virus devastates the population." },
+      { title: "The Bourne Identity", year: 2002, imdbRating: 7.9, genres: ["Action", "Mystery", "Thriller"], director: "Doug Liman", runtime: 119, series: "First in Series", synopsis: "Rescued from the sea with amnesia and lethal combat skills, a man races across Europe to discover who he truly is." },
+      { title: "Oldboy", year: 2003, imdbRating: 8.3, genres: ["Action", "Drama", "Mystery", "Thriller", "International"], director: "Park Chan-wook", runtime: 120, series: "Standalone", synopsis: "Imprisoned mysteriously for fifteen years and suddenly released, a man is given five days to uncover why he was captured." },
+      { title: "Pirates of the Caribbean: The Curse of the Black Pearl", year: 2003, imdbRating: 8.1, genres: ["Action", "Adventure", "Fantasy"], director: "Gore Verbinski", runtime: 143, series: "First in Series", synopsis: "A blacksmith teams up with eccentric pirate Captain Jack Sparrow to rescue a kidnapped woman from a cursed crew." },
+      { title: "Lost in Translation", year: 2003, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance"], director: "Sofia Coppola", runtime: 102, series: "Standalone", synopsis: "A fading movie star and a neglected young wife form an unexpected, tender friendship while jet-lagged in Tokyo." },
+      { title: "Finding Nemo", year: 2003, imdbRating: 8.2, genres: ["Animation", "Adventure", "Comedy"], director: "Andrew Stanton", runtime: 100, series: "First in Series", synopsis: "After his son is captured by a diver, an overprotective clownfish crosses the ocean with a forgetful tang to bring him home." },
+      { title: "Kill Bill: Vol. 1", year: 2003, imdbRating: 8.2, genres: ["Action", "Crime", "Thriller"], director: "Quentin Tarantino", runtime: 111, series: "First in Series", synopsis: "After awakening from a four-year coma, a former assassin hunts down the squad who betrayed her on her wedding day." },
+      { title: "Memories of Murder", year: 2003, imdbRating: 8.1, genres: ["Crime", "Drama", "Mystery", "International"], director: "Bong Joon-ho", runtime: 132, series: "Standalone", synopsis: "In 1986 rural South Korea, two mismatched detectives struggle to catch the nation's first known serial killer." },
+      { title: "Eternal Sunshine of the Spotless Mind", year: 2004, imdbRating: 8.3, genres: ["Drama", "Romance", "Sci-Fi"], director: "Michel Gondry", runtime: 108, series: "Standalone", synopsis: "After a painful breakup, a couple undergoes a medical procedure to erase each other from their memories." },
+      { title: "Shaun of the Dead", year: 2004, imdbRating: 7.9, genres: ["Comedy", "Horror"], director: "Edgar Wright", runtime: 99, series: "Standalone", synopsis: "An aimless Londoner decides to turn his life around by winning back his ex and surviving a sudden zombie apocalypse." },
+      { title: "The Incredibles", year: 2004, imdbRating: 8.0, genres: ["Animation", "Action", "Adventure"], director: "Brad Bird", runtime: 115, series: "First in Series", synopsis: "A family of undercover superheroes is pulled out of suburban retirement to stop a bitter inventor's deadly plot." },
+      { title: "Saw", year: 2004, imdbRating: 7.6, genres: ["Horror", "Mystery", "Thriller"], director: "James Wan", runtime: 103, series: "First in Series", synopsis: "Two strangers wake up chained in a grim bathroom as pawns in a sadistic mastermind's twisted moral game." },
+      { title: "Before Sunset", year: 2004, imdbRating: 8.1, genres: ["Drama", "Romance"], director: "Richard Linklater", runtime: 80, series: "Standalone", synopsis: "Nine years after meeting briefly, two former travelers reconnect in Paris for one fleeting afternoon before his flight departs." },
+      { title: "Howl's Moving Castle", year: 2004, imdbRating: 8.2, genres: ["Animation", "Adventure", "Fantasy", "International"], director: "Hayao Miyazaki", runtime: 119, series: "Standalone", synopsis: "Cursed with an old woman's body by a jealous witch, a quiet hatmaker seeks refuge in a wizard's walking castle." },
+      { title: "Collateral", year: 2004, imdbRating: 7.5, genres: ["Action", "Crime", "Thriller"], director: "Michael Mann", runtime: 120, series: "Standalone", synopsis: "A mild-mannered Los Angeles cab driver becomes a reluctant chauffeur for a methodical hitman with five stops in one night." },
+      { title: "Sideways", year: 2004, imdbRating: 7.5, genres: ["Comedy", "Drama", "Romance"], director: "Alexander Payne", runtime: 127, series: "Standalone", synopsis: "Two middle-aged friends embark on a California wine-country road trip before one of them gets married." },
+      { title: "Batman Begins", year: 2005, imdbRating: 8.2, genres: ["Action", "Crime", "Drama"], director: "Christopher Nolan", runtime: 140, series: "First in Series", synopsis: "After witnessing his parents' murder, Bruce Wayne trains with a secret order before returning to Gotham as a masked vigilante." },
+      { title: "Pride & Prejudice", year: 2005, imdbRating: 7.8, genres: ["Drama", "Romance"], director: "Joe Wright", runtime: 129, series: "Standalone", synopsis: "In Georgian England, sparks fly when spirited Elizabeth Bennet clashes with the proud, wealthy Mr. Darcy." },
+      { title: "Kiss Kiss Bang Bang", year: 2005, imdbRating: 7.5, genres: ["Comedy", "Crime", "Mystery"], director: "Shane Black", runtime: 103, series: "Standalone", synopsis: "A petty thief posing as an actor teams up with a cynical private eye to investigate a tangled Los Angeles murder." },
+      { title: "V for Vendetta", year: 2005, imdbRating: 8.1, genres: ["Action", "Drama", "Sci-Fi", "Thriller"], director: "James McTeigue", runtime: 132, series: "Standalone", synopsis: "In a totalitarian future Britain, a masked freedom fighter inspires a young woman and a nation to revolt." },
+      { title: "The Descent", year: 2005, imdbRating: 7.2, genres: ["Adventure", "Horror", "Thriller"], director: "Neil Marshall", runtime: 99, series: "First in Series", synopsis: "A group of friends exploring an uncharted cave system discovers they are trapped with predatory creatures in the dark." },
+      { title: "The Departed", year: 2006, imdbRating: 8.5, genres: ["Crime", "Drama", "Thriller"], director: "Martin Scorsese", runtime: 151, series: "Standalone", synopsis: "An undercover cop and a mob mole try to identify each other while infiltrating an Irish gang and the Boston police." },
+      { title: "The Prestige", year: 2006, imdbRating: 8.5, genres: ["Drama", "Mystery", "Sci-Fi", "Thriller"], director: "Christopher Nolan", runtime: 130, series: "Standalone", synopsis: "Two rival stage magicians in Victorian London engage in an obsessive battle to create the ultimate illusion." },
+      { title: "Pan's Labyrinth", year: 2006, imdbRating: 8.2, genres: ["Drama", "Fantasy", "War", "International"], director: "Guillermo del Toro", runtime: 118, series: "Standalone", synopsis: "In post-Civil War Spain, a young girl escapes her cruel stepfather's shadow by entering a dark, mythical labyrinth." },
+      { title: "Children of Men", year: 2006, imdbRating: 7.9, genres: ["Action", "Drama", "Sci-Fi", "Thriller"], director: "Alfonso Cuarón", runtime: 109, series: "Standalone", synopsis: "In a chaotic future where humanity has become infertile, a disillusioned bureaucrat protects a miraculously pregnant woman." },
+      { title: "Little Miss Sunshine", year: 2006, imdbRating: 7.8, genres: ["Comedy", "Drama"], director: "Jonathan Dayton & Valerie Faris", runtime: 101, series: "Standalone", synopsis: "A dysfunctional family squeezes into a battered yellow VW bus to drive their young daughter to a California beauty pageant." },
+      { title: "The Lives of Others", year: 2006, imdbRating: 8.4, genres: ["Drama", "Mystery", "Thriller", "International"], director: "Florian Henckel von Donnersmarck", runtime: 137, series: "Standalone", synopsis: "In 1984 East Berlin, a Stasi agent tasked with wiretapping a playwright becomes increasingly sympathetic to his subjects." },
+      { title: "No Country for Old Men", year: 2007, imdbRating: 8.2, genres: ["Crime", "Drama", "Thriller"], director: "Joel & Ethan Coen", runtime: 122, series: "Standalone", synopsis: "A hunter stumbles upon a drug deal gone wrong and takes two million dollars, drawing the pursuit of an unstoppable hitman." },
+      { title: "There Will Be Blood", year: 2007, imdbRating: 8.2, genres: ["Drama"], director: "Paul Thomas Anderson", runtime: 158, series: "Standalone", synopsis: "An ambitious silver miner turns oilman in turn-of-the-century California, consumed by greed and ruthless rivalry." },
+      { title: "Zodiac", year: 2007, imdbRating: 7.7, genres: ["Crime", "Drama", "Mystery", "Thriller"], director: "David Fincher", runtime: 157, series: "Standalone", synopsis: "A cartoonist and two detectives become deeply obsessed with catching the elusive Zodiac killer terrorizing San Francisco." },
+      { title: "Ratatouille", year: 2007, imdbRating: 8.1, genres: ["Animation", "Adventure", "Comedy"], director: "Brad Bird", runtime: 111, series: "Standalone", synopsis: "A rat with an extraordinary palate teams up with a clumsy kitchen worker to succeed in a famous Parisian restaurant." },
+      { title: "Superbad", year: 2007, imdbRating: 7.6, genres: ["Comedy"], director: "Greg Mottola", runtime: 113, series: "Standalone", synopsis: "Two inseparable high school seniors embark on a chaotic quest to buy alcohol for a party before graduation." },
+      { title: "Hot Fuzz", year: 2007, imdbRating: 7.8, genres: ["Action", "Comedy", "Mystery"], director: "Edgar Wright", runtime: 121, series: "Standalone", synopsis: "An overachieving London cop is reassigned to a sleepy country village where a string of gruesome accidents hides a dark secret." },
+      { title: "Iron Man", year: 2008, imdbRating: 7.9, genres: ["Action", "Adventure", "Sci-Fi"], director: "Jon Favreau", runtime: 126, series: "First in Series", synopsis: "After surviving a kidnapping by building a makeshift armored suit, a billionaire weapons maker reinvents himself as a hero." },
+      { title: "WALL·E", year: 2008, imdbRating: 8.4, genres: ["Animation", "Adventure", "Sci-Fi"], director: "Andrew Stanton", runtime: 98, series: "Standalone", synopsis: "A lonely waste-collecting robot on an abandoned Earth falls for a sleek probe and sparks humanity's return home." },
+      { title: "Slumdog Millionaire", year: 2008, imdbRating: 8.0, genres: ["Drama", "Romance"], director: "Danny Boyle", runtime: 120, series: "Standalone", synopsis: "A Mumbai teen accused of cheating on a game show recounts the life experiences that gave him every answer." },
+      { title: "In Bruges", year: 2008, imdbRating: 7.9, genres: ["Comedy", "Crime", "Drama"], director: "Martin McDonagh", runtime: 107, series: "Standalone", synopsis: "After a botched job, two hitmen are ordered to lie low in the picturesque medieval Belgian city of Bruges." },
+      { title: "Cloverfield", year: 2008, imdbRating: 7.0, genres: ["Action", "Horror", "Sci-Fi"], director: "Matt Reeves", runtime: 85, series: "First in Series", synopsis: "A going-away party in Manhattan turns into a found-footage nightmare when a colossal monster attacks the city." },
+      { title: "Let the Right One In", year: 2008, imdbRating: 7.8, genres: ["Drama", "Horror", "Romance", "International"], director: "Tomas Alfredson", runtime: 114, series: "Standalone", synopsis: "A bullied Swedish boy befriends a pale, enigmatic girl who moves in next door just as bizarre killings begin." },
+      { title: "Inglourious Basterds", year: 2009, imdbRating: 8.4, genres: ["Adventure", "Drama", "War"], director: "Quentin Tarantino", runtime: 153, series: "Standalone", synopsis: "In Nazi-occupied France, a Jewish theater owner and a squad of Allied soldiers hatch separate plots to assassinate Nazi leaders." },
+      { title: "Up", year: 2009, imdbRating: 8.3, genres: ["Animation", "Adventure", "Comedy"], director: "Pete Docter", runtime: 96, series: "Standalone", synopsis: "A grumpy widower ties thousands of balloons to his house to fulfill a dream trip, accidentally bringing a young scout along." },
+      { title: "District 9", year: 2009, imdbRating: 7.9, genres: ["Action", "Sci-Fi", "Thriller"], director: "Neill Blomkamp", runtime: 112, series: "Standalone", synopsis: "A bureaucrat overseeing the relocation of alien refugees in Johannesburg becomes exposed to a fluid that changes his DNA." },
+      { title: "Avatar", year: 2009, imdbRating: 7.9, genres: ["Action", "Adventure", "Sci-Fi"], director: "James Cameron", runtime: 162, series: "First in Series", synopsis: "A paraplegic Marine sent to the lush moon Pandora finds himself torn between orders and the indigenous world he comes to love." },
+      { title: "Moon", year: 2009, imdbRating: 7.8, genres: ["Drama", "Mystery", "Sci-Fi"], director: "Duncan Jones", runtime: 97, series: "Standalone", synopsis: "Nearing the end of a solitary three-year mining contract on the Moon, an astronaut makes a startling discovery." },
+      { title: "(500) Days of Summer", year: 2009, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance"], director: "Marc Webb", runtime: 95, series: "Standalone", synopsis: "A hopeless romantic greeting-card writer reflects nonlinearly on his relationship with a free-spirited coworker." },
+      { title: "Zombieland", year: 2009, imdbRating: 7.5, genres: ["Action", "Comedy", "Horror"], director: "Ruben Fleischer", runtime: 88, series: "First in Series", synopsis: "A cautious college student joins forces with three eccentric survivors on a road trip through a zombie-overrun America." },
+      { title: "Fantastic Mr. Fox", year: 2009, imdbRating: 7.9, genres: ["Animation", "Adventure", "Comedy"], director: "Wes Anderson", runtime: 87, series: "Standalone", synopsis: "A suave fox breaks his promise to his wife and raids three cruel farmers' stores, putting his woodland community in danger." },
+      { title: "Coraline", year: 2009, imdbRating: 7.8, genres: ["Animation", "Fantasy", "Horror"], director: "Henry Selick", runtime: 100, series: "Standalone", synopsis: "An adventurous girl discovers a secret door to an idealized alternate version of her life that hides a sinister catch." },
+
+      // --- 2010–2019 ---
+      { title: "Inception", year: 2010, imdbRating: 8.8, genres: ["Action", "Adventure", "Sci-Fi", "Thriller"], director: "Christopher Nolan", runtime: 148, series: "Standalone", synopsis: "A thief who steals corporate secrets through dream-sharing technology is tasked with planting an idea in a CEO's mind." },
+      { title: "The Social Network", year: 2010, imdbRating: 7.8, genres: ["Drama"], director: "David Fincher", runtime: 120, series: "Standalone", synopsis: "Harvard student Mark Zuckerberg builds a social networking site in his dorm room, sparking global success and bitter lawsuits." },
+      { title: "Shutter Island", year: 2010, imdbRating: 8.2, genres: ["Mystery", "Thriller"], director: "Martin Scorsese", runtime: 138, series: "Standalone", synopsis: "In 1954, a U.S. Marshal investigates the disappearance of a patient from a fortress-like hospital for the criminally insane." },
+      { title: "Black Swan", year: 2010, imdbRating: 8.0, genres: ["Drama", "Thriller"], director: "Darren Aronofsky", runtime: 108, series: "Standalone", synopsis: "A perfectionist ballerina wins the lead in Swan Lake, only to unravel under immense pressure and a fierce new rival." },
+      { title: "How to Train Your Dragon", year: 2010, imdbRating: 8.1, genres: ["Animation", "Action", "Adventure"], director: "Dean DeBlois & Chris Sanders", runtime: 98, series: "First in Series", synopsis: "A misfit Viking teen befriends an injured dragon, challenging his village's centuries-old tradition of hunting them." },
+      { title: "Scott Pilgrim vs. the World", year: 2010, imdbRating: 7.5, genres: ["Action", "Comedy", "Romance"], director: "Edgar Wright", runtime: 112, series: "Standalone", synopsis: "To date the girl of his dreams, a slacker bassist in Toronto must defeat her seven evil exes in stylized battles." },
+      { title: "Despicable Me", year: 2010, imdbRating: 7.6, genres: ["Animation", "Comedy"], director: "Pierre Coffin & Chris Renaud", runtime: 95, series: "First in Series", synopsis: "A supervillain plotting to steal the Moon adopts three orphan girls as part of his scheme and finds his heart softened." },
+      { title: "Drive", year: 2011, imdbRating: 7.8, genres: ["Action", "Drama", "Crime"], director: "Nicolas Winding Refn", runtime: 100, series: "Standalone", synopsis: "A quiet Hollywood stuntman who moonlights as a getaway driver gets drawn into a dangerous heist to protect his neighbor." },
+      { title: "The Intouchables", year: 2011, imdbRating: 8.5, genres: ["Comedy", "Drama", "International"], director: "Olivier Nakache & Éric Toledano", runtime: 112, series: "Standalone", synopsis: "A wealthy quadriplegic aristocrat hires an energetic, street-smart caregiver from the projects, transforming both their lives." },
+      { title: "Moneyball", year: 2011, imdbRating: 7.6, genres: ["Drama"], director: "Bennett Miller", runtime: 133, series: "Standalone", synopsis: "The Oakland A's general manager uses unconventional computer-generated statistics to assemble a competitive baseball team on a budget." },
+      { title: "A Separation", year: 2011, imdbRating: 8.3, genres: ["Drama", "International"], director: "Asghar Farhadi", runtime: 123, series: "Standalone", synopsis: "A married couple in Tehran faces a wrenching moral crisis after a domestic dispute with a caregiver spirals into court." },
+      { title: "Source Code", year: 2011, imdbRating: 7.5, genres: ["Action", "Mystery", "Sci-Fi", "Thriller"], director: "Duncan Jones", runtime: 93, series: "Standalone", synopsis: "A soldier repeatedly relives the final eight minutes of a commuter train bombing to find the culprit before another attack." },
+      { title: "Django Unchained", year: 2012, imdbRating: 8.5, genres: ["Drama", "Western"], director: "Quentin Tarantino", runtime: 165, series: "Standalone", synopsis: "With the help of a German bounty hunter, a freed slave travels across the American South to rescue his wife." },
+      { title: "Silver Linings Playbook", year: 2012, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance"], director: "David O. Russell", runtime: 122, series: "Standalone", synopsis: "After a stint in a mental institution, a former teacher partners with a sharp-tongued widow for a dance competition." },
+      { title: "The Cabin in the Woods", year: 2012, imdbRating: 7.0, genres: ["Horror", "Comedy", "Sci-Fi"], director: "Drew Goddard", runtime: 95, series: "Standalone", synopsis: "Five college friends visit a remote forest cabin, unaware their horror clichés are being manipulated from a high-tech facility." },
+      { title: "The Hunt", year: 2012, imdbRating: 8.3, genres: ["Drama", "International"], director: "Thomas Vinterberg", runtime: 115, series: "Standalone", synopsis: "A beloved kindergarten teacher in a tight-knit Danish town becomes the target of mass hysteria after a false accusation." },
+      { title: "The Perks of Being a Wallflower", year: 2012, imdbRating: 7.9, genres: ["Drama", "Romance"], director: "Stephen Chbosky", runtime: 103, series: "Standalone", synopsis: "An introverted freshman finds belonging when two charismatic seniors welcome him into their circle of friends." },
+      { title: "The Wolf of Wall Street", year: 2013, imdbRating: 8.2, genres: ["Comedy", "Crime", "Drama"], director: "Martin Scorsese", runtime: 180, series: "Standalone", synopsis: "The outrageous rise and fall of a charismatic stockbroker who built an empire on fraud and excess in 1990s New York." },
+      { title: "Prisoners", year: 2013, imdbRating: 8.2, genres: ["Crime", "Drama", "Mystery", "Thriller"], director: "Denis Villeneuve", runtime: 153, series: "Standalone", synopsis: "When his young daughter goes missing, a desperate father takes matters into his own hands as a detective pursues every lead." },
+      { title: "Her", year: 2013, imdbRating: 8.0, genres: ["Drama", "Romance", "Sci-Fi"], director: "Spike Jonze", runtime: 126, series: "Standalone", synopsis: "In a near-future Los Angeles, a lonely writer develops a deep emotional relationship with an advanced AI operating system." },
+      { title: "Gravity", year: 2013, imdbRating: 7.7, genres: ["Drama", "Sci-Fi", "Thriller"], director: "Alfonso Cuarón", runtime: 91, series: "Standalone", synopsis: "Stranded in orbit after debris destroys their shuttle, a medical engineer fights to survive and return to Earth." },
+      { title: "Frozen", year: 2013, imdbRating: 7.4, genres: ["Animation", "Adventure", "Comedy"], director: "Chris Buck & Jennifer Lee", runtime: 102, series: "First in Series", synopsis: "A fearless optimist teams up with a rugged iceman to find her sister, whose icy powers trapped their kingdom in eternal winter." },
+      { title: "The Conjuring", year: 2013, imdbRating: 7.5, genres: ["Horror", "Mystery", "Thriller"], director: "James Wan", runtime: 112, series: "First in Series", synopsis: "Paranormal investigators Ed and Lorraine Warren work to help a family terrorized by a dark presence in their farmhouse." },
+      { title: "Interstellar", year: 2014, imdbRating: 8.7, genres: ["Adventure", "Drama", "Sci-Fi"], director: "Christopher Nolan", runtime: 169, series: "Standalone", synopsis: "With Earth dying, a team of explorers travels through a wormhole in search of a habitable planet to ensure humanity's survival." },
+      { title: "Whiplash", year: 2014, imdbRating: 8.5, genres: ["Drama", "Music"], director: "Damien Chazelle", runtime: 106, series: "Standalone", synopsis: "An ambitious young jazz drummer enrolls at a cutthroat conservatory under the ruthless instruction of an abusive maestro." },
+      { title: "The Grand Budapest Hotel", year: 2014, imdbRating: 8.1, genres: ["Adventure", "Comedy", "Crime"], director: "Wes Anderson", runtime: 99, series: "Standalone", synopsis: "A legendary hotel concierge and his loyal lobby boy are framed for murder after inheriting a priceless Renaissance painting." },
+      { title: "John Wick", year: 2014, imdbRating: 7.4, genres: ["Action", "Crime", "Thriller"], director: "Chad Stahelski", runtime: 101, series: "First in Series", synopsis: "A grieving retired hitman comes back into the criminal underworld to avenge the theft of his car and the loss of his dog." },
+      { title: "Gone Girl", year: 2014, imdbRating: 8.1, genres: ["Drama", "Mystery", "Thriller"], director: "David Fincher", runtime: 149, series: "Standalone", synopsis: "When his wife vanishes on their fifth wedding anniversary, media scrutiny turns a husband into the prime suspect." },
+      { title: "Nightcrawler", year: 2014, imdbRating: 7.8, genres: ["Crime", "Drama", "Thriller"], director: "Dan Gilroy", runtime: 117, series: "Standalone", synopsis: "A driven loner breaks into the nocturnal world of Los Angeles freelance crime journalism, crossing darker ethical lines each night." },
+      { title: "Ex Machina", year: 2014, imdbRating: 7.7, genres: ["Drama", "Sci-Fi", "Thriller"], director: "Alex Garland", runtime: 108, series: "Standalone", synopsis: "A young programmer is invited to administer a Turing test to an eerily lifelike humanoid AI at a reclusive CEO's estate." },
+      { title: "Guardians of the Galaxy", year: 2014, imdbRating: 8.0, genres: ["Action", "Adventure", "Comedy", "Sci-Fi"], director: "James Gunn", runtime: 121, series: "First in Series", synopsis: "An unlikely band of intergalactic misfits must team up to protect a powerful orb from a fanatical villain." },
+      { title: "Edge of Tomorrow", year: 2014, imdbRating: 7.9, genres: ["Action", "Adventure", "Sci-Fi"], director: "Doug Liman", runtime: 113, series: "Standalone", synopsis: "A soldier fighting invading aliens gets caught in a time loop, reliving the same battle day while growing more skilled." },
+      { title: "Kingsman: The Secret Service", year: 2014, imdbRating: 7.7, genres: ["Action", "Adventure", "Comedy"], director: "Matthew Vaughn", runtime: 129, series: "First in Series", synopsis: "A streetwise London youth is recruited into a suave, ultra-secret spy organization as a tech billionaire threatens the globe." },
+      { title: "Spotlight", year: 2015, imdbRating: 8.1, genres: ["Crime", "Drama"], director: "Tom McCarthy", runtime: 129, series: "Standalone", synopsis: "The Boston Globe's investigative journalism team uncovers a decades-long systemic cover-up inside the city." },
+      { title: "Inside Out", year: 2015, imdbRating: 8.1, genres: ["Animation", "Adventure", "Comedy"], director: "Pete Docter", runtime: 95, series: "First in Series", synopsis: "After a young girl moves to a new city, the personified emotions inside her mind clash over how to guide her through change." },
+      { title: "Room", year: 2015, imdbRating: 8.1, genres: ["Drama", "Thriller"], director: "Lenny Abrahamson", runtime: 118, series: "Standalone", synopsis: "Held captive for years in a small shed, a devoted mother and her five-year-old son devise a daring plan to escape." },
+      { title: "The Martian", year: 2015, imdbRating: 8.0, genres: ["Adventure", "Drama", "Sci-Fi"], director: "Ridley Scott", runtime: 144, series: "Standalone", synopsis: "Mistaken for dead and stranded alone on Mars, a resourceful astronaut uses science and wit to survive until rescue." },
+      { title: "Sicario", year: 2015, imdbRating: 7.7, genres: ["Action", "Crime", "Drama", "Thriller"], director: "Denis Villeneuve", runtime: 121, series: "First in Series", synopsis: "An idealistic FBI agent is recruited into a secretive government task force fighting the escalating war on drugs at the border." },
+      { title: "The Big Short", year: 2015, imdbRating: 7.8, genres: ["Comedy", "Drama"], director: "Adam McKay", runtime: 130, series: "Standalone", synopsis: "A handful of eccentric investors spot the impending 2008 housing bubble collapse and bet against the biggest banks." },
+      { title: "Arrival", year: 2016, imdbRating: 7.9, genres: ["Drama", "Mystery", "Sci-Fi"], director: "Denis Villeneuve", runtime: 116, series: "Standalone", synopsis: "When mysterious alien spacecraft touch down worldwide, a linguist races against time to decode their language and purpose." },
+      { title: "La La Land", year: 2016, imdbRating: 8.0, genres: ["Comedy", "Drama", "Music", "Romance"], director: "Damien Chazelle", runtime: 128, series: "Standalone", synopsis: "An aspiring actress and a passionate jazz pianist fall in love in Los Angeles while fighting to achieve their dreams." },
+      { title: "Your Name.", year: 2016, imdbRating: 8.4, genres: ["Animation", "Drama", "Fantasy", "Romance", "International"], director: "Makoto Shinkai", runtime: 106, series: "Standalone", synopsis: "Two teenagers in Japan inexplicably begin swapping bodies and search for each other across space and time." },
+      { title: "Train to Busan", year: 2016, imdbRating: 7.6, genres: ["Action", "Horror", "Thriller", "International"], director: "Yeon Sang-ho", runtime: 118, series: "First in Series", synopsis: "As a sudden zombie outbreak grips South Korea, passengers aboard a high-speed train fight to stay alive until Busan." },
+      { title: "Zootopia", year: 2016, imdbRating: 8.0, genres: ["Animation", "Adventure", "Comedy"], director: "Byron Howard & Rich Moore", runtime: 108, series: "First in Series", synopsis: "A rookie rabbit police officer teams up with a slick fox con artist to solve a citywide mammal-disappearance conspiracy." },
+      { title: "The Handmaiden", year: 2016, imdbRating: 8.1, genres: ["Drama", "Romance", "Thriller", "International"], director: "Park Chan-wook", runtime: 145, series: "Standalone", synopsis: "In 1930s Korea, a pickpocket is hired as a handmaiden to a wealthy heiress as part of a twisted, multi-layered con." },
+      { title: "Moana", year: 2016, imdbRating: 7.6, genres: ["Animation", "Adventure", "Comedy"], director: "Ron Clements & John Musker", runtime: 107, series: "First in Series", synopsis: "A spirited Polynesian teen sails beyond her reef with a boastful demigod to restore the heart of an ancient island." },
+      { title: "Manchester by the Sea", year: 2016, imdbRating: 7.8, genres: ["Drama"], director: "Kenneth Lonergan", runtime: 137, series: "Standalone", synopsis: "A brooding janitor returns to his coastal hometown after his brother's death and is unexpectedly named guardian of his nephew." },
+      { title: "Get Out", year: 2017, imdbRating: 7.8, genres: ["Horror", "Mystery", "Thriller"], director: "Jordan Peele", runtime: 104, series: "Standalone", synopsis: "A young photographer visits his girlfriend's affluent family estate for the weekend, uncovering a deeply disturbing secret." },
+      { title: "Coco", year: 2017, imdbRating: 8.4, genres: ["Animation", "Adventure", "Comedy", "Music"], director: "Lee Unkrich", runtime: 105, series: "Standalone", synopsis: "An aspiring young musician journeys into the vibrant Land of the Dead to uncover his family's forgotten musical past." },
+      { title: "Baby Driver", year: 2017, imdbRating: 7.5, genres: ["Action", "Crime", "Drama", "Music"], director: "Edgar Wright", runtime: 113, series: "Standalone", synopsis: "A talented getaway driver who syncs his escapes to personal playlists tries to leave the heist life behind for love." },
+      { title: "Lady Bird", year: 2017, imdbRating: 7.4, genres: ["Comedy", "Drama"], director: "Greta Gerwig", runtime: 94, series: "Standalone", synopsis: "A fiercely independent high school senior in Sacramento navigates friendship, first love, and her turbulent bond with her mother." },
+      { title: "Dunkirk", year: 2017, imdbRating: 7.8, genres: ["Action", "Drama", "War"], director: "Christopher Nolan", runtime: 106, series: "Standalone", synopsis: "Allied soldiers stranded on the beaches of Dunkirk await a desperate evacuation by land, sea, and air." },
+      { title: "The Florida Project", year: 2017, imdbRating: 7.6, genres: ["Drama"], director: "Sean Baker", runtime: 111, series: "Standalone", synopsis: "A rebellious six-year-old spends a sun-drenched summer playing in the shadow of Disney World while her mother struggles to get by." },
+      { title: "Wind River", year: 2017, imdbRating: 7.7, genres: ["Crime", "Drama", "Mystery", "Thriller"], director: "Taylor Sheridan", runtime: 107, series: "Standalone", synopsis: "A wildlife tracker and a rookie FBI agent team up to solve a chilling murder on a remote Wyoming reservation." },
+      { title: "Spider-Man: Into the Spider-Verse", year: 2018, imdbRating: 8.4, genres: ["Animation", "Action", "Adventure", "Sci-Fi"], director: "Bob Persichetti et al.", runtime: 117, series: "First in Series", synopsis: "Brooklyn teen Miles Morales becomes Spider-Man and teams up with counterparts from other dimensions to stop a collider threat." },
+      { title: "A Quiet Place", year: 2018, imdbRating: 7.5, genres: ["Drama", "Horror", "Sci-Fi"], director: "John Krasinski", runtime: 90, series: "First in Series", synopsis: "In a post-apocalyptic world, a family must live in absolute silence to hide from blind creatures that hunt by sound." },
+      { title: "Game Night", year: 2018, imdbRating: 6.9, genres: ["Action", "Comedy", "Crime", "Mystery"], director: "John Francis Daley & Jonathan Goldstein", runtime: 100, series: "Standalone", synopsis: "A competitive couple's regular game night spirals into a real-life kidnapping mystery where nobody knows who is acting." },
+      { title: "Searching", year: 2018, imdbRating: 7.6, genres: ["Drama", "Mystery", "Thriller"], director: "Aneesh Chaganty", runtime: 102, series: "Standalone", synopsis: "After his teenage daughter disappears, a father breaks into her laptop and traces clues entirely through computer screens." },
+      { title: "Green Book", year: 2018, imdbRating: 8.2, genres: ["Comedy", "Drama"], director: "Peter Farrelly", runtime: 130, series: "Standalone", synopsis: "A working-class bouncer drives a refined classical pianist on a 1962 concert tour through the segregated American South." },
+      { title: "Free Solo", year: 2018, imdbRating: 8.1, genres: ["Documentary", "Adventure"], director: "Elizabeth Chai Vasarhelyi & Jimmy Chin", runtime: 100, series: "Standalone", synopsis: "Follow climber Alex Honnold as he prepares to scale Yosemite's sheer 3,000-foot El Capitan rock face without a rope." },
+      { title: "Parasite", year: 2019, imdbRating: 8.5, genres: ["Drama", "Thriller", "Comedy", "International"], director: "Bong Joon-ho", runtime: 132, series: "Standalone", synopsis: "A struggling South Korean family schemes their way into working for a wealthy household, sparking an unpredictable chain reaction." },
+      { title: "Knives Out", year: 2019, imdbRating: 7.9, genres: ["Comedy", "Crime", "Mystery"], director: "Rian Johnson", runtime: 130, series: "First in Series", synopsis: "An eccentric detective investigates the suspicious death of a wealthy crime novelist surrounded by his greedy family." },
+      { title: "1917", year: 2019, imdbRating: 8.2, genres: ["Drama", "War"], director: "Sam Mendes", runtime: 119, series: "Standalone", synopsis: "Two British soldiers race across World War I battlefields in real time to deliver a message that could save 1,600 men." },
+      { title: "Ford v Ferrari", year: 2019, imdbRating: 8.1, genres: ["Action", "Drama"], director: "James Mangold", runtime: 152, series: "Standalone", synopsis: "An automotive designer and a fearless driver battle corporate interference to build a revolutionary race car for Le Mans." },
+      { title: "Jojo Rabbit", year: 2019, imdbRating: 7.9, genres: ["Comedy", "Drama", "War"], director: "Taika Waititi", runtime: 108, series: "Standalone", synopsis: "A young German boy's blind nationalism is challenged when he discovers his mother is hiding a Jewish girl in their attic." },
+      { title: "Joker", year: 2019, imdbRating: 8.4, genres: ["Crime", "Drama", "Thriller"], director: "Todd Phillips", runtime: 122, series: "First in Series", synopsis: "Forever alone in a crumbling Gotham, a struggling comedian spirals down a path of disillusionment and chaos." },
+      { title: "The Lighthouse", year: 2019, imdbRating: 7.4, genres: ["Drama", "Fantasy", "Horror", "Mystery"], director: "Robert Eggers", runtime: 109, series: "Standalone", synopsis: "Two lighthouse keepers stationed on a remote 1890s New England island slowly lose their grip on sanity." },
+      { title: "Portrait of a Lady on Fire", year: 2019, imdbRating: 8.1, genres: ["Drama", "Romance", "International"], director: "Céline Sciamma", runtime: 122, series: "Standalone", synopsis: "On an isolated island in 1770 Brittany, a painter secretly creates a wedding portrait of a reluctant young bride." },
+      { title: "Uncut Gems", year: 2019, imdbRating: 7.4, genres: ["Crime", "Drama", "Thriller"], director: "Benny & Josh Safdie", runtime: 135, series: "Standalone", synopsis: "A charismatic New York jeweler makes increasingly high-stakes bets while juggling debts, family, and a rare Ethiopian opal." },
+      { title: "Klaus", year: 2019, imdbRating: 8.2, genres: ["Animation", "Adventure", "Comedy"], director: "Sergio Pablos", runtime: 96, series: "Standalone", synopsis: "A selfish postman posted to a frozen town strikes up an unlikely friendship with a reclusive toymaker." },
+      { title: "Midsommar", year: 2019, imdbRating: 7.1, genres: ["Drama", "Horror", "Mystery", "Thriller"], director: "Ari Aster", runtime: 148, series: "Standalone", synopsis: "A grieving woman joins her boyfriend at a remote Swedish village's midsummer festival that grows eerily sinister in broad daylight." },
+      { title: "Palm Springs", year: 2020, imdbRating: 7.4, genres: ["Comedy", "Romance", "Sci-Fi"], director: "Max Barbakow", runtime: 90, series: "Standalone", synopsis: "Two strangers who meet at a desert wedding get trapped together reliving the exact same day over and over." },
+
+      // --- 2020–2026 ---
+      { title: "Soul", year: 2020, imdbRating: 8.0, genres: ["Animation", "Adventure", "Comedy", "Music"], director: "Pete Docter", runtime: 100, series: "Standalone", synopsis: "A middle-school band teacher who finally lands his dream gig finds his soul separated from his body in the Great Before." },
+      { title: "Another Round", year: 2020, imdbRating: 7.7, genres: ["Comedy", "Drama", "International"], director: "Thomas Vinterberg", runtime: 117, series: "Standalone", synopsis: "Four weary Danish teachers test a theory that maintaining a mild, steady level of alcohol improves creativity and life." },
+      { title: "Tenet", year: 2020, imdbRating: 7.3, genres: ["Action", "Sci-Fi", "Thriller"], director: "Christopher Nolan", runtime: 150, series: "Standalone", synopsis: "A secret agent manipulates the flow of time itself to prevent a catastrophic global war from unfolding." },
+      { title: "Sound of Metal", year: 2020, imdbRating: 7.7, genres: ["Drama", "Music"], director: "Darius Marder", runtime: 120, series: "Standalone", synopsis: "A heavy-metal drummer's life is upended when he begins losing his hearing and must adapt to a quiet new community." },
+      { title: "My Octopus Teacher", year: 2020, imdbRating: 8.1, genres: ["Documentary"], director: "Pippa Ehrlich & James Reed", runtime: 85, series: "Standalone", synopsis: "A filmmaker diving daily in a South African kelp forest forms an extraordinary bond with an intelligent wild octopus." },
+      { title: "Minari", year: 2020, imdbRating: 7.4, genres: ["Drama"], director: "Lee Isaac Chung", runtime: 115, series: "Standalone", synopsis: "A Korean-American family moves to rural Arkansas in the 1980s in pursuit of their own small-farm American dream." },
+      { title: "The Father", year: 2020, imdbRating: 8.2, genres: ["Drama", "Mystery"], director: "Florian Zeller", runtime: 97, series: "Standalone", synopsis: "An aging Londoner refuses assistance from his daughter as he struggles to make sense of his shifting memories." },
+      { title: "Dune", year: 2021, imdbRating: 8.0, genres: ["Action", "Adventure", "Drama", "Sci-Fi"], director: "Denis Villeneuve", runtime: 155, series: "First in Series", synopsis: "A gifted young nobleman travels to the universe's most dangerous desert planet to secure his family's and people's future." },
+      { title: "CODA", year: 2021, imdbRating: 8.0, genres: ["Comedy", "Drama", "Music"], director: "Sian Heder", runtime: 111, series: "Standalone", synopsis: "As the only hearing member of a deaf fishing family, a teenager is torn between family duty and her passion for singing." },
+      { title: "The Worst Person in the World", year: 2021, imdbRating: 7.7, genres: ["Comedy", "Drama", "Romance", "International"], director: "Joachim Trier", runtime: 128, series: "Standalone", synopsis: "Over four chaotic years in Oslo, a young woman navigates shifting careers, love interests, and the pressure of growing up." },
+      { title: "Nobody", year: 2021, imdbRating: 7.4, genres: ["Action", "Crime", "Thriller"], director: "Ilya Naishuller", runtime: 92, series: "First in Series", synopsis: "A seemingly mild suburban dad reveals his buried, lethal past after a home burglary pushes him past the brink." },
+      { title: "The Mitchells vs. the Machines", year: 2021, imdbRating: 7.6, genres: ["Animation", "Adventure", "Comedy", "Sci-Fi"], director: "Michael Rianda", runtime: 114, series: "Standalone", synopsis: "A quirky family's cross-country road trip is interrupted by a global robot apocalypse, leaving them as humanity's last hope." },
+      { title: "Pig", year: 2021, imdbRating: 6.9, genres: ["Drama", "Mystery", "Thriller"], director: "Michael Sarnoski", runtime: 92, series: "Standalone", synopsis: "A reclusive truffle hunter living in the Oregon wilderness returns to Portland to rescue his stolen foraging pig." },
+      { title: "Tick, Tick... Boom!", year: 2021, imdbRating: 7.5, genres: ["Drama", "Music"], director: "Lin-Manuel Miranda", runtime: 115, series: "Standalone", synopsis: "On the cusp of his 30th birthday, an ambitious young theater composer races to finish his breakthrough musical in 1990 New York." },
+      { title: "Everything Everywhere All at Once", year: 2022, imdbRating: 7.8, genres: ["Action", "Adventure", "Comedy", "Sci-Fi"], director: "Daniel Kwan & Daniel Scheinert", runtime: 139, series: "Standalone", synopsis: "An exhausted laundromat owner is swept into a multiverse adventure where only she can save reality by embracing her wildest selves." },
+      { title: "The Banshees of Inisherin", year: 2022, imdbRating: 7.7, genres: ["Comedy", "Drama"], director: "Martin McDonagh", runtime: 114, series: "Standalone", synopsis: "On a remote Irish island, two lifelong friends hit a bizarre impasse when one abruptly declares he no longer wants to be friends." },
+      { title: "Aftersun", year: 2022, imdbRating: 7.6, genres: ["Drama"], director: "Charlotte Wells", runtime: 102, series: "Standalone", synopsis: "Twenty years later, a woman reflects on the tender, bittersweet joy and quiet melancholy of a Turkish holiday with her father." },
+      { title: "RRR", year: 2022, imdbRating: 7.8, genres: ["Action", "Drama", "International"], director: "S. S. Rajamouli", runtime: 187, series: "Standalone", synopsis: "A fearless revolutionary and an officer in 1920s British-ruled India form a legendary friendship before clashing over duty." },
+      { title: "Bullet Train", year: 2022, imdbRating: 7.3, genres: ["Action", "Comedy", "Thriller"], director: "David Leitch", runtime: 127, series: "Standalone", synopsis: "Five eccentric assassins aboard a high-speed train across Japan discover their individual missions are all tangled together." },
+      { title: "The Menu", year: 2022, imdbRating: 7.2, genres: ["Comedy", "Horror", "Thriller"], director: "Mark Mylod", runtime: 107, series: "Standalone", synopsis: "A young couple travels to a remote island for an exclusive tasting menu where a celebrity chef serves shocking surprises." },
+      { title: "Barbarian", year: 2022, imdbRating: 7.0, genres: ["Horror", "Mystery", "Thriller"], director: "Zach Cregger", runtime: 102, series: "Standalone", synopsis: "A woman arriving at her Detroit rental home discovers it has been double-booked—and hides something far worse underground." },
+      { title: "Decision to Leave", year: 2022, imdbRating: 7.3, genres: ["Crime", "Drama", "Mystery", "Romance", "International"], director: "Park Chan-wook", runtime: 139, series: "Standalone", synopsis: "A meticulous detective investigating a mountain climber's death grows dangerously infatuated with the victim's enigmatic widow." },
+      { title: "Marcel the Shell with Shoes On", year: 2022, imdbRating: 7.7, genres: ["Animation", "Comedy", "Drama"], director: "Dean Fleischer Camp", runtime: 90, series: "Standalone", synopsis: "A tiny one-inch shell living with his grandmother goes viral as a documentary guest helps him search for his missing family." },
+      { title: "Oppenheimer", year: 2023, imdbRating: 8.3, genres: ["Drama", "Thriller"], director: "Christopher Nolan", runtime: 180, series: "Standalone", synopsis: "The sweeping portrait of physicist J. Robert Oppenheimer and the moral fallout of leading the Manhattan Project." },
+      { title: "The Holdovers", year: 2023, imdbRating: 7.9, genres: ["Comedy", "Drama"], director: "Alexander Payne", runtime: 133, series: "Standalone", synopsis: "A curmudgeonly prep school teacher is forced to stay on campus over Christmas break with a sharp student and the head cook." },
+      { title: "Past Lives", year: 2023, imdbRating: 7.8, genres: ["Drama", "Romance"], director: "Celine Song", runtime: 105, series: "Standalone", synopsis: "Childhood sweethearts separated between Seoul and New York reunite twenty years later for one quiet, fateful week." },
+      { title: "Anatomy of a Fall", year: 2023, imdbRating: 7.7, genres: ["Crime", "Drama", "Mystery", "Thriller", "International"], director: "Justine Triet", runtime: 151, series: "Standalone", synopsis: "A German writer living in the French Alps stands trial after her husband is found dead outside their secluded chalet." },
+      { title: "Barbie", year: 2023, imdbRating: 6.8, genres: ["Adventure", "Comedy", "Fantasy"], director: "Greta Gerwig", runtime: 114, series: "Standalone", synopsis: "Suffering an existential crisis in colorful Barbieland, Barbie ventures into the real world alongside an eager Ken." },
+      { title: "Poor Things", year: 2023, imdbRating: 7.8, genres: ["Comedy", "Drama", "Romance", "Sci-Fi"], director: "Yorgos Lanthimos", runtime: 141, series: "Standalone", synopsis: "Brought back to life by an eccentric scientist, a spirited woman sets off on a whirlwind journey of self-discovery." },
+      { title: "The Zone of Interest", year: 2023, imdbRating: 7.4, genres: ["Drama", "War", "International"], director: "Jonathan Glazer", runtime: 105, series: "Standalone", synopsis: "A haunting portrait of the mundane domestic life cultivated by a commandant's family right beside Auschwitz's walls." },
+      { title: "Killers of the Flower Moon", year: 2023, imdbRating: 7.6, genres: ["Crime", "Drama"], director: "Martin Scorsese", runtime: 206, series: "Standalone", synopsis: "When oil is discovered beneath Osage land in 1920s Oklahoma, a chilling wave of betrayal and murder follows." },
+      { title: "Talk to Me", year: 2023, imdbRating: 7.1, genres: ["Horror", "Thriller"], director: "Danny & Michael Philippou", runtime: 95, series: "First in Series", synopsis: "Friends discover how to conjure spirits using an embalmed hand, becoming hooked on the thrill until one session goes too far." },
+      { title: "The Boy and the Heron", year: 2023, imdbRating: 7.4, genres: ["Animation", "Adventure", "Drama", "Fantasy", "International"], director: "Hayao Miyazaki", runtime: 124, series: "Standalone", synopsis: "A grieving boy follows a persistent gray heron into an abandoned tower that leads to a surreal world shared by the living and dead." },
+      { title: "Anora", year: 2024, imdbRating: 7.5, genres: ["Comedy", "Drama", "Romance"], director: "Sean Baker", runtime: 139, series: "Standalone", synopsis: "A young Brooklyn woman's whirlwind marriage to the impulsive son of a Russian oligarch spirals into a chaotic rescue mission." },
+      { title: "The Wild Robot", year: 2024, imdbRating: 8.2, genres: ["Animation", "Adventure", "Sci-Fi"], director: "Chris Sanders", runtime: 102, series: "First in Series", synopsis: "Shipwrecked on an uninhabited island, an intelligent robot learns to survive and unexpectedly becomes the adoptive parent of a gosling." },
+      { title: "Challengers", year: 2024, imdbRating: 7.1, genres: ["Comedy", "Drama", "Romance"], director: "Luca Guadagnino", runtime: 131, series: "Standalone", synopsis: "A former tennis prodigy turned coach enters her husband in a lower-tier tournament where he faces his old best friend—her ex." },
+      { title: "The Substance", year: 2024, imdbRating: 7.3, genres: ["Drama", "Horror", "Sci-Fi"], director: "Coralie Fargeat", runtime: 141, series: "Standalone", synopsis: "A fading celebrity uses a black-market serum that creates a younger version of herself, with terrifying consequences." },
+      { title: "Conclave", year: 2024, imdbRating: 7.4, genres: ["Drama", "Mystery", "Thriller"], director: "Edward Berger", runtime: 120, series: "Standalone", synopsis: "Tasked with running the secretive election of a new pope, a cardinal uncovers buried scandals behind Vatican doors." },
+      { title: "Flow", year: 2024, imdbRating: 7.9, genres: ["Animation", "Adventure", "Fantasy", "International"], director: "Gints Zilbalodis", runtime: 85, series: "Standalone", synopsis: "After a catastrophic flood, a solitary dark cat teams up with a capybara, a lemur, and a dog aboard a drifting sailboat." },
+      { title: "A Real Pain", year: 2024, imdbRating: 7.1, genres: ["Comedy", "Drama"], director: "Jesse Eisenberg", runtime: 90, series: "Standalone", synopsis: "Mismatched cousins reunite for a tour through Poland to honor their late grandmother, reopening old tensions along the way." },
+      { title: "Civil War", year: 2024, imdbRating: 7.0, genres: ["Action", "Drama", "Thriller"], director: "Alex Garland", runtime: 109, series: "Standalone", synopsis: "A team of war journalists races across a fractured near-future America toward Washington, D.C. before the capital falls." },
+      { title: "Longlegs", year: 2024, imdbRating: 6.6, genres: ["Crime", "Horror", "Thriller"], director: "Osgood Perkins", runtime: 101, series: "Standalone", synopsis: "A sharp rookie FBI agent uncovers occult clues tying a decade-spanning string of family murders to her own past." },
+      { title: "Sinners", year: 2025, imdbRating: 7.9, genres: ["Action", "Horror", "Thriller", "Music"], director: "Ryan Coogler", runtime: 137, series: "Standalone", synopsis: "Twin brothers return to their 1930s Mississippi hometown to start fresh, only to encounter a chilling supernatural evil." },
+      { title: "Mickey 17", year: 2025, imdbRating: 6.8, genres: ["Adventure", "Comedy", "Sci-Fi"], director: "Bong Joon-ho", runtime: 137, series: "Standalone", synopsis: "An expendable space colonist who is reprinted every time he dies faces chaos when his previous body survives a mission." },
+      { title: "F1", year: 2025, imdbRating: 7.7, genres: ["Action", "Drama"], director: "Joseph Kosinski", runtime: 155, series: "Standalone", synopsis: "A retired Formula One veteran returns to the cockpit to mentor a hotshot rookie and save a struggling racing team." },
+      { title: "Weapons", year: 2025, imdbRating: 7.6, genres: ["Horror", "Mystery", "Thriller"], director: "Zach Cregger", runtime: 128, series: "Standalone", synopsis: "When every child in a single classroom except one vanishes simultaneously at 2:17 a.m., a small town unravels in paranoia." },
+      { title: "One Battle After Another", year: 2025, imdbRating: 8.1, genres: ["Action", "Crime", "Drama", "Thriller"], director: "Paul Thomas Anderson", runtime: 161, series: "Standalone", synopsis: "A washed-up former revolutionary is pulled out of hiding when an old nemesis resurfaces and threatens his daughter." },
+      { title: "Black Bag", year: 2025, imdbRating: 6.7, genres: ["Drama", "Mystery", "Thriller"], director: "Steven Soderbergh", runtime: 93, series: "Standalone", synopsis: "An intelligence agent faces an impossible test of loyalty when his own wife becomes the prime suspect in a treason leak." },
+      { title: "Companion", year: 2025, imdbRating: 7.0, genres: ["Sci-Fi", "Horror", "Thriller"], director: "Drew Hancock", runtime: 97, series: "Standalone", synopsis: "A weekend getaway at a lakeside estate spirals into chaos after a shocking revelation about one of the guests." },
+      { title: "Hamnet", year: 2025, imdbRating: 7.9, genres: ["Drama", "Romance"], director: "Chloé Zhao", runtime: 125, series: "Standalone", synopsis: "An intimate portrait of Agnes and William Shakespeare grappling with profound grief that echoes through timeless art." },
+      { title: "Marty Supreme", year: 2025, imdbRating: 7.8, genres: ["Drama", "Comedy"], director: "Josh Safdie", runtime: 149, series: "Standalone", synopsis: "In 1950s New York, a relentlessly ambitious hustler sets out to turn table tennis into his ticket to global stardom." },
+      { title: "Project Hail Mary", year: 2026, imdbRating: 8.2, genres: ["Adventure", "Drama", "Sci-Fi"], director: "Phil Lord & Christopher Miller", runtime: 156, series: "Standalone", synopsis: "A lone astronaut wakes with amnesia aboard a starship far from Earth, piecing together his mission to save a dying sun." }
+    ];
+
+    // Add stable unique IDs
+    const normalizeId = (m) => `${m.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${m.year}`;
+
+    // =========================================================================
+    // STATE MANAGEMENT (localStorage backed)
+    // =========================================================================
+    const STORAGE_KEY = 'rm365_2027_state_v1';
+
+    let state = {
+      customMovies: [],     // User imported movies or manual logs
+      watched: {},          // { [id]: { id, title, year, imdbRating, genres, director, runtime, watchedAt } }
+      watchlist: [],        // [id, ...]
+    };
+
+    let allMovies = [];
+    let currentMovie = null;
+    let isSpinning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.customMovies = Array.isArray(parsed.customMovies) ? parsed.customMovies : [];
+          state.watched = parsed.watched && typeof parsed.watched === 'object' ? parsed.watched : {};
+          state.watchlist = Array.isArray(parsed.watchlist) ? parsed.watchlist : [];
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      rebuildMovieList();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function rebuildMovieList() {
+      const seen = new Set();
+      allMovies = [];
+      const add = (m) => {
+        const id = normalizeId(m);
+        if (!seen.has(id)) {
+          seen.add(id);
+          allMovies.push({ ...m, id });
+        }
+      };
+      BASE_MOVIES.forEach(add);
+      state.customMovies.forEach(add);
+    }
+
+    // =========================================================================
+    // UI HELPERS & TOASTS
+    // =========================================================================
+    function showToast(message, type = 'gold') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        gold: 'border-cinema-gold/40 text-white bg-zinc-900/95',
+        success: 'border-emerald-500/40 text-emerald-100 bg-zinc-900/95',
+        error: 'border-red-500/40 text-red-100 bg-zinc-900/95',
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.gold}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        if (active) {
+          btn.className = btn.className
+            .replace(/bg-cinema-gold|text-black|text-zinc-400|hover:text-white/g, '')
+            .trim() + ' bg-cinema-gold text-black font-bold';
+        } else {
+          btn.className = btn.className
+            .replace(/bg-cinema-gold|text-black|font-bold/g, '')
+            .trim() + ' text-zinc-400 hover:text-white';
+        }
+      });
+
+      if (tabName === 'catalog') renderCatalog();
+      if (tabName === 'watchlist') renderWatchlist();
+      if (tabName === 'history') renderHistoryAndStats();
+    }
+
+    // =========================================================================
+    // POPULATE FILTERS & COUNTS
+    // =========================================================================
+    function populateGenreDropdowns() {
+      const genreSet = new Set();
+      allMovies.forEach((m) => (m.genres || []).forEach((g) => genreSet.add(g)));
+      const sorted = Array.from(genreSet).sort();
+
+      ['filter-genre', 'catalog-genre'].forEach((id) => {
+        const sel = document.getElementById(id);
+        const currentVal = sel.value || 'ALL';
+        sel.innerHTML = '<option value="ALL">All Genres</option>';
+        sorted.forEach((g) => {
+          const opt = document.createElement('option');
+          opt.value = g;
+          opt.textContent = g;
+          sel.appendChild(opt);
+        });
+        if (sorted.includes(currentVal)) sel.value = currentVal;
+      });
+    }
+
+    function getFilteredMoviesForSpinner() {
+      const genre = document.getElementById('filter-genre').value;
+      const decade = document.getElementById('filter-decade').value;
+      const minRating = parseFloat(document.getElementById('filter-rating').value);
+      const excludeWatched = document.getElementById('filter-exclude-watched').checked;
+
+      return allMovies.filter((m) => {
+        if (m.imdbRating < minRating) return false;
+        if (genre !== 'ALL' && !(m.genres || []).includes(genre)) return false;
+        if (decade === '1990s' && (m.year < 1998 || m.year > 1999)) return false;
+        if (decade === '2000s' && (m.year < 2000 || m.year > 2009)) return false;
+        if (decade === '2010s' && (m.year < 2010 || m.year > 2019)) return false;
+        if (decade === '2020s' && (m.year < 2020 || m.year > 2026)) return false;
+        if (excludeWatched && state.watched[m.id]) return false;
+        return true;
+      });
+    }
+
+    function updateProgressAndCounts() {
+      const watchedCount = Object.keys(state.watched).length;
+      const pct = Math.min(100, (watchedCount / 365) * 100);
+      document.getElementById('progress-watched-text').textContent = watchedCount;
+      document.getElementById('progress-percent-text').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      document.getElementById('nav-watched-count').textContent = watchedCount;
+      document.getElementById('nav-watched-count-m').textContent = watchedCount;
+      document.getElementById('nav-watchlist-count').textContent = state.watchlist.length;
+      document.getElementById('nav-watchlist-count-m').textContent = state.watchlist.length;
+
+      document.getElementById('pool-stats-text').textContent = `Library: ${allMovies.length} non-sequel movies loaded`;
+      document.getElementById('footer-movie-count').textContent = allMovies.length;
+
+      const eligible = getFilteredMoviesForSpinner();
+      document.getElementById('eligible-count').textContent = eligible.length;
+
+      // Day of year calculation for 2027
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      const oneDay = 1000 * 60 * 60 * 24;
+      const dayOfYear = Math.max(1, Math.min(365, Math.floor(diff / oneDay)));
+      document.getElementById('day-of-year-text').textContent = `Day ${dayOfYear} of 365 • ${now.getFullYear()}`;
+    }
+
+    // =========================================================================
+    // RANDOMIZER / SLOT-MACHINE SHUFFLE
+    // =========================================================================
+    function spinForMovie() {
+      if (isSpinning) return;
+      const pool = getFilteredMoviesForSpinner();
+      if (pool.length === 0) {
+        showToast('No movies match those filters. Try widening them or unchecking "Exclude watched".', 'error');
+        return;
+      }
+
+      isSpinning = true;
+      const btn = document.getElementById('spin-btn');
+      const btnLabel = document.getElementById('spin-btn-label');
+      const spinIcon = document.getElementById('spin-icon');
+      const placeholder = document.getElementById('reel-placeholder');
+      const spinnerBox = document.getElementById('reel-spinner-box');
+      const revealedCard = document.getElementById('revealed-card');
+
+      btn.disabled = true;
+      btnLabel.textContent = 'Spinning...';
+      spinIcon.classList.add('animate-spin');
+      placeholder.classList.add('hidden');
+      revealedCard.classList.add('hidden');
+      spinnerBox.classList.remove('hidden');
+
+      const shuffleTitle = document.getElementById('reel-shuffle-title');
+      const shuffleYear = document.getElementById('reel-shuffle-year');
+      const shuffleRating = document.getElementById('reel-shuffle-rating');
+      const shuffleGenre = document.getElementById('reel-shuffle-genre');
+
+      let ticks = 0;
+      const maxTicks = 16;
+      const interval = setInterval(() => {
+        const sample = pool[Math.floor(Math.random() * pool.length)];
+        shuffleTitle.textContent = sample.title;
+        shuffleYear.textContent = sample.year;
+        shuffleRating.textContent = `★ ${sample.imdbRating.toFixed(1)}`;
+        shuffleGenre.textContent = (sample.genres && sample.genres[0]) || 'Film';
+        ticks++;
+
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          // Pick final movie (avoid repeating exact same movie if pool > 1)
+          let chosen = pool[Math.floor(Math.random() * pool.length)];
+          if (pool.length > 1 && currentMovie && chosen.id === currentMovie.id) {
+            chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+          }
+          currentMovie = chosen;
+          spinnerBox.classList.add('hidden');
+          renderRevealedCard(chosen);
+          revealedCard.classList.remove('hidden');
+          // Re-trigger animation
+          revealedCard.classList.remove('card-reveal');
+          void revealedCard.offsetWidth;
+          revealedCard.classList.add('card-reveal');
+
+          btn.disabled = false;
+          btnLabel.textContent = "Spin for Today's Movie";
+          spinIcon.classList.remove('animate-spin');
+          isSpinning = false;
+        }
+      }, 65);
+    }
+
+    function renderRevealedCard(movie) {
+      document.getElementById('card-title').textContent = movie.title;
+      document.getElementById('card-year').textContent = movie.year;
+      document.getElementById('card-runtime').textContent = `${movie.runtime || 110} min`;
+      document.getElementById('card-rating').textContent = Number(movie.imdbRating).toFixed(1);
+      document.getElementById('card-director').textContent = movie.director || 'Unknown';
+      document.getElementById('card-synopsis').textContent = movie.synopsis || 'A curated non-sequel feature selected for your 2027 challenge.';
+
+      const seriesBadge = document.getElementById('card-series-badge');
+      if (movie.series === 'First in Series') {
+        seriesBadge.textContent = 'First in Series';
+        seriesBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else {
+        seriesBadge.textContent = 'Standalone';
+        seriesBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+
+      const genresWrap = document.getElementById('card-genres');
+      genresWrap.innerHTML = '';
+      (movie.genres || []).forEach((g) => {
+        const chip = document.createElement('span');
+        chip.className = 'text-xs font-medium px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-300';
+        chip.textContent = g;
+        genresWrap.appendChild(chip);
+      });
+
+      const imdbQuery = encodeURIComponent(`${movie.title} ${movie.year}`);
+      document.getElementById('btn-imdb-link').href = `https://www.imdb.com/find/?q=${imdbQuery}`;
+
+      updateCardActionButtons();
+    }
+
+    function updateCardActionButtons() {
+      if (!currentMovie) return;
+      const watchedBtn = document.getElementById('btn-mark-watched');
+      const watchlistBtn = document.getElementById('btn-watchlist');
+      const isWatched = !!state.watched[currentMovie.id];
+      const inWatchlist = state.watchlist.includes(currentMovie.id);
+
+      watchedBtn.innerHTML = isWatched
+        ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg><span>Watched ✓</span>`
+        : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg><span>Mark as Watched</span>`;
+      watchedBtn.className = isWatched
+        ? 'flex-1 sm:flex-none px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer'
+        : 'flex-1 sm:flex-none px-5 py-3 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer';
+
+      watchlistBtn.innerHTML = inWatchlist
+        ? `<svg class="w-4 h-4 fill-cinema-gold text-cinema-gold" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg><span>Saved in Watchlist</span>`
+        : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg><span>Save to Watchlist</span>`;
+    }
+
+    function toggleWatched(movieId) {
+      const movie = allMovies.find((m) => m.id === movieId);
+      if (!movie) return;
+      if (state.watched[movieId]) {
+        delete state.watched[movieId];
+        showToast(`Removed "${movie.title}" from watched history.`);
+      } else {
+        state.watched[movieId] = {
+          id: movie.id,
+          title: movie.title,
+          year: movie.year,
+          imdbRating: movie.imdbRating,
+          genres: movie.genres || [],
+          director: movie.director || '',
+          runtime: movie.runtime || 110,
+          watchedAt: new Date().toISOString(),
+        };
+        // Also remove from watchlist if present
+        state.watchlist = state.watchlist.filter((id) => id !== movieId);
+        showToast(`Logged "${movie.title}" (${Object.keys(state.watched).length}/365)!`, 'success');
+      }
+      saveState();
+      updateProgressAndCounts();
+      updateCardActionButtons();
+    }
+
+    function toggleWatchedCurrent() {
+      if (currentMovie) toggleWatched(currentMovie.id);
+    }
+
+    function toggleWatchlist(movieId) {
+      const movie = allMovies.find((m) => m.id === movieId);
+      if (!movie) return;
+      if (state.watchlist.includes(movieId)) {
+        state.watchlist = state.watchlist.filter((id) => id !== movieId);
+        showToast(`Removed "${movie.title}" from watchlist.`);
+      } else {
+        state.watchlist.push(movieId);
+        showToast(`Saved "${movie.title}" to your watchlist!`, 'gold');
+      }
+      saveState();
+      updateProgressAndCounts();
+      updateCardActionButtons();
+    }
+
+    function toggleWatchlistCurrent() {
+      if (currentMovie) toggleWatchlist(currentMovie.id);
+    }
+
+    // =========================================================================
+    // CATALOG & WATCHLIST RENDERING
+    // =========================================================================
+    function createMovieMiniCard(movie) {
+      const isWatched = !!state.watched[movie.id];
+      const inWatchlist = state.watchlist.includes(movie.id);
+      const badgeCls = movie.series === 'First in Series'
+        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+
+      const card = document.createElement('div');
+      card.className = 'glass rounded-2xl p-5 flex flex-col justify-between border border-white/10 hover:border-cinema-gold/40 transition-all duration-200 hover:-translate-y-0.5';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeCls}">
+              ${movie.series || 'Standalone'}
+            </span>
+            <span class="text-xs font-extrabold text-cinema-gold bg-cinema-gold/10 px-2 py-0.5 rounded-lg border border-cinema-gold/25 shrink-0">
+              ★ ${Number(movie.imdbRating).toFixed(1)}
+            </span>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white leading-snug">${movie.title}</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">${movie.year} • ${movie.runtime || 110} min • ${movie.director || 'Unknown'}</p>
+          <p class="text-xs text-zinc-300/90 mt-3 leading-relaxed line-clamp-3">${movie.synopsis || ''}</p>
+          <div class="flex flex-wrap gap-1.5 mt-3">
+            ${(movie.genres || []).slice(0, 3).map((g) => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-zinc-300">${g}</span>`).join('')}
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center gap-2">
+          <button onclick="toggleWatched('${movie.id}'); renderCatalog(); renderWatchlist();" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer ${isWatched ? 'bg-emerald-500 text-black' : 'bg-cinema-gold/15 text-cinema-gold hover:bg-cinema-gold hover:text-black'}">
+            ${isWatched ? 'Watched ✓' : 'Mark Watched'}
+          </button>
+          <button onclick="toggleWatchlist('${movie.id}'); renderCatalog(); renderWatchlist();" class="py-2 px-3 rounded-lg text-xs font-semibold border border-white/10 transition cursor-pointer ${inWatchlist ? 'bg-white/15 text-cinema-gold' : 'bg-white/5 text-zinc-300 hover:bg-white/10'}">
+            ${inWatchlist ? 'Saved' : 'Save'}
+          </button>
+          <a href="https://www.imdb.com/find/?q=${encodeURIComponent(movie.title + ' ' + movie.year)}" target="_blank" rel="noopener noreferrer" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10" title="View on IMDb">
+            ↗
+          </a>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderCatalog() {
+      const search = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
+      const genre = document.getElementById('catalog-genre').value;
+      const type = document.getElementById('catalog-type').value;
+      const sort = document.getElementById('catalog-sort').value;
+
+      let list = allMovies.filter((m) => {
+        if (genre !== 'ALL' && !(m.genres || []).includes(genre)) return false;
+        if (type !== 'ALL' && (m.series || 'Standalone') !== type) return false;
+        if (search) {
+          const hay = `${m.title} ${m.director || ''} ${m.year} ${(m.genres || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'rating-desc') return b.imdbRating - a.imdbRating || b.year - a.year;
+        if (sort === 'year-desc') return b.year - a.year || b.imdbRating - a.imdbRating;
+        if (sort === 'year-asc') return a.year - b.year || b.imdbRating - a.imdbRating;
+        return a.title.localeCompare(b.title);
+      });
+
+      document.getElementById('catalog-count-badge').textContent = `${list.length} Movies`;
+      const grid = document.getElementById('catalog-grid');
+      grid.innerHTML = '';
+      list.forEach((m) => grid.appendChild(createMovieMiniCard(m)));
+    }
+
+    function renderWatchlist() {
+      const grid = document.getElementById('watchlist-grid');
+      const empty = document.getElementById('watchlist-empty');
+      grid.innerHTML = '';
+      const savedMovies = state.watchlist.map((id) => allMovies.find((m) => m.id === id)).filter(Boolean);
+      if (savedMovies.length === 0) {
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        savedMovies.forEach((m) => grid.appendChild(createMovieMiniCard(m)));
+      }
+    }
+
+    // =========================================================================
+    // HISTORY & STATS
+    // =========================================================================
+    function renderHistoryAndStats() {
+      const entries = Object.values(state.watched).sort((a, b) => new Date(b.watchedAt) - new Date(a.watchedAt));
+      const total = entries.length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('history-count-label').textContent = `${total} ${total === 1 ? 'movie' : 'movies'}`;
+
+      if (total > 0) {
+        const avg = entries.reduce((sum, e) => sum + Number(e.imdbRating || 0), 0) / total;
+        document.getElementById('stat-avg-rating').textContent = avg.toFixed(1);
+        const mins = entries.reduce((sum, e) => sum + Number(e.runtime || 110), 0);
+        document.getElementById('stat-runtime').textContent = `${Math.round(mins / 60)}h`;
+      } else {
+        document.getElementById('stat-avg-rating').textContent = '—';
+        document.getElementById('stat-runtime').textContent = '0h';
+      }
+
+      // Genre breakdown
+      const genreCounts = {};
+      entries.forEach((e) => {
+        (e.genres || []).forEach((g) => {
+          genreCounts[g] = (genreCounts[g] || 0) + 1;
+        });
+      });
+      const sortedGenres = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]);
+      document.getElementById('stat-top-genre').textContent = sortedGenres.length ? sortedGenres[0][0] : '—';
+
+      const breakdownEl = document.getElementById('genre-breakdown');
+      if (sortedGenres.length === 0) {
+        breakdownEl.innerHTML = 'Mark a few movies as watched to see your genre breakdown.';
+      } else {
+        const maxCount = sortedGenres[0][1];
+        breakdownEl.innerHTML = sortedGenres.slice(0, 8).map(([g, count]) => {
+          const width = Math.max(6, Math.round((count / maxCount) * 100));
+          return `
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-200 font-medium">${g}</span>
+                <span class="text-cinema-gold font-bold">${count}</span>
+              </div>
+              <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-cinema-amber to-cinema-gold rounded-full" style="width:${width}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // List
+      const listEl = document.getElementById('history-list');
+      const emptyEl = document.getElementById('history-empty');
+      listEl.innerHTML = '';
+      if (total === 0) {
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        entries.forEach((e) => {
+          const row = document.createElement('div');
+          row.className = 'px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-white/[0.02] transition';
+          const dateStr = e.watchedAt ? new Date(e.watchedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+          row.innerHTML = `
+            <div>
+              <div class="font-semibold text-white text-sm">${e.title} <span class="text-zinc-400 font-normal">(${e.year})</span></div>
+              <div class="text-xs text-zinc-400 mt-0.5">${(e.genres || []).join(', ') || 'Film'} • Logged ${dateStr}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-extrabold text-cinema-gold bg-cinema-gold/10 px-2.5 py-1 rounded-lg border border-cinema-gold/25">★ ${Number(e.imdbRating).toFixed(1)}</span>
+              <button onclick="deleteWatched('${e.id}')" class="text-xs text-zinc-400 hover:text-red-400 transition cursor-pointer">Remove</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+    }
+
+    function deleteWatched(id) {
+      delete state.watched[id];
+      saveState();
+      updateProgressAndCounts();
+      renderHistoryAndStats();
+      showToast('Removed movie from history.');
+    }
+
+    function submitManualLog(e) {
+      e.preventDefault();
+      const title = document.getElementById('manual-title').value.trim();
+      const year = parseInt(document.getElementById('manual-year').value, 10);
+      const rating = parseFloat(document.getElementById('manual-rating').value);
+      const genre = document.getElementById('manual-genre').value.trim() || 'Drama';
+      const runtime = parseInt(document.getElementById('manual-runtime').value, 10) || 110;
+      const director = document.getElementById('manual-director').value.trim() || 'Unknown';
+      if (!title) return;
+
+      const movie = {
+        title,
+        year,
+        imdbRating: rating,
+        genres: genre.split(',').map((s) => s.trim()).filter(Boolean),
+        director,
+        runtime,
+        series: 'Standalone',
+        synopsis: 'Manually logged for the 2027 365 Random Movies Challenge.',
+      };
+      const id = normalizeId(movie);
+      state.customMovies.push(movie);
+      state.watched[id] = { ...movie, id, watchedAt: new Date().toISOString() };
+      rebuildMovieList();
+      saveState();
+      populateGenreDropdowns();
+      updateProgressAndCounts();
+      renderHistoryAndStats();
+      document.getElementById('manual-log-form').reset();
+      closeModal('manual-log-modal');
+      showToast(`Logged "${title}" to your 2027 history!`, 'success');
+    }
+
+    function confirmResetProgress() {
+      openModal('reset-modal');
+    }
+
+    function performResetProgress() {
+      state.watched = {};
+      state.watchlist = [];
+      saveState();
+      updateProgressAndCounts();
+      renderHistoryAndStats();
+      renderWatchlist();
+      updateCardActionButtons();
+      closeModal('reset-modal');
+      showToast('Progress has been reset.', 'gold');
+    }
+
+    // =========================================================================
+    // CSV / JSON IMPORTER
+    // =========================================================================
+    function processImport() {
+      const raw = document.getElementById('import-textarea').value.trim();
+      if (!raw) {
+        showToast('Please paste JSON or CSV data first.', 'error');
+        return;
+      }
+
+      let parsedMovies = [];
+      try {
+        if (raw.startsWith('[') || raw.startsWith('{')) {
+          const data = JSON.parse(raw);
+          const arr = Array.isArray(data) ? data : [data];
+          parsedMovies = arr.map((m) => ({
+            title: String(m.title || '').trim(),
+            year: parseInt(m.year, 10) || 2020,
+            imdbRating: parseFloat(m.imdbRating || m.rating) || 6.5,
+            genres: Array.isArray(m.genres) ? m.genres : String(m.genres || 'Drama').split(/[|,]/).map((s) => s.trim()).filter(Boolean),
+            director: String(m.director || 'Unknown').trim(),
+            runtime: parseInt(m.runtime, 10) || 110,
+            series: m.series === 'First in Series' ? 'First in Series' : 'Standalone',
+            synopsis: String(m.synopsis || '').trim(),
+          }));
+        } else {
+          const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          lines.forEach((line, idx) => {
+            if (idx === 0 && line.toLowerCase().startsWith('title,')) return;
+            const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+            if (!cols[0]) return;
+            parsedMovies.push({
+              title: cols[0],
+              year: parseInt(cols[1], 10) || 2020,
+              imdbRating: parseFloat(cols[2]) || 6.5,
+              genres: (cols[3] || 'Drama').split('|').map((s) => s.trim()).filter(Boolean),
+              director: cols[4] || 'Unknown',
+              runtime: parseInt(cols[5], 10) || 110,
+              series: cols[6] === 'First in Series' ? 'First in Series' : 'Standalone',
+              synopsis: cols.slice(7).join(', ') || '',
+            });
+          });
+        }
+      } catch (err) {
+        showToast('Could not parse input. Please check your JSON or CSV formatting.', 'error');
+        return;
+      }
+
+      let added = 0;
+      const existingIds = new Set(allMovies.map((m) => m.id));
+      parsedMovies.forEach((m) => {
+        if (!m.title || m.year <= 1997 || m.imdbRating < 6.0) return;
+        const id = normalizeId(m);
+        if (!existingIds.has(id)) {
+          existingIds.add(id);
+          state.customMovies.push(m);
+          added++;
+        }
+      });
+
+      rebuildMovieList();
+      saveState();
+      populateGenreDropdowns();
+      updateProgressAndCounts();
+      document.getElementById('import-textarea').value = '';
+      closeModal('import-modal');
+      showToast(`Imported ${added} new movie${added === 1 ? '' : 's'} into your vault!`, added > 0 ? 'success' : 'gold');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateGenreDropdowns();
+      updateProgressAndCounts();
+      switchTab('spinner');
+
+      // Filter listeners
+      ['filter-genre', 'filter-decade', 'filter-exclude-watched'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', updateProgressAndCounts);
+      });
+      document.getElementById('filter-rating').addEventListener('input', (e) => {
+        document.getElementById('filter-rating-val').textContent = `${parseFloat(e.target.value).toFixed(1)}+`;
+        updateProgressAndCounts();
+      });
+
+      // Catalog listeners
+      document.getElementById('catalog-search').addEventListener('input', renderCatalog);
+      ['catalog-genre', 'catalog-type', 'catalog-sort'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', renderCatalog);
+      });
+
+      // File upload reader for import modal
+      document.getElementById('import-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('import-textarea').value = reader.result || '';
+        };
+        reader.readAsText(file);
+      });
+    });
+  </script>
+</body>
+</html>
