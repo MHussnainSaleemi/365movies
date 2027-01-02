@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -15,17 +15,15 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Playfair Display', 'Georgia', 'serif'],
+            display: ['Playfair Display', 'Georgia', 'serif']
           },
           colors: {
             cinema: {
               bg: '#09090b',
-              surface: '#111115',
-              card: '#16161c',
-              border: '#272730',
+              surface: '#111116',
+              card: '#16161d',
               gold: '#f5b942',
-              goldHover: '#ffd166',
-              amber: '#d97706',
+              amber: '#d97706'
             }
           }
         }
@@ -43,13 +41,13 @@
       background-attachment: fixed;
     }
     .glass {
-      background: rgba(22, 22, 28, 0.78);
+      background: rgba(22, 22, 29, 0.82);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .glass-strong {
-      background: rgba(17, 17, 21, 0.92);
+      background: rgba(15, 15, 20, 0.94);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -63,12 +61,12 @@
       0% { opacity: 0; transform: translateY(14px) scale(0.97); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .card-reveal { animation: cardReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .card-reveal { animation: cardReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .film-strip {
       background-image: repeating-linear-gradient(
         to right,
-        rgba(245, 185, 66, 0.2) 0px,
-        rgba(245, 185, 66, 0.2) 12px,
+        rgba(245, 185, 66, 0.22) 0px,
+        rgba(245, 185, 66, 0.22) 12px,
         transparent 12px,
         transparent 24px
       );
@@ -97,15 +95,14 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cinema-gold selection:text-black">
 
-  <!-- Toast Container -->
+  <!-- Toast Notifications -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <!-- Header -->
   <header class="sticky top-0 z-40 glass-strong border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand -->
-      <button type="button" id="brand-home-btn" class="flex items-center gap-3 text-left cursor-pointer">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cinema-gold to-cinema-amber flex items-center justify-center text-black font-extrabold shrink-0">
+      <button type="button" id="brand-home-btn" class="flex items-center gap-3 text-left cursor-pointer shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cinema-gold to-cinema-amber flex items-center justify-center text-black font-extrabold">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
             <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"></path>
@@ -113,34 +110,34 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">365 Random Movies</span>
+            <span class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">365 Random Movies Challenge</span>
             <span id="header-vault-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cinema-gold/15 text-cinema-gold border border-cinema-gold/30">
-              Loading...
+              0 Movies
             </span>
           </div>
           <div class="text-[11px] text-cinema-gold/90 font-medium tracking-wide uppercase">2027 Challenge • No Sequels</div>
         </div>
       </button>
 
-      <!-- Desktop Tabs -->
-      <nav class="hidden md:flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
         <button type="button" data-tab="spinner" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all cursor-pointer">Spin &amp; Watch</button>
         <button type="button" data-tab="catalog" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all cursor-pointer">Browse Catalog</button>
         <button type="button" data-tab="watchlist" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 cursor-pointer">
-          Watchlist <span id="nav-watchlist-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300">0</span>
+          Watchlist <span id="nav-watchlist-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-200">0</span>
         </button>
         <button type="button" data-tab="history" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 cursor-pointer">
           History &amp; Stats <span id="nav-watched-count" class="text-xs px-1.5 py-0.5 rounded-md bg-cinema-gold/20 text-cinema-gold">0</span>
         </button>
       </nav>
 
-      <!-- Backup & Import -->
-      <div class="flex items-center gap-2">
-        <button type="button" id="btn-export-backup" class="hidden sm:flex px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition items-center gap-1.5 cursor-pointer">
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-export-backup" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition flex items-center gap-1.5 cursor-pointer">
           <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 16V4m0 0l-4 4m4-4l4 4"></path>
           </svg>
-          <span>Backup</span>
+          <span class="hidden sm:inline">Backup</span>
         </button>
         <button type="button" id="btn-open-import" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition flex items-center gap-1.5 cursor-pointer">
           <svg class="w-4 h-4 text-cinema-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -152,10 +149,10 @@
       </div>
     </div>
 
-    <!-- Mobile Tabs -->
-    <div class="md:hidden border-t border-white/5 px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
-      <button type="button" data-tab="spinner" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Spin</button>
-      <button type="button" data-tab="catalog" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Catalog</button>
+    <!-- Mobile Navigation -->
+    <div class="lg:hidden border-t border-white/5 px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
+      <button type="button" data-tab="spinner" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Spin &amp; Watch</button>
+      <button type="button" data-tab="catalog" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Browse Catalog</button>
       <button type="button" data-tab="watchlist" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Watchlist (<span id="nav-watchlist-count-m">0</span>)</button>
       <button type="button" data-tab="history" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">History (<span id="nav-watched-count-m">0</span>)</button>
     </div>
@@ -190,7 +187,7 @@
     </section>
 
     <!-- TAB 1: SPIN & WATCH -->
-    <div id="tab-spinner" class="tab-panel">
+    <section id="tab-spinner" class="tab-panel">
       <div class="text-center max-w-3xl mx-auto mb-8">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cinema-gold/10 border border-cinema-gold/25 text-cinema-gold text-xs font-semibold tracking-wide uppercase mb-4">
           <span>★</span> Curated Non-Sequel Vault • 1998–2026
@@ -199,7 +196,7 @@
           365 Random Movies Challenge
         </h1>
         <p class="mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl mx-auto">
-          Let fate choose tonight’s screening. Every film is rated <strong class="text-zinc-200">6.0+ on IMDb</strong>, released <strong class="text-zinc-200">after 1997</strong>, and is strictly a <strong class="text-zinc-200">standalone film</strong> or the <strong class="text-zinc-200">first entry</strong> in its series.
+          Let fate pick tonight’s screening. Every film is rated <strong class="text-zinc-200">6.0+ on IMDb</strong>, released <strong class="text-zinc-200">after 1997</strong>, and is strictly a <strong class="text-zinc-200">standalone film</strong> or the <strong class="text-zinc-200">first entry</strong> in its series.
         </p>
       </div>
 
@@ -227,9 +224,9 @@
               <label for="filter-rating" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Min IMDb Rating</label>
               <span id="filter-rating-val" class="text-xs font-bold text-cinema-gold bg-cinema-gold/10 px-2 py-0.5 rounded-md">6.0+</span>
             </div>
-            <input id="filter-rating" type="range" min="6.0" max="9.0" step="0.1" value="6.0" class="gold-slider w-full mt-2" />
+            <input id="filter-rating" type="range" min="6.0" max="8.5" step="0.1" value="6.0" class="gold-slider w-full mt-2" />
             <div class="flex justify-between text-[10px] text-zinc-500 mt-1.5">
-              <span>6.0</span><span>7.0</span><span>8.0</span><span>9.0</span>
+              <span>6.0</span><span>7.0</span><span>8.0</span><span>8.5+</span>
             </div>
           </div>
           <div class="flex items-center justify-between sm:justify-start lg:justify-end gap-3 pb-1">
@@ -286,8 +283,8 @@
           <div class="p-6 sm:p-8 lg:p-10">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div class="flex flex-wrap items-center gap-2">
-                <span id="card-series-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Standalone</span>
                 <span id="card-year" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-zinc-200">2010</span>
+                <span id="card-runtime" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">148 min</span>
               </div>
               <div class="flex items-center gap-2 bg-cinema-gold/15 border border-cinema-gold/35 px-3 py-1.5 rounded-xl">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-cinema-gold">IMDb</span>
@@ -297,19 +294,17 @@
             </div>
 
             <h2 id="card-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">Movie Title</h2>
-            <p class="text-sm text-zinc-400 mt-2">Directed by <span id="card-director" class="text-zinc-200 font-medium">Director</span></p>
             <div id="card-genres" class="flex flex-wrap gap-2 mt-4"></div>
-            <p id="card-synopsis" class="mt-6 text-base text-zinc-300 leading-relaxed border-l-2 border-cinema-gold/60 pl-4"></p>
 
             <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-3">
-              <button type="button" id="btn-mark-watched" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>Mark Watched</span>
+              <button type="button" id="btn-mark-watched" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-cinema-gold hover:brightness-110 text-black font-bold text-sm transition cursor-pointer">
+                Mark Watched
               </button>
-              <button type="button" id="btn-watchlist" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>Add to Watchlist</span>
+              <button type="button" id="btn-watchlist" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition cursor-pointer">
+                Add to Watchlist
               </button>
               <button type="button" id="btn-skip-current" class="px-4 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 font-semibold text-sm transition cursor-pointer">
-                Skip / Don't Show Again
+                Skip / Don't Show
               </button>
               <button type="button" id="btn-spin-again" class="px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-zinc-200 font-semibold text-sm transition cursor-pointer">
                 Spin Again
@@ -325,14 +320,14 @@
           <div class="film-strip w-full"></div>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- TAB 2: BROWSE CATALOG -->
-    <div id="tab-catalog" class="tab-panel hidden">
+    <section id="tab-catalog" class="tab-panel hidden">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <h2 class="font-display text-3xl font-bold text-white">Browse Non-Sequel Catalog</h2>
-          <p class="text-sm text-zinc-400 mt-1">Search any movie in the vault by title, year, genre, or director. Zero sequels included.</p>
+          <p class="text-sm text-zinc-400 mt-1">Search any movie in the vault by title, year, or genre. Zero sequels included.</p>
         </div>
         <span id="catalog-count-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-cinema-gold/15 text-cinema-gold border border-cinema-gold/30 self-start md:self-auto">
           Showing 0 of 0 movies
@@ -346,27 +341,22 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
         </div>
-        <input id="catalog-search" type="text" autocomplete="off" placeholder="Search movies by title, year, genre, or director..." class="w-full rounded-2xl bg-zinc-900/95 border border-white/15 text-sm sm:text-base text-white pl-12 pr-12 py-3.5 focus:outline-none focus:border-cinema-gold placeholder:text-zinc-500 transition" />
+        <input id="catalog-search" type="text" autocomplete="off" placeholder="Search movies by title, year, or genre..." class="w-full rounded-2xl bg-zinc-900/95 border border-white/15 text-sm sm:text-base text-white pl-12 pr-12 py-3.5 focus:outline-none focus:border-cinema-gold placeholder:text-zinc-500 transition" />
         <button id="catalog-search-clear" type="button" aria-label="Clear search" class="hidden absolute inset-y-0 right-0 flex items-center pr-4 text-zinc-400 hover:text-white cursor-pointer">
           <span class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg leading-none">&times;</span>
         </button>
       </div>
 
       <!-- Catalog Filters -->
-      <div class="glass rounded-2xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="glass rounded-2xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <select id="catalog-genre" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold">
           <option value="ALL">All Genres</option>
         </select>
-        <select id="catalog-type" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold">
-          <option value="ALL">All Types (Standalone &amp; 1st)</option>
-          <option value="Standalone">Standalone Only</option>
-          <option value="First in Series">First in Series Only</option>
-        </select>
         <select id="catalog-sort" class="w-full rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-cinema-gold">
-          <option value="rating-desc">Sort: Highest IMDb Rating</option>
-          <option value="year-desc">Sort: Newest First</option>
-          <option value="year-asc">Sort: Oldest First (1998+)</option>
-          <option value="title-asc">Sort: Title (A–Z)</option>
+          <option value="rating-desc">Sort: IMDb Rating (High → Low)</option>
+          <option value="year-desc">Sort: Year (Newest First)</option>
+          <option value="year-asc">Sort: Year (Oldest First)</option>
+          <option value="title-asc">Sort: Title (A → Z)</option>
         </select>
       </div>
 
@@ -375,16 +365,16 @@
       <div id="catalog-empty" class="hidden glass rounded-2xl p-12 text-center border border-dashed border-white/15">
         <h3 class="text-lg font-bold text-white mb-1">No matching movies found</h3>
         <p class="text-sm text-zinc-400 mb-5">Try a different title, year, or genre, or reset your search.</p>
-        <button type="button" id="catalog-empty-clear-btn" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black font-bold text-xs sm:text-sm transition cursor-pointer">
+        <button type="button" id="catalog-empty-clear-btn" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:brightness-110 text-black font-bold text-xs sm:text-sm transition cursor-pointer">
           Clear search
         </button>
       </div>
 
       <div id="catalog-pagination" class="mt-8 flex flex-wrap items-center justify-center gap-2"></div>
-    </div>
+    </section>
 
     <!-- TAB 3: WATCHLIST -->
-    <div id="tab-watchlist" class="tab-panel hidden">
+    <section id="tab-watchlist" class="tab-panel hidden">
       <div class="mb-6">
         <h2 class="font-display text-3xl font-bold text-white">Saved Watchlist</h2>
         <p class="text-sm text-zinc-400 mt-1">Movies you bookmarked for upcoming screenings.</p>
@@ -394,14 +384,14 @@
         <p class="text-zinc-300 font-medium mb-1">Your watchlist is empty.</p>
         <p class="text-sm text-zinc-500">Spin for a movie or browse the catalog to save films for later.</p>
       </div>
-    </div>
+    </section>
 
     <!-- TAB 4: HISTORY & STATS -->
-    <div id="tab-history" class="tab-panel hidden">
+    <section id="tab-history" class="tab-panel hidden">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <h2 class="font-display text-3xl font-bold text-white">Watched History &amp; Stats</h2>
-          <p class="text-sm text-zinc-400 mt-1">Track your 2027 progress, decade spread, and favorite genres.</p>
+          <p class="text-sm text-zinc-400 mt-1">Track your 2027 progress, decade breakdown, and streak.</p>
         </div>
         <button type="button" id="btn-open-reset" class="px-4 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 font-semibold text-xs sm:text-sm transition cursor-pointer self-start sm:self-auto">
           Reset Progress
@@ -431,31 +421,25 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="glass rounded-2xl p-5 sm:p-6">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4">Genre Breakdown</h3>
-          <div id="genre-breakdown" class="space-y-3 text-sm text-zinc-400">Mark a few movies as watched to see your genre breakdown.</div>
-        </div>
-        <div class="glass rounded-2xl p-5 sm:p-6">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4">Decade Breakdown</h3>
-          <div id="decade-breakdown" class="space-y-3 text-sm text-zinc-400">Mark a few movies as watched to see your decade breakdown.</div>
-        </div>
+      <div class="glass rounded-2xl p-5 sm:p-6 mb-8">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300 mb-4">Decade Breakdown</h3>
+        <div id="decade-breakdown" class="space-y-3 text-sm text-zinc-400">Mark a few movies as watched to see your decade breakdown.</div>
       </div>
 
       <div class="glass rounded-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300">Completed Films</h3>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-300">Watched Log</h3>
           <span id="history-count-label" class="text-xs text-zinc-400">0 movies</span>
         </div>
         <div id="history-list" class="divide-y divide-white/5"></div>
         <div id="history-empty" class="p-10 text-center text-sm text-zinc-500">No movies logged yet. Spin for your first movie of 2027!</div>
       </div>
-    </div>
+    </section>
   </main>
 
   <footer class="border-t border-white/10 bg-black/40 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
-      <p>Built with strictly CSP-safe JavaScript • <span id="footer-movie-count" class="text-cinema-gold font-semibold">0</span> curated post-1997, IMDb 6.0+, non-sequel films loaded.</p>
+      <p>Strictly CSP-safe JavaScript • <span id="footer-movie-count" class="text-cinema-gold font-semibold">0</span> curated post-1997, IMDb 6.0+, non-sequel films loaded.</p>
       <div class="text-zinc-500">365 Random Movies Challenge • 2027</div>
     </div>
   </footer>
@@ -465,9 +449,9 @@
     <div class="glass-strong rounded-2xl max-w-xl w-full p-6 border border-white/15 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-display text-2xl font-bold text-white">Import CSV / JSON</h3>
-        <button type="button" id="btn-close-import" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer">&times;</button>
+        <button type="button" id="btn-close-import" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      <p class="text-xs text-zinc-400 mb-3">Paste a JSON array of movies or CSV rows (<span class="text-cinema-gold font-mono">Title,Year,Rating,Genre,Director</span>). Duplicates are skipped automatically.</p>
+      <p class="text-xs text-zinc-400 mb-3">Paste a JSON array of movies or CSV rows (<span class="text-cinema-gold font-mono">Title,Year,Rating,Genre,Runtime</span>). Duplicates are skipped automatically.</p>
       <textarea id="import-textarea" rows="6" placeholder="Paste JSON or CSV here..." class="w-full rounded-xl bg-zinc-900 border border-white/10 text-xs font-mono text-white p-3 focus:outline-none focus:border-cinema-gold mb-4"></textarea>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <label class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-zinc-200 cursor-pointer">
@@ -476,7 +460,7 @@
         </label>
         <div class="flex items-center gap-2">
           <button type="button" id="btn-cancel-import" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 cursor-pointer">Cancel</button>
-          <button type="button" id="btn-submit-import" class="px-5 py-2 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black text-xs font-bold cursor-pointer">Import Movies</button>
+          <button type="button" id="btn-submit-import" class="px-5 py-2 rounded-xl bg-cinema-gold hover:brightness-110 text-black text-xs font-bold cursor-pointer">Import Movies</button>
         </div>
       </div>
     </div>
@@ -495,656 +479,653 @@
   </div>
 
   <script>
-    (function () {
+    (() => {
       'use strict';
 
-      // Compact tuple format: [title, year, rating, genre, director, isFirstInSeries (0|1)]
-      const COMPACT_MOVIES = [
+      // Compact tuple format: [title, year, rating, genre, runtime]
+      // Strictly 1998-2026, IMDb 6.0+, standalone or first-entry films only (zero sequels).
+      const MOVIE_TUPLES = [
         // 1998
-        ["The Truman Show",1998,8.2,"Drama|Sci-Fi","Peter Weir",0],
-        ["Saving Private Ryan",1998,8.6,"Drama|War","Steven Spielberg",0],
-        ["The Big Lebowski",1998,8.1,"Comedy|Crime","Joel Coen",0],
-        ["American History X",1998,8.5,"Crime|Drama","Tony Kaye",0],
-        ["Dark City",1998,7.6,"Mystery|Sci-Fi","Alex Proyas",0],
-        ["Run Lola Run",1998,7.6,"Action|Thriller","Tom Tykwer",0],
-        ["Rushmore",1998,7.6,"Comedy|Drama","Wes Anderson",0],
-        ["Lock, Stock and Two Smoking Barrels",1998,8.1,"Comedy|Crime","Guy Ritchie",0],
-        ["The Thin Red Line",1998,7.6,"Drama|War","Terrence Malick",0],
-        ["A Bug's Life",1998,7.2,"Animation|Comedy","John Lasseter",0],
-        ["Mulan",1998,7.7,"Animation|Adventure","Tony Bancroft",0],
-        ["The Prince of Egypt",1998,7.2,"Animation|Drama","Brenda Chapman",0],
-        ["Blade",1998,7.1,"Action|Horror","Stephen Norrington",1],
-        ["Enemy of the State",1998,7.3,"Action|Thriller","Tony Scott",0],
-        ["Pleasantville",1998,7.5,"Comedy|Fantasy","Gary Ross",0],
-        ["Pi",1998,7.3,"Drama|Mystery","Darren Aronofsky",0],
-        ["Following",1998,7.5,"Crime|Thriller","Christopher Nolan",0],
-        ["Fear and Loathing in Las Vegas",1998,7.5,"Adventure|Comedy","Terry Gilliam",0],
-        ["Rounders",1998,7.3,"Crime|Drama","John Dahl",0],
-        ["The Negotiator",1998,7.3,"Action|Thriller","F. Gary Gray",0],
-        ["Life Is Beautiful",1998,8.6,"Comedy|Drama","Roberto Benigni",0],
-        ["The Mask of Zorro",1998,6.8,"Action|Adventure","Martin Campbell",1],
-        ["Rush Hour",1998,7.0,"Action|Comedy","Brett Ratner",1],
-        ["Out of Sight",1998,7.0,"Crime|Romance","Steven Soderbergh",0],
-        ["A Simple Plan",1998,7.5,"Crime|Thriller","Sam Raimi",0],
-        ["Ronin",1998,7.2,"Action|Thriller","John Frankenheimer",0],
-        ["You've Got Mail",1998,6.7,"Comedy|Romance","Nora Ephron",0],
-        ["The Parent Trap",1998,6.6,"Comedy|Family","Nancy Meyers",0],
-        ["Ringu",1998,7.2,"Horror|Mystery","Hideo Nakata",1],
-        ["Elizabeth",1998,7.4,"Biography|Drama","Shekhar Kapur",1],
+        ["The Truman Show", 1998, 8.2, "Drama|Sci-Fi", 103],
+        ["Saving Private Ryan", 1998, 8.6, "Drama|War", 169],
+        ["The Big Lebowski", 1998, 8.1, "Comedy|Crime", 117],
+        ["American History X", 1998, 8.5, "Crime|Drama", 119],
+        ["Dark City", 1998, 7.6, "Mystery|Sci-Fi", 100],
+        ["Run Lola Run", 1998, 7.6, "Action|Thriller", 80],
+        ["Rushmore", 1998, 7.6, "Comedy|Drama", 93],
+        ["Lock, Stock and Two Smoking Barrels", 1998, 8.1, "Comedy|Crime", 107],
+        ["The Thin Red Line", 1998, 7.6, "Drama|War", 170],
+        ["A Bug's Life", 1998, 7.2, "Animation|Comedy", 95],
+        ["Mulan", 1998, 7.7, "Animation|Adventure", 87],
+        ["The Prince of Egypt", 1998, 7.2, "Animation|Drama", 99],
+        ["Blade", 1998, 7.1, "Action|Horror", 120],
+        ["Enemy of the State", 1998, 7.3, "Action|Thriller", 132],
+        ["Pleasantville", 1998, 7.5, "Comedy|Fantasy", 124],
+        ["Pi", 1998, 7.3, "Drama|Mystery", 84],
+        ["Following", 1998, 7.5, "Crime|Thriller", 69],
+        ["Fear and Loathing in Las Vegas", 1998, 7.5, "Adventure|Comedy", 118],
+        ["Rounders", 1998, 7.3, "Crime|Drama", 121],
+        ["The Negotiator", 1998, 7.3, "Action|Thriller", 140],
+        ["Life Is Beautiful", 1998, 8.6, "Comedy|Drama", 116],
+        ["The Mask of Zorro", 1998, 6.8, "Action|Adventure", 136],
+        ["Rush Hour", 1998, 7.0, "Action|Comedy", 98],
+        ["Out of Sight", 1998, 7.0, "Crime|Romance", 123],
+        ["A Simple Plan", 1998, 7.5, "Crime|Thriller", 121],
+        ["Ronin", 1998, 7.2, "Action|Thriller", 122],
+        ["You've Got Mail", 1998, 6.7, "Comedy|Romance", 119],
+        ["The Parent Trap", 1998, 6.6, "Comedy|Family", 128],
+        ["Ringu", 1998, 7.2, "Horror|Mystery", 96],
+        ["Elizabeth", 1998, 7.4, "Biography|Drama", 124],
         // 1999
-        ["The Matrix",1999,8.7,"Action|Sci-Fi","Lana & Lilly Wachowski",1],
-        ["Fight Club",1999,8.8,"Drama|Thriller","David Fincher",0],
-        ["The Sixth Sense",1999,8.2,"Mystery|Thriller","M. Night Shyamalan",0],
-        ["The Green Mile",1999,8.6,"Crime|Drama","Frank Darabont",0],
-        ["The Iron Giant",1999,8.1,"Animation|Sci-Fi","Brad Bird",0],
-        ["10 Things I Hate About You",1999,7.3,"Comedy|Romance","Gil Junger",0],
-        ["Being John Malkovich",1999,7.7,"Comedy|Fantasy","Spike Jonze",0],
-        ["Office Space",1999,7.6,"Comedy","Mike Judge",0],
-        ["The Mummy",1999,7.1,"Action|Adventure","Stephen Sommers",1],
-        ["American Beauty",1999,8.3,"Drama","Sam Mendes",0],
-        ["Galaxy Quest",1999,7.4,"Comedy|Sci-Fi","Dean Parisot",0],
-        ["Magnolia",1999,8.0,"Drama","Paul Thomas Anderson",0],
-        ["Eyes Wide Shut",1999,7.5,"Mystery|Thriller","Stanley Kubrick",0],
-        ["The Insider",1999,7.8,"Biography|Drama","Michael Mann",0],
-        ["The Talented Mr. Ripley",1999,7.4,"Crime|Thriller","Anthony Minghella",0],
-        ["The Virgin Suicides",1999,7.2,"Drama|Romance","Sofia Coppola",0],
-        ["Sleepy Hollow",1999,7.3,"Fantasy|Horror","Tim Burton",0],
-        ["The Boondock Saints",1999,7.6,"Action|Thriller","Troy Duffy",1],
-        ["Three Kings",1999,7.1,"Action|Comedy","David O. Russell",0],
-        ["October Sky",1999,7.8,"Biography|Drama","Joe Johnston",0],
-        ["Girl, Interrupted",1999,7.3,"Biography|Drama","James Mangold",0],
-        ["Election",1999,7.3,"Comedy|Drama","Alexander Payne",0],
-        ["Notting Hill",1999,7.2,"Comedy|Romance","Roger Michell",0],
-        ["The Blair Witch Project",1999,6.5,"Horror|Mystery","Daniel Myrick",1],
-        ["Tarzan",1999,7.3,"Animation|Adventure","Chris Buck",0],
-        ["Ghost Dog: The Way of the Samurai",1999,7.5,"Crime|Drama","Jim Jarmusch",0],
-        ["Audition",1999,7.1,"Horror|Mystery","Takashi Miike",0],
+        ["The Matrix", 1999, 8.7, "Action|Sci-Fi", 136],
+        ["Fight Club", 1999, 8.8, "Drama|Thriller", 139],
+        ["The Sixth Sense", 1999, 8.2, "Mystery|Thriller", 107],
+        ["The Green Mile", 1999, 8.6, "Crime|Drama", 189],
+        ["The Iron Giant", 1999, 8.1, "Animation|Sci-Fi", 86],
+        ["10 Things I Hate About You", 1999, 7.3, "Comedy|Romance", 97],
+        ["Being John Malkovich", 1999, 7.7, "Comedy|Fantasy", 113],
+        ["Office Space", 1999, 7.6, "Comedy", 89],
+        ["The Mummy", 1999, 7.1, "Action|Adventure", 124],
+        ["American Beauty", 1999, 8.3, "Drama", 122],
+        ["Galaxy Quest", 1999, 7.4, "Comedy|Sci-Fi", 102],
+        ["Magnolia", 1999, 8.0, "Drama", 188],
+        ["Eyes Wide Shut", 1999, 7.5, "Mystery|Thriller", 159],
+        ["The Insider", 1999, 7.8, "Biography|Drama", 157],
+        ["The Talented Mr. Ripley", 1999, 7.4, "Crime|Thriller", 139],
+        ["The Virgin Suicides", 1999, 7.2, "Drama|Romance", 97],
+        ["Sleepy Hollow", 1999, 7.3, "Fantasy|Horror", 105],
+        ["The Boondock Saints", 1999, 7.6, "Action|Thriller", 108],
+        ["Three Kings", 1999, 7.1, "Action|Comedy", 114],
+        ["October Sky", 1999, 7.8, "Biography|Drama", 108],
+        ["Girl, Interrupted", 1999, 7.3, "Biography|Drama", 127],
+        ["Election", 1999, 7.3, "Comedy|Drama", 103],
+        ["Notting Hill", 1999, 7.2, "Comedy|Romance", 124],
+        ["The Blair Witch Project", 1999, 6.5, "Horror|Mystery", 81],
+        ["Tarzan", 1999, 7.3, "Animation|Adventure", 88],
+        ["Ghost Dog: The Way of the Samurai", 1999, 7.5, "Crime|Drama", 116],
+        ["Audition", 1999, 7.1, "Horror|Mystery", 115],
         // 2000
-        ["Memento",2000,8.4,"Mystery|Thriller","Christopher Nolan",0],
-        ["Gladiator",2000,8.5,"Action|Drama","Ridley Scott",1],
-        ["Snatch",2000,8.2,"Comedy|Crime","Guy Ritchie",0],
-        ["In the Mood for Love",2000,8.1,"Drama|Romance","Wong Kar-wai",0],
-        ["Almost Famous",2000,7.9,"Comedy|Drama","Cameron Crowe",0],
-        ["Requiem for a Dream",2000,8.3,"Drama","Darren Aronofsky",0],
-        ["Crouching Tiger, Hidden Dragon",2000,7.9,"Action|Fantasy","Ang Lee",1],
-        ["Amores Perros",2000,8.1,"Drama|Thriller","Alejandro González Iñárritu",0],
-        ["Cast Away",2000,7.8,"Adventure|Drama","Robert Zemeckis",0],
-        ["O Brother, Where Art Thou?",2000,7.7,"Comedy|Crime","Joel Coen",0],
-        ["American Psycho",2000,7.6,"Crime|Horror","Mary Harron",1],
-        ["Erin Brockovich",2000,7.4,"Biography|Drama","Steven Soderbergh",0],
-        ["Traffic",2000,7.6,"Crime|Thriller","Steven Soderbergh",0],
-        ["Remember the Titans",2000,7.8,"Drama|Sport","Boaz Yakin",0],
-        ["Unbreakable",2000,7.3,"Drama|Sci-Fi","M. Night Shyamalan",1],
-        ["High Fidelity",2000,7.4,"Comedy|Music","Stephen Frears",0],
-        ["Frequency",2000,7.4,"Crime|Sci-Fi","Gregory Hoblit",0],
-        ["Billy Elliot",2000,7.7,"Drama|Music","Stephen Daldry",0],
-        ["Chicken Run",2000,7.1,"Animation|Comedy","Peter Lord",1],
-        ["The Emperor's New Groove",2000,7.4,"Animation|Comedy","Mark Dindal",0],
-        ["Battle Royale",2000,7.5,"Action|Thriller","Kinji Fukasaku",1],
-        ["X-Men",2000,7.3,"Action|Sci-Fi","Bryan Singer",1],
-        ["Final Destination",2000,6.7,"Horror|Thriller","James Wong",1],
-        ["Pitch Black",2000,7.0,"Action|Sci-Fi","David Twohy",1],
-        ["Meet the Parents",2000,7.0,"Comedy|Romance","Jay Roach",1],
-        ["Sexy Beast",2000,7.3,"Crime|Thriller","Jonathan Glazer",0],
-        ["Yi Yi",2000,8.1,"Drama|Romance","Edward Yang",0],
+        ["Memento", 2000, 8.4, "Mystery|Thriller", 113],
+        ["Gladiator", 2000, 8.5, "Action|Drama", 155],
+        ["Snatch", 2000, 8.2, "Comedy|Crime", 102],
+        ["In the Mood for Love", 2000, 8.1, "Drama|Romance", 98],
+        ["Almost Famous", 2000, 7.9, "Comedy|Drama", 122],
+        ["Requiem for a Dream", 2000, 8.3, "Drama", 102],
+        ["Crouching Tiger, Hidden Dragon", 2000, 7.9, "Action|Fantasy", 120],
+        ["Amores Perros", 2000, 8.1, "Drama|Thriller", 154],
+        ["Cast Away", 2000, 7.8, "Adventure|Drama", 143],
+        ["O Brother, Where Art Thou?", 2000, 7.7, "Comedy|Crime", 107],
+        ["American Psycho", 2000, 7.6, "Crime|Horror", 102],
+        ["Erin Brockovich", 2000, 7.4, "Biography|Drama", 131],
+        ["Traffic", 2000, 7.6, "Crime|Thriller", 147],
+        ["Remember the Titans", 2000, 7.8, "Drama|Sport", 113],
+        ["Unbreakable", 2000, 7.3, "Drama|Sci-Fi", 106],
+        ["High Fidelity", 2000, 7.4, "Comedy|Music", 113],
+        ["Frequency", 2000, 7.4, "Crime|Sci-Fi", 118],
+        ["Billy Elliot", 2000, 7.7, "Drama|Music", 110],
+        ["Chicken Run", 2000, 7.1, "Animation|Comedy", 84],
+        ["The Emperor's New Groove", 2000, 7.4, "Animation|Comedy", 78],
+        ["Battle Royale", 2000, 7.5, "Action|Thriller", 114],
+        ["X-Men", 2000, 7.3, "Action|Sci-Fi", 104],
+        ["Final Destination", 2000, 6.7, "Horror|Thriller", 98],
+        ["Pitch Black", 2000, 7.0, "Action|Sci-Fi", 109],
+        ["Meet the Parents", 2000, 7.0, "Comedy|Romance", 108],
+        ["Sexy Beast", 2000, 7.3, "Crime|Thriller", 89],
+        ["Yi Yi", 2000, 8.1, "Drama|Romance", 173],
         // 2001
-        ["Spirited Away",2001,8.6,"Animation|Fantasy","Hayao Miyazaki",0],
-        ["The Lord of the Rings: The Fellowship of the Ring",2001,8.9,"Adventure|Fantasy","Peter Jackson",1],
-        ["Amélie",2001,8.3,"Comedy|Romance","Jean-Pierre Jeunet",0],
-        ["Donnie Darko",2001,8.0,"Mystery|Sci-Fi","Richard Kelly",0],
-        ["Shrek",2001,7.9,"Animation|Comedy","Andrew Adamson",1],
-        ["Monsters, Inc.",2001,8.1,"Animation|Comedy","Pete Docter",1],
-        ["Mulholland Drive",2001,7.9,"Mystery|Thriller","David Lynch",0],
-        ["The Fast and the Furious",2001,6.8,"Action|Crime","Rob Cohen",1],
-        ["A Beautiful Mind",2001,8.2,"Biography|Drama","Ron Howard",0],
-        ["The Royal Tenenbaums",2001,7.6,"Comedy|Drama","Wes Anderson",0],
-        ["The Others",2001,7.6,"Horror|Mystery","Alejandro Amenábar",0],
-        ["Black Hawk Down",2001,7.7,"Action|War","Ridley Scott",0],
-        ["Training Day",2001,7.7,"Crime|Thriller","Antoine Fuqua",0],
-        ["Ocean's Eleven",2001,7.7,"Crime|Thriller","Steven Soderbergh",1],
-        ["Harry Potter and the Sorcerer's Stone",2001,7.6,"Adventure|Fantasy","Chris Columbus",1],
-        ["Moulin Rouge!",2001,7.6,"Musical|Romance","Baz Luhrmann",0],
-        ["Y tu mamá también",2001,7.7,"Drama","Alfonso Cuarón",0],
-        ["Ghost World",2001,7.3,"Comedy|Drama","Terry Zwigoff",0],
-        ["Waking Life",2001,7.7,"Animation|Drama","Richard Linklater",0],
-        ["Enemy at the Gates",2001,7.5,"Drama|War","Jean-Jacques Annaud",0],
-        ["A Knight's Tale",2001,6.9,"Action|Adventure","Brian Helgeland",0],
-        ["Legally Blonde",2001,6.4,"Comedy|Romance","Robert Luketic",1],
-        ["Zoolander",2001,6.5,"Comedy","Ben Stiller",1],
-        ["Atlantis: The Lost Empire",2001,6.9,"Animation|Adventure","Gary Trousdale",0],
-        ["Lagaan",2001,8.1,"Drama|Sport","Ashutosh Gowariker",0],
-        ["Bridget Jones's Diary",2001,6.8,"Comedy|Romance","Sharon Maguire",1],
+        ["Spirited Away", 2001, 8.6, "Animation|Fantasy", 125],
+        ["The Lord of the Rings: The Fellowship of the Ring", 2001, 8.9, "Adventure|Fantasy", 178],
+        ["Amélie", 2001, 8.3, "Comedy|Romance", 122],
+        ["Donnie Darko", 2001, 8.0, "Mystery|Sci-Fi", 113],
+        ["Shrek", 2001, 7.9, "Animation|Comedy", 90],
+        ["Monsters, Inc.", 2001, 8.1, "Animation|Comedy", 92],
+        ["Mulholland Drive", 2001, 7.9, "Mystery|Thriller", 147],
+        ["The Fast and the Furious", 2001, 6.8, "Action|Crime", 106],
+        ["A Beautiful Mind", 2001, 8.2, "Biography|Drama", 135],
+        ["The Royal Tenenbaums", 2001, 7.6, "Comedy|Drama", 110],
+        ["The Others", 2001, 7.6, "Horror|Mystery", 101],
+        ["Black Hawk Down", 2001, 7.7, "Action|War", 144],
+        ["Training Day", 2001, 7.7, "Crime|Thriller", 122],
+        ["Ocean's Eleven", 2001, 7.7, "Crime|Thriller", 116],
+        ["Harry Potter and the Sorcerer's Stone", 2001, 7.6, "Adventure|Fantasy", 152],
+        ["Moulin Rouge!", 2001, 7.6, "Musical|Romance", 127],
+        ["Y tu mamá también", 2001, 7.7, "Drama", 106],
+        ["Ghost World", 2001, 7.3, "Comedy|Drama", 111],
+        ["Waking Life", 2001, 7.7, "Animation|Drama", 99],
+        ["Enemy at the Gates", 2001, 7.5, "Drama|War", 131],
+        ["A Knight's Tale", 2001, 6.9, "Action|Adventure", 132],
+        ["Legally Blonde", 2001, 6.4, "Comedy|Romance", 96],
+        ["Zoolander", 2001, 6.5, "Comedy", 90],
+        ["Atlantis: The Lost Empire", 2001, 6.9, "Animation|Adventure", 95],
+        ["Lagaan", 2001, 8.1, "Drama|Sport", 224],
+        ["Bridget Jones's Diary", 2001, 6.8, "Comedy|Romance", 97],
         // 2002
-        ["City of God",2002,8.6,"Crime|Drama","Fernando Meirelles",0],
-        ["Catch Me If You Can",2002,8.1,"Crime|Drama","Steven Spielberg",0],
-        ["28 Days Later",2002,7.5,"Horror|Sci-Fi","Danny Boyle",1],
-        ["The Bourne Identity",2002,7.9,"Action|Thriller","Doug Liman",1],
-        ["The Pianist",2002,8.5,"Biography|Drama","Roman Polanski",0],
-        ["Minority Report",2002,7.6,"Action|Sci-Fi","Steven Spielberg",0],
-        ["Spider-Man",2002,7.4,"Action|Sci-Fi","Sam Raimi",1],
-        ["Gangs of New York",2002,7.5,"Crime|Drama","Martin Scorsese",0],
-        ["Chicago",2002,7.2,"Crime|Musical","Rob Marshall",0],
-        ["Adaptation.",2002,7.7,"Comedy|Drama","Spike Jonze",0],
-        ["Punch-Drunk Love",2002,7.3,"Comedy|Romance","Paul Thomas Anderson",0],
-        ["Road to Perdition",2002,7.7,"Crime|Drama","Sam Mendes",0],
-        ["25th Hour",2002,7.6,"Drama","Spike Lee",0],
-        ["Ice Age",2002,7.5,"Animation|Comedy","Chris Wedge",1],
-        ["Lilo & Stitch",2002,7.3,"Animation|Adventure","Dean DeBlois",0],
-        ["Treasure Planet",2002,7.2,"Animation|Sci-Fi","Ron Clements",0],
-        ["Hero",2002,7.9,"Action|Drama","Zhang Yimou",0],
-        ["Infernal Affairs",2002,8.0,"Crime|Thriller","Andrew Lau",1],
-        ["Equilibrium",2002,7.3,"Action|Sci-Fi","Kurt Wimmer",0],
-        ["Signs",2002,6.8,"Mystery|Sci-Fi","M. Night Shyamalan",0],
-        ["Insomnia",2002,7.2,"Mystery|Thriller","Christopher Nolan",0],
-        ["The Count of Monte Cristo",2002,7.7,"Action|Adventure","Kevin Reynolds",0],
-        ["My Big Fat Greek Wedding",2002,6.6,"Comedy|Romance","Joel Zwick",1],
-        ["About a Boy",2002,7.1,"Comedy|Drama","Chris Weitz",0],
-        ["Panic Room",2002,6.8,"Crime|Thriller","David Fincher",0],
+        ["City of God", 2002, 8.6, "Crime|Drama", 130],
+        ["Catch Me If You Can", 2002, 8.1, "Crime|Drama", 141],
+        ["28 Days Later", 2002, 7.5, "Horror|Sci-Fi", 113],
+        ["The Bourne Identity", 2002, 7.9, "Action|Thriller", 119],
+        ["The Pianist", 2002, 8.5, "Biography|Drama", 150],
+        ["Minority Report", 2002, 7.6, "Action|Sci-Fi", 145],
+        ["Spider-Man", 2002, 7.4, "Action|Sci-Fi", 121],
+        ["Gangs of New York", 2002, 7.5, "Crime|Drama", 167],
+        ["Chicago", 2002, 7.2, "Crime|Musical", 113],
+        ["Adaptation.", 2002, 7.7, "Comedy|Drama", 115],
+        ["Punch-Drunk Love", 2002, 7.3, "Comedy|Romance", 95],
+        ["Road to Perdition", 2002, 7.7, "Crime|Drama", 117],
+        ["25th Hour", 2002, 7.6, "Drama", 135],
+        ["Ice Age", 2002, 7.5, "Animation|Comedy", 81],
+        ["Lilo & Stitch", 2002, 7.3, "Animation|Adventure", 85],
+        ["Treasure Planet", 2002, 7.2, "Animation|Sci-Fi", 95],
+        ["Hero", 2002, 7.9, "Action|Drama", 120],
+        ["Infernal Affairs", 2002, 8.0, "Crime|Thriller", 101],
+        ["Equilibrium", 2002, 7.3, "Action|Sci-Fi", 107],
+        ["Signs", 2002, 6.8, "Mystery|Sci-Fi", 106],
+        ["Insomnia", 2002, 7.2, "Mystery|Thriller", 118],
+        ["The Count of Monte Cristo", 2002, 7.7, "Action|Adventure", 131],
+        ["My Big Fat Greek Wedding", 2002, 6.6, "Comedy|Romance", 95],
+        ["About a Boy", 2002, 7.1, "Comedy|Drama", 101],
+        ["Panic Room", 2002, 6.8, "Crime|Thriller", 112],
         // 2003
-        ["Oldboy",2003,8.3,"Action|Mystery","Park Chan-wook",0],
-        ["Pirates of the Caribbean: The Curse of the Black Pearl",2003,8.1,"Action|Adventure","Gore Verbinski",1],
-        ["Lost in Translation",2003,7.7,"Drama|Romance","Sofia Coppola",0],
-        ["Finding Nemo",2003,8.2,"Animation|Adventure","Andrew Stanton",1],
-        ["Kill Bill: Vol. 1",2003,8.2,"Action|Crime","Quentin Tarantino",1],
-        ["Memories of Murder",2003,8.1,"Crime|Mystery","Bong Joon-ho",0],
-        ["Big Fish",2003,8.0,"Adventure|Fantasy","Tim Burton",0],
-        ["Mystic River",2003,7.9,"Crime|Drama","Clint Eastwood",0],
-        ["Master and Commander",2003,7.5,"Action|Adventure","Peter Weir",0],
-        ["The Last Samurai",2003,7.8,"Action|Drama","Edward Zwick",0],
-        ["Love Actually",2003,7.6,"Comedy|Romance","Richard Curtis",0],
-        ["School of Rock",2003,7.2,"Comedy|Music","Richard Linklater",0],
-        ["Elf",2003,7.1,"Comedy|Family","Jon Favreau",0],
-        ["Tokyo Godfathers",2003,7.8,"Animation|Drama","Satoshi Kon",0],
-        ["The Station Agent",2003,7.6,"Comedy|Drama","Tom McCarthy",0],
-        ["Identity",2003,7.3,"Mystery|Thriller","James Mangold",0],
-        ["A Tale of Two Sisters",2003,7.1,"Horror|Mystery","Kim Jee-woon",0],
-        ["Matchstick Men",2003,7.3,"Comedy|Crime","Ridley Scott",0],
-        ["The Italian Job",2003,7.0,"Action|Crime","F. Gary Gray",0],
-        ["Monster",2003,7.3,"Biography|Crime","Patty Jenkins",0],
+        ["Oldboy", 2003, 8.3, "Action|Mystery", 120],
+        ["Pirates of the Caribbean: The Curse of the Black Pearl", 2003, 8.1, "Action|Adventure", 143],
+        ["Lost in Translation", 2003, 7.7, "Drama|Romance", 102],
+        ["Finding Nemo", 2003, 8.2, "Animation|Adventure", 100],
+        ["Kill Bill: Vol. 1", 2003, 8.2, "Action|Crime", 111],
+        ["Memories of Murder", 2003, 8.1, "Crime|Mystery", 132],
+        ["Big Fish", 2003, 8.0, "Adventure|Fantasy", 125],
+        ["Mystic River", 2003, 7.9, "Crime|Drama", 138],
+        ["Master and Commander", 2003, 7.5, "Action|Adventure", 138],
+        ["The Last Samurai", 2003, 7.8, "Action|Drama", 154],
+        ["Love Actually", 2003, 7.6, "Comedy|Romance", 135],
+        ["School of Rock", 2003, 7.2, "Comedy|Music", 109],
+        ["Elf", 2003, 7.1, "Comedy|Family", 97],
+        ["Tokyo Godfathers", 2003, 7.8, "Animation|Drama", 92],
+        ["The Station Agent", 2003, 7.6, "Comedy|Drama", 89],
+        ["Identity", 2003, 7.3, "Mystery|Thriller", 90],
+        ["A Tale of Two Sisters", 2003, 7.1, "Horror|Mystery", 114],
+        ["Matchstick Men", 2003, 7.3, "Comedy|Crime", 116],
+        ["The Italian Job", 2003, 7.0, "Action|Crime", 111],
+        ["Monster", 2003, 7.3, "Biography|Crime", 109],
         // 2004
-        ["Eternal Sunshine of the Spotless Mind",2004,8.3,"Drama|Sci-Fi","Michel Gondry",0],
-        ["Shaun of the Dead",2004,7.9,"Comedy|Horror","Edgar Wright",0],
-        ["The Incredibles",2004,8.0,"Animation|Action","Brad Bird",1],
-        ["Saw",2004,7.6,"Horror|Thriller","James Wan",1],
-        ["Howl's Moving Castle",2004,8.2,"Animation|Fantasy","Hayao Miyazaki",0],
-        ["Collateral",2004,7.5,"Action|Thriller","Michael Mann",0],
-        ["Sideways",2004,7.5,"Comedy|Drama","Alexander Payne",0],
-        ["Million Dollar Baby",2004,8.1,"Drama|Sport","Clint Eastwood",0],
-        ["Hotel Rwanda",2004,8.1,"Biography|Drama","Terry George",0],
-        ["Downfall",2004,8.2,"Biography|War","Oliver Hirschbiegel",0],
-        ["The Aviator",2004,7.5,"Biography|Drama","Martin Scorsese",0],
-        ["Ray",2004,7.7,"Biography|Music","Taylor Hackford",0],
-        ["The Machinist",2004,7.6,"Drama|Thriller","Brad Anderson",0],
-        ["The Butterfly Effect",2004,7.6,"Sci-Fi|Thriller","Eric Bress",1],
-        ["The Terminal",2004,7.4,"Comedy|Drama","Steven Spielberg",0],
-        ["Man on Fire",2004,7.7,"Action|Crime","Tony Scott",0],
-        ["Layer Cake",2004,7.3,"Crime|Thriller","Matthew Vaughn",0],
-        ["The Notebook",2004,7.8,"Drama|Romance","Nick Cassavetes",0],
-        ["Mean Girls",2004,7.1,"Comedy","Mark Waters",0],
-        ["Anchorman",2004,7.1,"Comedy","Adam McKay",1],
-        ["Kung Fu Hustle",2004,7.7,"Action|Comedy","Stephen Chow",0],
-        ["Primer",2004,6.7,"Sci-Fi|Thriller","Shane Carruth",0],
-        ["National Treasure",2004,6.9,"Action|Adventure","Jon Turteltaub",1],
-        ["I, Robot",2004,7.1,"Action|Sci-Fi","Alex Proyas",0],
-        ["Swades",2004,8.2,"Drama","Ashutosh Gowariker",0],
+        ["Eternal Sunshine of the Spotless Mind", 2004, 8.3, "Drama|Sci-Fi", 108],
+        ["Shaun of the Dead", 2004, 7.9, "Comedy|Horror", 99],
+        ["The Incredibles", 2004, 8.0, "Animation|Action", 115],
+        ["Saw", 2004, 7.6, "Horror|Thriller", 103],
+        ["Howl's Moving Castle", 2004, 8.2, "Animation|Fantasy", 119],
+        ["Collateral", 2004, 7.5, "Action|Thriller", 120],
+        ["Sideways", 2004, 7.5, "Comedy|Drama", 127],
+        ["Million Dollar Baby", 2004, 8.1, "Drama|Sport", 132],
+        ["Hotel Rwanda", 2004, 8.1, "Biography|Drama", 121],
+        ["Downfall", 2004, 8.2, "Biography|War", 156],
+        ["The Aviator", 2004, 7.5, "Biography|Drama", 170],
+        ["Ray", 2004, 7.7, "Biography|Music", 152],
+        ["The Machinist", 2004, 7.6, "Drama|Thriller", 101],
+        ["The Butterfly Effect", 2004, 7.6, "Sci-Fi|Thriller", 113],
+        ["The Terminal", 2004, 7.4, "Comedy|Drama", 128],
+        ["Man on Fire", 2004, 7.7, "Action|Crime", 146],
+        ["Layer Cake", 2004, 7.3, "Crime|Thriller", 105],
+        ["The Notebook", 2004, 7.8, "Drama|Romance", 123],
+        ["Mean Girls", 2004, 7.1, "Comedy", 97],
+        ["Anchorman", 2004, 7.1, "Comedy", 94],
+        ["Kung Fu Hustle", 2004, 7.7, "Action|Comedy", 99],
+        ["Primer", 2004, 6.7, "Sci-Fi|Thriller", 77],
+        ["National Treasure", 2004, 6.9, "Action|Adventure", 131],
+        ["I, Robot", 2004, 7.1, "Action|Sci-Fi", 115],
+        ["Swades", 2004, 8.2, "Drama", 189],
         // 2005
-        ["Batman Begins",2005,8.2,"Action|Crime","Christopher Nolan",1],
-        ["Pride & Prejudice",2005,7.8,"Drama|Romance","Joe Wright",0],
-        ["Kiss Kiss Bang Bang",2005,7.5,"Comedy|Crime","Shane Black",0],
-        ["V for Vendetta",2005,8.1,"Action|Sci-Fi","James McTeigue",0],
-        ["The Descent",2005,7.2,"Horror|Thriller","Neil Marshall",1],
-        ["Brokeback Mountain",2005,7.7,"Drama|Romance","Ang Lee",0],
-        ["Sin City",2005,8.0,"Crime|Thriller","Robert Rodriguez",1],
-        ["A History of Violence",2005,7.4,"Crime|Drama","David Cronenberg",0],
-        ["Munich",2005,7.5,"Drama|Thriller","Steven Spielberg",0],
-        ["Walk the Line",2005,7.8,"Biography|Music","James Mangold",0],
-        ["Cinderella Man",2005,8.0,"Biography|Sport","Ron Howard",0],
-        ["Lord of War",2005,7.6,"Crime|Drama","Andrew Niccol",0],
-        ["Thank You for Smoking",2005,7.5,"Comedy|Drama","Jason Reitman",0],
-        ["Brick",2005,7.2,"Crime|Mystery","Rian Johnson",0],
-        ["Serenity",2005,7.8,"Action|Sci-Fi","Joss Whedon",0],
-        ["Constantine",2005,7.0,"Action|Fantasy","Francis Lawrence",0],
-        ["Corpse Bride",2005,7.4,"Animation|Fantasy","Tim Burton",0],
-        ["Madagascar",2005,6.9,"Animation|Comedy","Eric Darnell",1],
-        ["The Chronicles of Narnia",2005,6.9,"Adventure|Fantasy","Andrew Adamson",1],
-        ["King Kong",2005,7.2,"Action|Adventure","Peter Jackson",0],
-        ["The 40-Year-Old Virgin",2005,7.1,"Comedy|Romance","Judd Apatow",0],
-        ["Coach Carter",2005,7.3,"Drama|Sport","Thomas Carter",0],
-        ["Match Point",2005,7.6,"Drama|Thriller","Woody Allen",0],
+        ["Batman Begins", 2005, 8.2, "Action|Crime", 140],
+        ["Pride & Prejudice", 2005, 7.8, "Drama|Romance", 129],
+        ["Kiss Kiss Bang Bang", 2005, 7.5, "Comedy|Crime", 103],
+        ["V for Vendetta", 2005, 8.1, "Action|Sci-Fi", 132],
+        ["The Descent", 2005, 7.2, "Horror|Thriller", 99],
+        ["Brokeback Mountain", 2005, 7.7, "Drama|Romance", 134],
+        ["Sin City", 2005, 8.0, "Crime|Thriller", 124],
+        ["A History of Violence", 2005, 7.4, "Crime|Drama", 96],
+        ["Munich", 2005, 7.5, "Drama|Thriller", 164],
+        ["Walk the Line", 2005, 7.8, "Biography|Music", 136],
+        ["Cinderella Man", 2005, 8.0, "Biography|Sport", 144],
+        ["Lord of War", 2005, 7.6, "Crime|Drama", 122],
+        ["Thank You for Smoking", 2005, 7.5, "Comedy|Drama", 92],
+        ["Brick", 2005, 7.2, "Crime|Mystery", 110],
+        ["Serenity", 2005, 7.8, "Action|Sci-Fi", 119],
+        ["Constantine", 2005, 7.0, "Action|Fantasy", 121],
+        ["Corpse Bride", 2005, 7.4, "Animation|Fantasy", 77],
+        ["Madagascar", 2005, 6.9, "Animation|Comedy", 86],
+        ["The Chronicles of Narnia", 2005, 6.9, "Adventure|Fantasy", 143],
+        ["King Kong", 2005, 7.2, "Action|Adventure", 187],
+        ["The 40-Year-Old Virgin", 2005, 7.1, "Comedy|Romance", 116],
+        ["Coach Carter", 2005, 7.3, "Drama|Sport", 136],
+        ["Match Point", 2005, 7.6, "Drama|Thriller", 124],
         // 2006
-        ["The Departed",2006,8.5,"Crime|Thriller","Martin Scorsese",0],
-        ["The Prestige",2006,8.5,"Mystery|Sci-Fi","Christopher Nolan",0],
-        ["Pan's Labyrinth",2006,8.2,"Drama|Fantasy","Guillermo del Toro",0],
-        ["Children of Men",2006,7.9,"Drama|Sci-Fi","Alfonso Cuarón",0],
-        ["Little Miss Sunshine",2006,7.8,"Comedy|Drama","Jonathan Dayton",0],
-        ["The Lives of Others",2006,8.4,"Drama|Thriller","Florian Henckel von Donnersmarck",0],
-        ["Blood Diamond",2006,8.0,"Adventure|Drama","Edward Zwick",0],
-        ["The Pursuit of Happyness",2006,8.0,"Biography|Drama","Gabriele Muccino",0],
-        ["Apocalypto",2006,7.8,"Action|Adventure","Mel Gibson",0],
-        ["300",2006,7.6,"Action|Drama","Zack Snyder",1],
-        ["The Fall",2006,7.8,"Adventure|Fantasy","Tarsem Singh",0],
-        ["Paprika",2006,7.7,"Animation|Sci-Fi","Satoshi Kon",0],
-        ["Cars",2006,7.2,"Animation|Comedy","John Lasseter",1],
-        ["Borat",2006,7.4,"Comedy","Larry Charles",1],
-        ["The Devil Wears Prada",2006,6.9,"Comedy|Drama","David Frankel",0],
-        ["Stranger Than Fiction",2006,7.5,"Comedy|Fantasy","Marc Forster",0],
-        ["The Illusionist",2006,7.5,"Drama|Mystery","Neil Burger",0],
-        ["Inside Man",2006,7.6,"Crime|Thriller","Spike Lee",0],
-        ["Lucky Number Slevin",2006,7.7,"Crime|Thriller","Paul McGuigan",0],
-        ["United 93",2006,7.6,"Drama|Thriller","Paul Greengrass",0],
-        ["Rang De Basanti",2006,8.1,"Comedy|Drama","Rakeysh Omprakash Mehra",0],
+        ["The Departed", 2006, 8.5, "Crime|Thriller", 151],
+        ["The Prestige", 2006, 8.5, "Mystery|Sci-Fi", 130],
+        ["Pan's Labyrinth", 2006, 8.2, "Drama|Fantasy", 118],
+        ["Children of Men", 2006, 7.9, "Drama|Sci-Fi", 109],
+        ["Little Miss Sunshine", 2006, 7.8, "Comedy|Drama", 101],
+        ["The Lives of Others", 2006, 8.4, "Drama|Thriller", 137],
+        ["Blood Diamond", 2006, 8.0, "Adventure|Drama", 143],
+        ["The Pursuit of Happyness", 2006, 8.0, "Biography|Drama", 117],
+        ["Apocalypto", 2006, 7.8, "Action|Adventure", 139],
+        ["300", 2006, 7.6, "Action|Drama", 117],
+        ["The Fall", 2006, 7.8, "Adventure|Fantasy", 117],
+        ["Paprika", 2006, 7.7, "Animation|Sci-Fi", 90],
+        ["Cars", 2006, 7.2, "Animation|Comedy", 117],
+        ["Borat", 2006, 7.4, "Comedy", 84],
+        ["The Devil Wears Prada", 2006, 6.9, "Comedy|Drama", 109],
+        ["Stranger Than Fiction", 2006, 7.5, "Comedy|Fantasy", 113],
+        ["The Illusionist", 2006, 7.5, "Drama|Mystery", 110],
+        ["Inside Man", 2006, 7.6, "Crime|Thriller", 129],
+        ["Lucky Number Slevin", 2006, 7.7, "Crime|Thriller", 110],
+        ["United 93", 2006, 7.6, "Drama|Thriller", 111],
+        ["Rang De Basanti", 2006, 8.1, "Comedy|Drama", 167],
         // 2007
-        ["No Country for Old Men",2007,8.2,"Crime|Thriller","Joel & Ethan Coen",0],
-        ["There Will Be Blood",2007,8.2,"Drama","Paul Thomas Anderson",0],
-        ["Zodiac",2007,7.7,"Crime|Mystery","David Fincher",0],
-        ["Ratatouille",2007,8.1,"Animation|Comedy","Brad Bird",0],
-        ["Superbad",2007,7.6,"Comedy","Greg Mottola",0],
-        ["Hot Fuzz",2007,7.8,"Action|Comedy","Edgar Wright",0],
-        ["Into the Wild",2007,8.1,"Adventure|Drama","Sean Penn",0],
-        ["Atonement",2007,7.8,"Drama|Romance","Joe Wright",0],
-        ["Juno",2007,7.5,"Comedy|Drama","Jason Reitman",0],
-        ["American Gangster",2007,7.8,"Biography|Crime","Ridley Scott",0],
-        ["Eastern Promises",2007,7.6,"Crime|Thriller","David Cronenberg",0],
-        ["Gone Baby Gone",2007,7.6,"Crime|Mystery","Ben Affleck",0],
-        ["3:10 to Yuma",2007,7.6,"Action|Western","James Mangold",0],
-        ["Once",2007,7.8,"Drama|Music","John Carney",0],
-        ["Persepolis",2007,8.0,"Animation|Biography","Marjane Satrapi",0],
-        ["I Am Legend",2007,7.2,"Action|Sci-Fi","Francis Lawrence",0],
-        ["Sunshine",2007,7.2,"Sci-Fi|Thriller","Danny Boyle",0],
-        ["Stardust",2007,7.6,"Adventure|Fantasy","Matthew Vaughn",0],
-        ["Transformers",2007,7.0,"Action|Sci-Fi","Michael Bay",1],
-        ["Taken",2007,7.8,"Action|Thriller","Pierre Morel",1],
-        ["Taare Zameen Par",2007,8.3,"Drama|Family","Aamir Khan",0],
+        ["No Country for Old Men", 2007, 8.2, "Crime|Thriller", 122],
+        ["There Will Be Blood", 2007, 8.2, "Drama", 158],
+        ["Zodiac", 2007, 7.7, "Crime|Mystery", 157],
+        ["Ratatouille", 2007, 8.1, "Animation|Comedy", 111],
+        ["Superbad", 2007, 7.6, "Comedy", 113],
+        ["Hot Fuzz", 2007, 7.8, "Action|Comedy", 121],
+        ["Into the Wild", 2007, 8.1, "Adventure|Drama", 148],
+        ["Atonement", 2007, 7.8, "Drama|Romance", 123],
+        ["Juno", 2007, 7.5, "Comedy|Drama", 96],
+        ["American Gangster", 2007, 7.8, "Biography|Crime", 157],
+        ["Eastern Promises", 2007, 7.6, "Crime|Thriller", 100],
+        ["Gone Baby Gone", 2007, 7.6, "Crime|Mystery", 114],
+        ["3:10 to Yuma", 2007, 7.6, "Action|Western", 122],
+        ["Once", 2007, 7.8, "Drama|Music", 86],
+        ["Persepolis", 2007, 8.0, "Animation|Biography", 96],
+        ["I Am Legend", 2007, 7.2, "Action|Sci-Fi", 101],
+        ["Sunshine", 2007, 7.2, "Sci-Fi|Thriller", 107],
+        ["Stardust", 2007, 7.6, "Adventure|Fantasy", 127],
+        ["Transformers", 2007, 7.0, "Action|Sci-Fi", 144],
+        ["Taken", 2007, 7.8, "Action|Thriller", 90],
+        ["Taare Zameen Par", 2007, 8.3, "Drama|Family", 165],
         // 2008
-        ["Iron Man",2008,7.9,"Action|Sci-Fi","Jon Favreau",1],
-        ["WALL·E",2008,8.4,"Animation|Sci-Fi","Andrew Stanton",0],
-        ["Slumdog Millionaire",2008,8.0,"Drama|Romance","Danny Boyle",0],
-        ["In Bruges",2008,7.9,"Comedy|Crime","Martin McDonagh",0],
-        ["Cloverfield",2008,7.0,"Horror|Sci-Fi","Matt Reeves",1],
-        ["Let the Right One In",2008,7.8,"Drama|Horror","Tomas Alfredson",0],
-        ["The Wrestler",2008,7.9,"Drama|Sport","Darren Aronofsky",0],
-        ["Gran Torino",2008,8.1,"Drama","Clint Eastwood",0],
-        ["The Curious Case of Benjamin Button",2008,7.8,"Drama|Fantasy","David Fincher",0],
-        ["Tropic Thunder",2008,7.1,"Action|Comedy","Ben Stiller",0],
-        ["Kung Fu Panda",2008,7.6,"Animation|Action","Mark Osborne",1],
-        ["Ponyo",2008,7.6,"Animation|Fantasy","Hayao Miyazaki",0],
-        ["Man on Wire",2008,7.7,"Documentary","James Marsh",0],
-        ["Burn After Reading",2008,7.0,"Comedy|Crime","Joel & Ethan Coen",0],
-        ["Step Brothers",2008,6.9,"Comedy","Adam McKay",0],
-        ["Ip Man",2008,8.0,"Action|Biography","Wilson Yip",1],
-        ["The Hurt Locker",2008,7.5,"Drama|War","Kathryn Bigelow",0],
-        ["The Chaser",2008,7.8,"Crime|Thriller","Na Hong-jin",0],
+        ["Iron Man", 2008, 7.9, "Action|Sci-Fi", 126],
+        ["WALL·E", 2008, 8.4, "Animation|Sci-Fi", 98],
+        ["Slumdog Millionaire", 2008, 8.0, "Drama|Romance", 120],
+        ["In Bruges", 2008, 7.9, "Comedy|Crime", 107],
+        ["Cloverfield", 2008, 7.0, "Horror|Sci-Fi", 85],
+        ["Let the Right One In", 2008, 7.8, "Drama|Horror", 114],
+        ["The Wrestler", 2008, 7.9, "Drama|Sport", 109],
+        ["Gran Torino", 2008, 8.1, "Drama", 116],
+        ["The Curious Case of Benjamin Button", 2008, 7.8, "Drama|Fantasy", 166],
+        ["Tropic Thunder", 2008, 7.1, "Action|Comedy", 107],
+        ["Kung Fu Panda", 2008, 7.6, "Animation|Action", 92],
+        ["Ponyo", 2008, 7.6, "Animation|Fantasy", 101],
+        ["Man on Wire", 2008, 7.7, "Documentary", 94],
+        ["Burn After Reading", 2008, 7.0, "Comedy|Crime", 96],
+        ["Step Brothers", 2008, 6.9, "Comedy", 98],
+        ["Ip Man", 2008, 8.0, "Action|Biography", 106],
+        ["The Hurt Locker", 2008, 7.5, "Drama|War", 131],
+        ["The Chaser", 2008, 7.8, "Crime|Thriller", 125],
         // 2009
-        ["Inglourious Basterds",2009,8.4,"Adventure|War","Quentin Tarantino",0],
-        ["Up",2009,8.3,"Animation|Adventure","Pete Docter",0],
-        ["District 9",2009,7.9,"Action|Sci-Fi","Neill Blomkamp",0],
-        ["Avatar",2009,7.9,"Action|Sci-Fi","James Cameron",1],
-        ["Moon",2009,7.8,"Drama|Sci-Fi","Duncan Jones",0],
-        ["(500) Days of Summer",2009,7.7,"Comedy|Romance","Marc Webb",0],
-        ["Zombieland",2009,7.5,"Comedy|Horror","Ruben Fleischer",1],
-        ["Fantastic Mr. Fox",2009,7.9,"Animation|Comedy","Wes Anderson",0],
-        ["Coraline",2009,7.8,"Animation|Fantasy","Henry Selick",0],
-        ["Up in the Air",2009,7.4,"Comedy|Drama","Jason Reitman",0],
-        ["The Secret in Their Eyes",2009,8.2,"Drama|Mystery","Juan José Campanella",0],
-        ["The Hangover",2009,7.7,"Comedy","Todd Phillips",1],
-        ["Sherlock Holmes",2009,7.6,"Action|Mystery","Guy Ritchie",1],
-        ["Watchmen",2009,7.6,"Action|Sci-Fi","Zack Snyder",0],
-        ["Star Trek",2009,7.9,"Action|Sci-Fi","J.J. Abrams",1],
-        ["The Blind Side",2009,7.6,"Drama|Sport","John Lee Hancock",0],
-        ["3 Idiots",2009,8.4,"Comedy|Drama","Rajkumar Hirani",0],
-        ["Mr. Nobody",2009,7.8,"Drama|Sci-Fi","Jaco Van Dormael",0],
-        ["Law Abiding Citizen",2009,7.4,"Crime|Thriller","F. Gary Gray",0],
+        ["Inglourious Basterds", 2009, 8.4, "Adventure|War", 153],
+        ["Up", 2009, 8.3, "Animation|Adventure", 96],
+        ["District 9", 2009, 7.9, "Action|Sci-Fi", 112],
+        ["Avatar", 2009, 7.9, "Action|Sci-Fi", 162],
+        ["Moon", 2009, 7.8, "Drama|Sci-Fi", 97],
+        ["(500) Days of Summer", 2009, 7.7, "Comedy|Romance", 95],
+        ["Zombieland", 2009, 7.5, "Comedy|Horror", 88],
+        ["Fantastic Mr. Fox", 2009, 7.9, "Animation|Comedy", 87],
+        ["Coraline", 2009, 7.8, "Animation|Fantasy", 100],
+        ["Up in the Air", 2009, 7.4, "Comedy|Drama", 109],
+        ["The Secret in Their Eyes", 2009, 8.2, "Drama|Mystery", 129],
+        ["The Hangover", 2009, 7.7, "Comedy", 100],
+        ["Sherlock Holmes", 2009, 7.6, "Action|Mystery", 128],
+        ["Watchmen", 2009, 7.6, "Action|Sci-Fi", 162],
+        ["Star Trek", 2009, 7.9, "Action|Sci-Fi", 127],
+        ["The Blind Side", 2009, 7.6, "Drama|Sport", 129],
+        ["3 Idiots", 2009, 8.4, "Comedy|Drama", 170],
+        ["Mr. Nobody", 2009, 7.8, "Drama|Sci-Fi", 141],
+        ["Law Abiding Citizen", 2009, 7.4, "Crime|Thriller", 109],
         // 2010
-        ["Inception",2010,8.8,"Action|Sci-Fi","Christopher Nolan",0],
-        ["The Social Network",2010,7.8,"Drama","David Fincher",0],
-        ["Shutter Island",2010,8.2,"Mystery|Thriller","Martin Scorsese",0],
-        ["Black Swan",2010,8.0,"Drama|Thriller","Darren Aronofsky",0],
-        ["How to Train Your Dragon",2010,8.1,"Animation|Adventure","Dean DeBlois",1],
-        ["Scott Pilgrim vs. the World",2010,7.5,"Action|Comedy","Edgar Wright",0],
-        ["Despicable Me",2010,7.6,"Animation|Comedy","Pierre Coffin",1],
-        ["The King's Speech",2010,8.0,"Biography|Drama","Tom Hooper",0],
-        ["True Grit",2010,7.6,"Drama|Western","Joel & Ethan Coen",0],
-        ["The Fighter",2010,7.8,"Biography|Sport","David O. Russell",0],
-        ["127 Hours",2010,7.5,"Biography|Drama","Danny Boyle",0],
-        ["The Town",2010,7.5,"Crime|Thriller","Ben Affleck",0],
-        ["Tangled",2010,7.7,"Animation|Comedy","Nathan Greno",0],
-        ["Megamind",2010,7.3,"Animation|Action","Tom McGrath",0],
-        ["Kick-Ass",2010,7.6,"Action|Comedy","Matthew Vaughn",1],
-        ["Incendies",2010,8.3,"Drama|Mystery","Denis Villeneuve",0],
-        ["Insidious",2010,6.8,"Horror|Thriller","James Wan",1],
-        ["Easy A",2010,7.0,"Comedy|Romance","Will Gluck",0],
-        ["The Other Guys",2010,6.6,"Action|Comedy","Adam McKay",0],
-        ["Tucker and Dale vs Evil",2010,7.5,"Comedy|Horror","Eli Craig",0],
+        ["Inception", 2010, 8.8, "Action|Sci-Fi", 148],
+        ["The Social Network", 2010, 7.8, "Drama", 120],
+        ["Shutter Island", 2010, 8.2, "Mystery|Thriller", 138],
+        ["Black Swan", 2010, 8.0, "Drama|Thriller", 108],
+        ["How to Train Your Dragon", 2010, 8.1, "Animation|Adventure", 98],
+        ["Scott Pilgrim vs. the World", 2010, 7.5, "Action|Comedy", 112],
+        ["Despicable Me", 2010, 7.6, "Animation|Comedy", 95],
+        ["The King's Speech", 2010, 8.0, "Biography|Drama", 118],
+        ["True Grit", 2010, 7.6, "Drama|Western", 110],
+        ["The Fighter", 2010, 7.8, "Biography|Sport", 116],
+        ["127 Hours", 2010, 7.5, "Biography|Drama", 94],
+        ["The Town", 2010, 7.5, "Crime|Thriller", 125],
+        ["Tangled", 2010, 7.7, "Animation|Comedy", 100],
+        ["Megamind", 2010, 7.3, "Animation|Action", 95],
+        ["Kick-Ass", 2010, 7.6, "Action|Comedy", 117],
+        ["Incendies", 2010, 8.3, "Drama|Mystery", 131],
+        ["Insidious", 2010, 6.8, "Horror|Thriller", 103],
+        ["Easy A", 2010, 7.0, "Comedy|Romance", 92],
+        ["The Other Guys", 2010, 6.6, "Action|Comedy", 107],
+        ["Tucker and Dale vs Evil", 2010, 7.5, "Comedy|Horror", 89],
         // 2011
-        ["Drive",2011,7.8,"Crime|Drama","Nicolas Winding Refn",0],
-        ["The Intouchables",2011,8.5,"Comedy|Drama","Olivier Nakache",0],
-        ["Moneyball",2011,7.6,"Drama|Sport","Bennett Miller",0],
-        ["A Separation",2011,8.3,"Drama","Asghar Farhadi",0],
-        ["Source Code",2011,7.5,"Action|Sci-Fi","Duncan Jones",0],
-        ["The Artist",2011,7.9,"Comedy|Romance","Michel Hazanavicius",0],
-        ["Midnight in Paris",2011,7.6,"Comedy|Fantasy","Woody Allen",0],
-        ["The Help",2011,8.1,"Drama","Tate Taylor",0],
-        ["Warrior",2011,8.1,"Drama|Sport","Gavin O'Connor",0],
-        ["Hugo",2011,7.5,"Adventure|Drama","Martin Scorsese",0],
-        ["The Girl with the Dragon Tattoo",2011,7.8,"Crime|Mystery","David Fincher",0],
-        ["Crazy, Stupid, Love.",2011,7.4,"Comedy|Romance","Glenn Ficarra",0],
-        ["50/50",2011,7.6,"Comedy|Drama","Jonathan Levine",0],
-        ["The Raid",2011,7.6,"Action|Thriller","Gareth Evans",1],
-        ["Rise of the Planet of the Apes",2011,7.6,"Action|Sci-Fi","Rupert Wyatt",1],
-        ["Thor",2011,7.0,"Action|Fantasy","Kenneth Branagh",1],
-        ["Captain America: The First Avenger",2011,6.9,"Action|Sci-Fi","Joe Johnston",1],
-        ["Limitless",2011,7.4,"Sci-Fi|Thriller","Neil Burger",0],
-        ["Contagion",2011,6.8,"Drama|Thriller","Steven Soderbergh",0],
-        ["Rango",2011,7.3,"Animation|Adventure","Gore Verbinski",0],
-        ["The Cabin in the Woods",2011,7.0,"Comedy|Horror","Drew Goddard",0],
+        ["Drive", 2011, 7.8, "Crime|Drama", 100],
+        ["The Intouchables", 2011, 8.5, "Comedy|Drama", 112],
+        ["Moneyball", 2011, 7.6, "Drama|Sport", 133],
+        ["A Separation", 2011, 8.3, "Drama", 123],
+        ["Source Code", 2011, 7.5, "Action|Sci-Fi", 93],
+        ["The Artist", 2011, 7.9, "Comedy|Romance", 100],
+        ["Midnight in Paris", 2011, 7.6, "Comedy|Fantasy", 94],
+        ["The Help", 2011, 8.1, "Drama", 146],
+        ["Warrior", 2011, 8.1, "Drama|Sport", 140],
+        ["Hugo", 2011, 7.5, "Adventure|Drama", 126],
+        ["The Girl with the Dragon Tattoo", 2011, 7.8, "Crime|Mystery", 158],
+        ["Crazy, Stupid, Love.", 2011, 7.4, "Comedy|Romance", 118],
+        ["50/50", 2011, 7.6, "Comedy|Drama", 100],
+        ["The Raid", 2011, 7.6, "Action|Thriller", 101],
+        ["Rise of the Planet of the Apes", 2011, 7.6, "Action|Sci-Fi", 105],
+        ["Thor", 2011, 7.0, "Action|Fantasy", 115],
+        ["Captain America: The First Avenger", 2011, 6.9, "Action|Sci-Fi", 124],
+        ["Limitless", 2011, 7.4, "Sci-Fi|Thriller", 105],
+        ["Contagion", 2011, 6.8, "Drama|Thriller", 106],
+        ["Rango", 2011, 7.3, "Animation|Adventure", 107],
+        ["The Cabin in the Woods", 2011, 7.0, "Comedy|Horror", 95],
         // 2012
-        ["Django Unchained",2012,8.5,"Drama|Western","Quentin Tarantino",0],
-        ["Silver Linings Playbook",2012,7.7,"Comedy|Drama","David O. Russell",0],
-        ["The Hunt",2012,8.3,"Drama","Thomas Vinterberg",0],
-        ["The Perks of Being a Wallflower",2012,7.9,"Drama|Romance","Stephen Chbosky",0],
-        ["Life of Pi",2012,7.9,"Adventure|Drama","Ang Lee",0],
-        ["Argo",2012,7.7,"Biography|Thriller","Ben Affleck",0],
-        ["Moonrise Kingdom",2012,7.8,"Comedy|Romance","Wes Anderson",0],
-        ["Looper",2012,7.4,"Action|Sci-Fi","Rian Johnson",0],
-        ["Dredd",2012,7.1,"Action|Sci-Fi","Pete Travis",0],
-        ["Wreck-It Ralph",2012,7.7,"Animation|Comedy","Rich Moore",1],
-        ["The Avengers",2012,8.0,"Action|Sci-Fi","Joss Whedon",1],
-        ["The Hobbit: An Unexpected Journey",2012,7.8,"Adventure|Fantasy","Peter Jackson",1],
-        ["The Hunger Games",2012,7.2,"Action|Sci-Fi","Gary Ross",1],
-        ["Pitch Perfect",2012,7.1,"Comedy|Music","Jason Moore",1],
-        ["21 Jump Street",2012,7.2,"Action|Comedy","Phil Lord",1],
-        ["End of Watch",2012,7.6,"Crime|Drama","David Ayer",0],
-        ["The Place Beyond the Pines",2012,7.3,"Crime|Drama","Derek Cianfrance",0],
-        ["Cloud Atlas",2012,7.4,"Drama|Sci-Fi","Tom Tykwer",0],
-        ["Seven Psychopaths",2012,7.1,"Comedy|Crime","Martin McDonagh",0],
-        ["Mud",2012,7.4,"Drama","Jeff Nichols",0],
+        ["Django Unchained", 2012, 8.5, "Drama|Western", 165],
+        ["Silver Linings Playbook", 2012, 7.7, "Comedy|Drama", 122],
+        ["The Hunt", 2012, 8.3, "Drama", 115],
+        ["The Perks of Being a Wallflower", 2012, 7.9, "Drama|Romance", 103],
+        ["Life of Pi", 2012, 7.9, "Adventure|Drama", 127],
+        ["Argo", 2012, 7.7, "Biography|Thriller", 120],
+        ["Moonrise Kingdom", 2012, 7.8, "Comedy|Romance", 94],
+        ["Looper", 2012, 7.4, "Action|Sci-Fi", 119],
+        ["Dredd", 2012, 7.1, "Action|Sci-Fi", 95],
+        ["Wreck-It Ralph", 2012, 7.7, "Animation|Comedy", 101],
+        ["The Avengers", 2012, 8.0, "Action|Sci-Fi", 143],
+        ["The Hobbit: An Unexpected Journey", 2012, 7.8, "Adventure|Fantasy", 169],
+        ["The Hunger Games", 2012, 7.2, "Action|Sci-Fi", 142],
+        ["Pitch Perfect", 2012, 7.1, "Comedy|Music", 112],
+        ["21 Jump Street", 2012, 7.2, "Action|Comedy", 109],
+        ["End of Watch", 2012, 7.6, "Crime|Drama", 109],
+        ["The Place Beyond the Pines", 2012, 7.3, "Crime|Drama", 140],
+        ["Cloud Atlas", 2012, 7.4, "Drama|Sci-Fi", 172],
+        ["Seven Psychopaths", 2012, 7.1, "Comedy|Crime", 110],
+        ["Mud", 2012, 7.4, "Drama", 130],
         // 2013
-        ["The Wolf of Wall Street",2013,8.2,"Biography|Comedy","Martin Scorsese",0],
-        ["Prisoners",2013,8.2,"Crime|Thriller","Denis Villeneuve",0],
-        ["Her",2013,8.0,"Drama|Sci-Fi","Spike Jonze",0],
-        ["Gravity",2013,7.7,"Sci-Fi|Thriller","Alfonso Cuarón",0],
-        ["Frozen",2013,7.4,"Animation|Adventure","Chris Buck",1],
-        ["The Conjuring",2013,7.5,"Horror|Thriller","James Wan",1],
-        ["12 Years a Slave",2013,8.1,"Biography|Drama","Steve McQueen",0],
-        ["Dallas Buyers Club",2013,7.9,"Biography|Drama","Jean-Marc Vallée",0],
-        ["Rush",2013,8.1,"Biography|Sport","Ron Howard",0],
-        ["Captain Phillips",2013,7.8,"Biography|Thriller","Paul Greengrass",0],
-        ["Snowpiercer",2013,7.1,"Action|Sci-Fi","Bong Joon-ho",0],
-        ["The Secret Life of Walter Mitty",2013,7.3,"Adventure|Comedy","Ben Stiller",0],
-        ["About Time",2013,7.8,"Comedy|Romance","Richard Curtis",0],
-        ["Short Term 12",2013,7.9,"Drama","Destin Daniel Cretton",0],
-        ["Coherence",2013,7.2,"Mystery|Sci-Fi","James Ward Byrkit",0],
-        ["The Great Gatsby",2013,7.2,"Drama|Romance","Baz Luhrmann",0],
-        ["The Wind Rises",2013,7.8,"Animation|Drama","Hayao Miyazaki",0],
-        ["Pacific Rim",2013,6.9,"Action|Sci-Fi","Guillermo del Toro",1],
-        ["Now You See Me",2013,7.2,"Crime|Mystery","Louis Leterrier",1],
-        ["World War Z",2013,7.0,"Action|Horror","Marc Forster",0],
-        ["Oblivion",2013,7.0,"Action|Sci-Fi","Joseph Kosinski",0],
+        ["The Wolf of Wall Street", 2013, 8.2, "Biography|Comedy", 180],
+        ["Prisoners", 2013, 8.2, "Crime|Thriller", 153],
+        ["Her", 2013, 8.0, "Drama|Sci-Fi", 126],
+        ["Gravity", 2013, 7.7, "Sci-Fi|Thriller", 91],
+        ["Frozen", 2013, 7.4, "Animation|Adventure", 102],
+        ["The Conjuring", 2013, 7.5, "Horror|Thriller", 112],
+        ["12 Years a Slave", 2013, 8.1, "Biography|Drama", 134],
+        ["Dallas Buyers Club", 2013, 7.9, "Biography|Drama", 117],
+        ["Rush", 2013, 8.1, "Biography|Sport", 123],
+        ["Captain Phillips", 2013, 7.8, "Biography|Thriller", 134],
+        ["Snowpiercer", 2013, 7.1, "Action|Sci-Fi", 126],
+        ["The Secret Life of Walter Mitty", 2013, 7.3, "Adventure|Comedy", 114],
+        ["About Time", 2013, 7.8, "Comedy|Romance", 123],
+        ["Short Term 12", 2013, 7.9, "Drama", 96],
+        ["Coherence", 2013, 7.2, "Mystery|Sci-Fi", 89],
+        ["The Great Gatsby", 2013, 7.2, "Drama|Romance", 143],
+        ["The Wind Rises", 2013, 7.8, "Animation|Drama", 126],
+        ["Pacific Rim", 2013, 6.9, "Action|Sci-Fi", 131],
+        ["Now You See Me", 2013, 7.2, "Crime|Mystery", 115],
+        ["World War Z", 2013, 7.0, "Action|Horror", 116],
+        ["Oblivion", 2013, 7.0, "Action|Sci-Fi", 124],
         // 2014
-        ["Interstellar",2014,8.7,"Adventure|Sci-Fi","Christopher Nolan",0],
-        ["Whiplash",2014,8.5,"Drama|Music","Damien Chazelle",0],
-        ["The Grand Budapest Hotel",2014,8.1,"Comedy|Crime","Wes Anderson",0],
-        ["John Wick",2014,7.4,"Action|Thriller","Chad Stahelski",1],
-        ["Gone Girl",2014,8.1,"Mystery|Thriller","David Fincher",0],
-        ["Nightcrawler",2014,7.8,"Crime|Thriller","Dan Gilroy",0],
-        ["Ex Machina",2014,7.7,"Sci-Fi|Thriller","Alex Garland",0],
-        ["Guardians of the Galaxy",2014,8.0,"Action|Sci-Fi","James Gunn",1],
-        ["Edge of Tomorrow",2014,7.9,"Action|Sci-Fi","Doug Liman",0],
-        ["Kingsman: The Secret Service",2014,7.7,"Action|Comedy","Matthew Vaughn",1],
-        ["Birdman",2014,7.7,"Comedy|Drama","Alejandro González Iñárritu",0],
-        ["Boyhood",2014,7.9,"Drama","Richard Linklater",0],
-        ["The Imitation Game",2014,8.0,"Biography|Drama","Morten Tyldum",0],
-        ["The Theory of Everything",2014,7.7,"Biography|Romance","James Marsh",0],
-        ["Fury",2014,7.6,"Action|War","David Ayer",0],
-        ["The Lego Movie",2014,7.7,"Animation|Comedy","Phil Lord",1],
-        ["Big Hero 6",2014,7.8,"Animation|Action","Don Hall",0],
-        ["Paddington",2014,7.3,"Comedy|Family","Paul King",1],
-        ["What We Do in the Shadows",2014,7.6,"Comedy|Horror","Taika Waititi",0],
-        ["Predestination",2014,7.4,"Sci-Fi|Thriller","Michael Spierig",0],
-        ["The Equalizer",2014,7.2,"Action|Thriller","Antoine Fuqua",1],
-        ["Chef",2014,7.3,"Comedy|Drama","Jon Favreau",0],
-        ["PK",2014,8.1,"Comedy|Sci-Fi","Rajkumar Hirani",0],
+        ["Interstellar", 2014, 8.7, "Adventure|Sci-Fi", 169],
+        ["Whiplash", 2014, 8.5, "Drama|Music", 106],
+        ["The Grand Budapest Hotel", 2014, 8.1, "Comedy|Crime", 99],
+        ["John Wick", 2014, 7.4, "Action|Thriller", 101],
+        ["Gone Girl", 2014, 8.1, "Mystery|Thriller", 149],
+        ["Nightcrawler", 2014, 7.8, "Crime|Thriller", 117],
+        ["Ex Machina", 2014, 7.7, "Sci-Fi|Thriller", 108],
+        ["Guardians of the Galaxy", 2014, 8.0, "Action|Sci-Fi", 121],
+        ["Edge of Tomorrow", 2014, 7.9, "Action|Sci-Fi", 113],
+        ["Kingsman: The Secret Service", 2014, 7.7, "Action|Comedy", 129],
+        ["Birdman", 2014, 7.7, "Comedy|Drama", 119],
+        ["Boyhood", 2014, 7.9, "Drama", 165],
+        ["The Imitation Game", 2014, 8.0, "Biography|Drama", 114],
+        ["The Theory of Everything", 2014, 7.7, "Biography|Romance", 123],
+        ["Fury", 2014, 7.6, "Action|War", 134],
+        ["The Lego Movie", 2014, 7.7, "Animation|Comedy", 100],
+        ["Big Hero 6", 2014, 7.8, "Animation|Action", 102],
+        ["Paddington", 2014, 7.3, "Comedy|Family", 95],
+        ["What We Do in the Shadows", 2014, 7.6, "Comedy|Horror", 86],
+        ["Predestination", 2014, 7.4, "Sci-Fi|Thriller", 97],
+        ["The Equalizer", 2014, 7.2, "Action|Thriller", 132],
+        ["Chef", 2014, 7.3, "Comedy|Drama", 114],
+        ["PK", 2014, 8.1, "Comedy|Sci-Fi", 153],
         // 2015
-        ["Spotlight",2015,8.1,"Crime|Drama","Tom McCarthy",0],
-        ["Inside Out",2015,8.1,"Animation|Comedy","Pete Docter",1],
-        ["Room",2015,8.1,"Drama|Thriller","Lenny Abrahamson",0],
-        ["The Martian",2015,8.0,"Adventure|Sci-Fi","Ridley Scott",0],
-        ["Sicario",2015,7.7,"Action|Crime","Denis Villeneuve",1],
-        ["The Big Short",2015,7.8,"Comedy|Drama","Adam McKay",0],
-        ["The Revenant",2015,8.0,"Adventure|Drama","Alejandro González Iñárritu",0],
-        ["Brooklyn",2015,7.5,"Drama|Romance","John Crowley",0],
-        ["Bridge of Spies",2015,7.6,"Drama|Thriller","Steven Spielberg",0],
-        ["The Hateful Eight",2015,7.8,"Crime|Mystery","Quentin Tarantino",0],
-        ["The Lobster",2015,7.1,"Comedy|Sci-Fi","Yorgos Lanthimos",0],
-        ["The Witch",2015,7.0,"Horror|Mystery","Robert Eggers",0],
-        ["Green Room",2015,7.0,"Horror|Thriller","Jeremy Saulnier",0],
-        ["Ant-Man",2015,7.2,"Action|Sci-Fi","Peyton Reed",1],
-        ["Straight Outta Compton",2015,7.8,"Biography|Music","F. Gary Gray",0],
-        ["The Intern",2015,7.1,"Comedy|Drama","Nancy Meyers",0],
-        ["Steve Jobs",2015,7.2,"Biography|Drama","Danny Boyle",0],
+        ["Spotlight", 2015, 8.1, "Crime|Drama", 129],
+        ["Inside Out", 2015, 8.1, "Animation|Comedy", 95],
+        ["Room", 2015, 8.1, "Drama|Thriller", 118],
+        ["The Martian", 2015, 8.0, "Adventure|Sci-Fi", 144],
+        ["Sicario", 2015, 7.7, "Action|Crime", 121],
+        ["The Big Short", 2015, 7.8, "Comedy|Drama", 130],
+        ["The Revenant", 2015, 8.0, "Adventure|Drama", 156],
+        ["Brooklyn", 2015, 7.5, "Drama|Romance", 111],
+        ["Bridge of Spies", 2015, 7.6, "Drama|Thriller", 142],
+        ["The Hateful Eight", 2015, 7.8, "Crime|Mystery", 168],
+        ["The Lobster", 2015, 7.1, "Comedy|Sci-Fi", 119],
+        ["The Witch", 2015, 7.0, "Horror|Mystery", 92],
+        ["Green Room", 2015, 7.0, "Horror|Thriller", 95],
+        ["Ant-Man", 2015, 7.2, "Action|Sci-Fi", 117],
+        ["Straight Outta Compton", 2015, 7.8, "Biography|Music", 147],
+        ["The Intern", 2015, 7.1, "Comedy|Drama", 121],
+        ["Steve Jobs", 2015, 7.2, "Biography|Drama", 122],
         // 2016
-        ["Arrival",2016,7.9,"Mystery|Sci-Fi","Denis Villeneuve",0],
-        ["La La Land",2016,8.0,"Drama|Musical","Damien Chazelle",0],
-        ["Your Name.",2016,8.4,"Animation|Fantasy","Makoto Shinkai",0],
-        ["Train to Busan",2016,7.6,"Action|Horror","Yeon Sang-ho",1],
-        ["Zootopia",2016,8.0,"Animation|Comedy","Byron Howard",1],
-        ["The Handmaiden",2016,8.1,"Drama|Thriller","Park Chan-wook",0],
-        ["Moana",2016,7.6,"Animation|Adventure","Ron Clements",1],
-        ["Manchester by the Sea",2016,7.8,"Drama","Kenneth Lonergan",0],
-        ["Moonlight",2016,7.4,"Drama","Barry Jenkins",0],
-        ["Hacksaw Ridge",2016,8.1,"Biography|War","Mel Gibson",0],
-        ["Hell or High Water",2016,7.6,"Crime|Drama","David Mackenzie",0],
-        ["Lion",2016,8.0,"Biography|Drama","Garth Davis",0],
-        ["Hidden Figures",2016,7.8,"Biography|Drama","Theodore Melfi",0],
-        ["Deadpool",2016,8.0,"Action|Comedy","Tim Miller",1],
-        ["Doctor Strange",2016,7.5,"Action|Fantasy","Scott Derrickson",1],
-        ["The Nice Guys",2016,7.4,"Action|Comedy","Shane Black",0],
-        ["Sing Street",2016,7.9,"Comedy|Music","John Carney",0],
-        ["Hunt for the Wilderpeople",2016,7.8,"Adventure|Comedy","Taika Waititi",0],
-        ["Nocturnal Animals",2016,7.5,"Drama|Thriller","Tom Ford",0],
-        ["A Silent Voice",2016,8.1,"Animation|Drama","Naoko Yamada",0],
-        ["Kubo and the Two Strings",2016,7.7,"Animation|Adventure","Travis Knight",0],
-        ["Dangal",2016,8.3,"Biography|Sport","Nitesh Tiwari",0],
+        ["Arrival", 2016, 7.9, "Mystery|Sci-Fi", 116],
+        ["La La Land", 2016, 8.0, "Drama|Musical", 128],
+        ["Your Name.", 2016, 8.4, "Animation|Fantasy", 106],
+        ["Train to Busan", 2016, 7.6, "Action|Horror", 118],
+        ["Zootopia", 2016, 8.0, "Animation|Comedy", 108],
+        ["The Handmaiden", 2016, 8.1, "Drama|Thriller", 145],
+        ["Moana", 2016, 7.6, "Animation|Adventure", 107],
+        ["Manchester by the Sea", 2016, 7.8, "Drama", 137],
+        ["Moonlight", 2016, 7.4, "Drama", 111],
+        ["Hacksaw Ridge", 2016, 8.1, "Biography|War", 139],
+        ["Hell or High Water", 2016, 7.6, "Crime|Drama", 102],
+        ["Lion", 2016, 8.0, "Biography|Drama", 118],
+        ["Hidden Figures", 2016, 7.8, "Biography|Drama", 127],
+        ["Deadpool", 2016, 8.0, "Action|Comedy", 108],
+        ["Doctor Strange", 2016, 7.5, "Action|Fantasy", 115],
+        ["The Nice Guys", 2016, 7.4, "Action|Comedy", 116],
+        ["Sing Street", 2016, 7.9, "Comedy|Music", 106],
+        ["Hunt for the Wilderpeople", 2016, 7.8, "Adventure|Comedy", 101],
+        ["Nocturnal Animals", 2016, 7.5, "Drama|Thriller", 116],
+        ["A Silent Voice", 2016, 8.1, "Animation|Drama", 130],
+        ["Kubo and the Two Strings", 2016, 7.7, "Animation|Adventure", 101],
+        ["Dangal", 2016, 8.3, "Biography|Sport", 161],
         // 2017
-        ["Get Out",2017,7.8,"Horror|Thriller","Jordan Peele",0],
-        ["Coco",2017,8.4,"Animation|Adventure","Lee Unkrich",0],
-        ["Baby Driver",2017,7.5,"Action|Crime","Edgar Wright",0],
-        ["Lady Bird",2017,7.4,"Comedy|Drama","Greta Gerwig",0],
-        ["Dunkirk",2017,7.8,"Action|War","Christopher Nolan",0],
-        ["The Florida Project",2017,7.6,"Drama","Sean Baker",0],
-        ["Wind River",2017,7.7,"Crime|Mystery","Taylor Sheridan",0],
-        ["Three Billboards Outside Ebbing, Missouri",2017,8.1,"Crime|Drama","Martin McDonagh",0],
-        ["Call Me by Your Name",2017,7.8,"Drama|Romance","Luca Guadagnino",0],
-        ["The Shape of Water",2017,7.3,"Drama|Fantasy","Guillermo del Toro",0],
-        ["I, Tonya",2017,7.5,"Biography|Comedy","Craig Gillespie",0],
-        ["The Big Sick",2017,7.5,"Comedy|Romance","Michael Showalter",0],
-        ["The Greatest Showman",2017,7.5,"Drama|Musical","Michael Gracey",0],
-        ["Wonder Woman",2017,7.3,"Action|Fantasy","Patty Jenkins",1],
-        ["It",2017,7.3,"Horror","Andy Muschietti",1],
-        ["Good Time",2017,7.3,"Crime|Thriller","Benny & Josh Safdie",0],
-        ["Loving Vincent",2017,7.8,"Animation|Biography","Dorota Kobiela",0],
+        ["Get Out", 2017, 7.8, "Horror|Thriller", 104],
+        ["Coco", 2017, 8.4, "Animation|Adventure", 105],
+        ["Baby Driver", 2017, 7.5, "Action|Crime", 113],
+        ["Lady Bird", 2017, 7.4, "Comedy|Drama", 94],
+        ["Dunkirk", 2017, 7.8, "Action|War", 106],
+        ["The Florida Project", 2017, 7.6, "Drama", 111],
+        ["Wind River", 2017, 7.7, "Crime|Mystery", 107],
+        ["Three Billboards Outside Ebbing, Missouri", 2017, 8.1, "Crime|Drama", 115],
+        ["Call Me by Your Name", 2017, 7.8, "Drama|Romance", 132],
+        ["The Shape of Water", 2017, 7.3, "Drama|Fantasy", 123],
+        ["I, Tonya", 2017, 7.5, "Biography|Comedy", 119],
+        ["The Big Sick", 2017, 7.5, "Comedy|Romance", 120],
+        ["The Greatest Showman", 2017, 7.5, "Drama|Musical", 105],
+        ["Wonder Woman", 2017, 7.3, "Action|Fantasy", 141],
+        ["It", 2017, 7.3, "Horror", 135],
+        ["Good Time", 2017, 7.3, "Crime|Thriller", 101],
+        ["Loving Vincent", 2017, 7.8, "Animation|Biography", 94],
         // 2018
-        ["Spider-Man: Into the Spider-Verse",2018,8.4,"Animation|Action","Bob Persichetti",1],
-        ["A Quiet Place",2018,7.5,"Horror|Sci-Fi","John Krasinski",1],
-        ["Game Night",2018,6.9,"Comedy|Crime","John Francis Daley",0],
-        ["Searching",2018,7.6,"Mystery|Thriller","Aneesh Chaganty",0],
-        ["Green Book",2018,8.2,"Comedy|Drama","Peter Farrelly",0],
-        ["Free Solo",2018,8.1,"Documentary","Elizabeth Chai Vasarhelyi",0],
-        ["Black Panther",2018,7.3,"Action|Sci-Fi","Ryan Coogler",1],
-        ["Hereditary",2018,7.3,"Horror|Mystery","Ari Aster",0],
-        ["Bohemian Rhapsody",2018,7.9,"Biography|Music","Bryan Singer",0],
-        ["A Star Is Born",2018,7.6,"Drama|Music","Bradley Cooper",0],
-        ["Roma",2018,7.7,"Drama","Alfonso Cuarón",0],
-        ["The Favourite",2018,7.5,"Comedy|Drama","Yorgos Lanthimos",0],
-        ["BlacKkKlansman",2018,7.5,"Biography|Crime","Spike Lee",0],
-        ["Upgrade",2018,7.5,"Action|Sci-Fi","Leigh Whannell",0],
-        ["Shoplifters",2018,7.9,"Crime|Drama","Hirokazu Kore-eda",0],
-        ["Capernaum",2018,8.4,"Drama","Nadine Labaki",0],
-        ["Isle of Dogs",2018,7.8,"Animation|Comedy","Wes Anderson",0],
-        ["Tumbbad",2018,8.2,"Fantasy|Horror","Rahi Anil Barve",0],
-        ["Andhadhun",2018,8.2,"Crime|Thriller","Sriram Raghavan",0],
+        ["Spider-Man: Into the Spider-Verse", 2018, 8.4, "Animation|Action", 117],
+        ["A Quiet Place", 2018, 7.5, "Horror|Sci-Fi", 90],
+        ["Game Night", 2018, 6.9, "Comedy|Crime", 100],
+        ["Searching", 2018, 7.6, "Mystery|Thriller", 102],
+        ["Green Book", 2018, 8.2, "Comedy|Drama", 130],
+        ["Free Solo", 2018, 8.1, "Documentary", 100],
+        ["Black Panther", 2018, 7.3, "Action|Sci-Fi", 134],
+        ["Hereditary", 2018, 7.3, "Horror|Mystery", 127],
+        ["Bohemian Rhapsody", 2018, 7.9, "Biography|Music", 134],
+        ["A Star Is Born", 2018, 7.6, "Drama|Music", 136],
+        ["Roma", 2018, 7.7, "Drama", 135],
+        ["The Favourite", 2018, 7.5, "Comedy|Drama", 119],
+        ["BlacKkKlansman", 2018, 7.5, "Biography|Crime", 135],
+        ["Upgrade", 2018, 7.5, "Action|Sci-Fi", 100],
+        ["Shoplifters", 2018, 7.9, "Crime|Drama", 121],
+        ["Capernaum", 2018, 8.4, "Drama", 126],
+        ["Isle of Dogs", 2018, 7.8, "Animation|Comedy", 101],
+        ["Tumbbad", 2018, 8.2, "Fantasy|Horror", 104],
+        ["Andhadhun", 2018, 8.2, "Crime|Thriller", 139],
         // 2019
-        ["Parasite",2019,8.5,"Drama|Thriller","Bong Joon-ho",0],
-        ["Knives Out",2019,7.9,"Comedy|Mystery","Rian Johnson",1],
-        ["1917",2019,8.2,"Drama|War","Sam Mendes",0],
-        ["Ford v Ferrari",2019,8.1,"Action|Drama","James Mangold",0],
-        ["Jojo Rabbit",2019,7.9,"Comedy|War","Taika Waititi",0],
-        ["Joker",2019,8.4,"Crime|Drama","Todd Phillips",1],
-        ["The Lighthouse",2019,7.4,"Drama|Horror","Robert Eggers",0],
-        ["Portrait of a Lady on Fire",2019,8.1,"Drama|Romance","Céline Sciamma",0],
-        ["Uncut Gems",2019,7.4,"Crime|Thriller","Benny & Josh Safdie",0],
-        ["Klaus",2019,8.2,"Animation|Comedy","Sergio Pablos",0],
-        ["Midsommar",2019,7.1,"Horror|Mystery","Ari Aster",0],
-        ["Once Upon a Time in Hollywood",2019,7.6,"Comedy|Drama","Quentin Tarantino",0],
-        ["Marriage Story",2019,7.9,"Drama|Romance","Noah Baumbach",0],
-        ["Little Women",2019,7.8,"Drama|Romance","Greta Gerwig",0],
-        ["The Irishman",2019,7.8,"Biography|Crime","Martin Scorsese",0],
-        ["The Gentlemen",2019,7.8,"Action|Crime","Guy Ritchie",0],
-        ["Ready or Not",2019,6.9,"Comedy|Horror","Matt Bettinelli-Olpin",0],
-        ["Weathering with You",2019,7.5,"Animation|Fantasy","Makoto Shinkai",0],
-        ["The Platform",2019,7.0,"Horror|Sci-Fi","Galder Gaztelu-Urrutia",1],
+        ["Parasite", 2019, 8.5, "Drama|Thriller", 132],
+        ["Knives Out", 2019, 7.9, "Comedy|Mystery", 130],
+        ["1917", 2019, 8.2, "Drama|War", 119],
+        ["Ford v Ferrari", 2019, 8.1, "Action|Drama", 152],
+        ["Jojo Rabbit", 2019, 7.9, "Comedy|War", 108],
+        ["Joker", 2019, 8.4, "Crime|Drama", 122],
+        ["The Lighthouse", 2019, 7.4, "Drama|Horror", 109],
+        ["Portrait of a Lady on Fire", 2019, 8.1, "Drama|Romance", 122],
+        ["Uncut Gems", 2019, 7.4, "Crime|Thriller", 135],
+        ["Klaus", 2019, 8.2, "Animation|Comedy", 96],
+        ["Midsommar", 2019, 7.1, "Horror|Mystery", 148],
+        ["Once Upon a Time in Hollywood", 2019, 7.6, "Comedy|Drama", 161],
+        ["Marriage Story", 2019, 7.9, "Drama|Romance", 137],
+        ["Little Women", 2019, 7.8, "Drama|Romance", 135],
+        ["The Irishman", 2019, 7.8, "Biography|Crime", 209],
+        ["The Gentlemen", 2019, 7.8, "Action|Crime", 113],
+        ["Ready or Not", 2019, 6.9, "Comedy|Horror", 95],
+        ["Weathering with You", 2019, 7.5, "Animation|Fantasy", 112],
+        ["The Platform", 2019, 7.0, "Horror|Sci-Fi", 94],
         // 2020
-        ["Palm Springs",2020,7.4,"Comedy|Sci-Fi","Max Barbakow",0],
-        ["Soul",2020,8.0,"Animation|Comedy","Pete Docter",0],
-        ["Another Round",2020,7.7,"Comedy|Drama","Thomas Vinterberg",0],
-        ["Tenet",2020,7.3,"Action|Sci-Fi","Christopher Nolan",0],
-        ["Sound of Metal",2020,7.7,"Drama|Music","Darius Marder",0],
-        ["My Octopus Teacher",2020,8.1,"Documentary","Pippa Ehrlich",0],
-        ["Minari",2020,7.4,"Drama","Lee Isaac Chung",0],
-        ["The Father",2020,8.2,"Drama|Mystery","Florian Zeller",0],
-        ["Promising Young Woman",2020,7.5,"Crime|Thriller","Emerald Fennell",0],
-        ["Nomadland",2020,7.3,"Drama","Chloé Zhao",0],
-        ["The Trial of the Chicago 7",2020,7.7,"Drama|History","Aaron Sorkin",0],
-        ["Wolfwalkers",2020,8.0,"Animation|Adventure","Tomm Moore",0],
-        ["The Invisible Man",2020,7.1,"Horror|Sci-Fi","Leigh Whannell",0],
-        ["Extraction",2020,6.8,"Action|Thriller","Sam Hargrave",1],
-        ["Greyhound",2020,7.0,"Action|War","Aaron Schneider",0],
-        ["Riders of Justice",2020,7.5,"Action|Comedy","Anders Thomas Jensen",0],
-        ["Hamilton",2020,8.3,"Musical|History","Thomas Kail",0],
+        ["Palm Springs", 2020, 7.4, "Comedy|Sci-Fi", 90],
+        ["Soul", 2020, 8.0, "Animation|Comedy", 100],
+        ["Another Round", 2020, 7.7, "Comedy|Drama", 117],
+        ["Tenet", 2020, 7.3, "Action|Sci-Fi", 150],
+        ["Sound of Metal", 2020, 7.7, "Drama|Music", 120],
+        ["My Octopus Teacher", 2020, 8.1, "Documentary", 85],
+        ["Minari", 2020, 7.4, "Drama", 115],
+        ["The Father", 2020, 8.2, "Drama|Mystery", 97],
+        ["Promising Young Woman", 2020, 7.5, "Crime|Thriller", 113],
+        ["Nomadland", 2020, 7.3, "Drama", 107],
+        ["The Trial of the Chicago 7", 2020, 7.7, "Drama|History", 129],
+        ["Wolfwalkers", 2020, 8.0, "Animation|Adventure", 103],
+        ["The Invisible Man", 2020, 7.1, "Horror|Sci-Fi", 124],
+        ["Extraction", 2020, 6.8, "Action|Thriller", 116],
+        ["Greyhound", 2020, 7.0, "Action|War", 91],
+        ["Riders of Justice", 2020, 7.5, "Action|Comedy", 116],
+        ["Hamilton", 2020, 8.3, "Musical|History", 160],
         // 2021
-        ["Dune",2021,8.0,"Adventure|Sci-Fi","Denis Villeneuve",1],
-        ["CODA",2021,8.0,"Drama|Music","Sian Heder",0],
-        ["The Worst Person in the World",2021,7.7,"Comedy|Romance","Joachim Trier",0],
-        ["Nobody",2021,7.4,"Action|Thriller","Ilya Naishuller",1],
-        ["The Mitchells vs. the Machines",2021,7.6,"Animation|Comedy","Michael Rianda",0],
-        ["Pig",2021,6.9,"Drama|Mystery","Michael Sarnoski",0],
-        ["Tick, Tick... Boom!",2021,7.5,"Drama|Music","Lin-Manuel Miranda",0],
-        ["Licorice Pizza",2021,7.1,"Comedy|Drama","Paul Thomas Anderson",0],
-        ["Drive My Car",2021,7.5,"Drama","Ryusuke Hamaguchi",0],
-        ["King Richard",2021,7.5,"Biography|Sport","Reinaldo Marcus Green",0],
-        ["Don't Look Up",2021,7.2,"Comedy|Sci-Fi","Adam McKay",0],
-        ["The Last Duel",2021,7.4,"Action|Drama","Ridley Scott",0],
-        ["Shang-Chi",2021,7.4,"Action|Fantasy","Destin Daniel Cretton",0],
-        ["Free Guy",2021,7.1,"Action|Comedy","Shawn Levy",0],
-        ["Encanto",2021,7.2,"Animation|Family","Jared Bush",0],
-        ["Luca",2021,7.4,"Animation|Adventure","Enrico Casarosa",0],
-        ["The Black Phone",2021,6.9,"Horror|Thriller","Scott Derrickson",1],
-        ["Sardar Udham",2021,8.4,"Biography|Drama","Shoojit Sircar",0],
-        ["Jai Bhim",2021,8.7,"Crime|Drama","T.J. Gnanavel",0],
+        ["Dune", 2021, 8.0, "Adventure|Sci-Fi", 155],
+        ["CODA", 2021, 8.0, "Drama|Music", 111],
+        ["The Worst Person in the World", 2021, 7.7, "Comedy|Romance", 128],
+        ["Nobody", 2021, 7.4, "Action|Thriller", 92],
+        ["The Mitchells vs. the Machines", 2021, 7.6, "Animation|Comedy", 114],
+        ["Pig", 2021, 6.9, "Drama|Mystery", 92],
+        ["Tick, Tick... Boom!", 2021, 7.5, "Drama|Music", 120],
+        ["Licorice Pizza", 2021, 7.1, "Comedy|Drama", 133],
+        ["Drive My Car", 2021, 7.5, "Drama", 179],
+        ["King Richard", 2021, 7.5, "Biography|Sport", 144],
+        ["Don't Look Up", 2021, 7.2, "Comedy|Sci-Fi", 138],
+        ["The Last Duel", 2021, 7.4, "Action|Drama", 152],
+        ["Shang-Chi", 2021, 7.4, "Action|Fantasy", 132],
+        ["Free Guy", 2021, 7.1, "Action|Comedy", 115],
+        ["Encanto", 2021, 7.2, "Animation|Family", 102],
+        ["Luca", 2021, 7.4, "Animation|Adventure", 95],
+        ["The Black Phone", 2021, 6.9, "Horror|Thriller", 103],
+        ["Sardar Udham", 2021, 8.4, "Biography|Drama", 164],
+        ["Jai Bhim", 2021, 8.7, "Crime|Drama", 164],
         // 2022
-        ["Everything Everywhere All at Once",2022,7.8,"Action|Sci-Fi","Daniel Kwan",0],
-        ["The Banshees of Inisherin",2022,7.7,"Comedy|Drama","Martin McDonagh",0],
-        ["Aftersun",2022,7.6,"Drama","Charlotte Wells",0],
-        ["RRR",2022,7.8,"Action|Drama","S.S. Rajamouli",0],
-        ["Bullet Train",2022,7.3,"Action|Comedy","David Leitch",0],
-        ["The Menu",2022,7.2,"Horror|Thriller","Mark Mylod",0],
-        ["Barbarian",2022,7.0,"Horror|Thriller","Zach Cregger",0],
-        ["Decision to Leave",2022,7.3,"Crime|Mystery","Park Chan-wook",0],
-        ["Marcel the Shell with Shoes On",2022,7.7,"Animation|Comedy","Dean Fleischer Camp",0],
-        ["The Batman",2022,7.8,"Action|Crime","Matt Reeves",1],
-        ["Tár",2022,7.4,"Drama|Music","Todd Field",0],
-        ["The Fabelmans",2022,7.5,"Drama","Steven Spielberg",0],
-        ["All Quiet on the Western Front",2022,7.8,"Drama|War","Edward Berger",0],
-        ["Triangle of Sadness",2022,7.3,"Comedy|Drama","Ruben Östlund",0],
-        ["The Whale",2022,7.6,"Drama","Darren Aronofsky",0],
-        ["Nope",2022,6.8,"Horror|Sci-Fi","Jordan Peele",0],
-        ["The Northman",2022,7.0,"Action|Drama","Robert Eggers",0],
-        ["Suzume",2022,7.6,"Animation|Adventure","Makoto Shinkai",0],
-        ["Smile",2022,6.5,"Horror|Thriller","Parker Finn",1],
-        ["Kantara",2022,8.2,"Action|Drama","Rishab Shetty",1],
-        ["Prey",2022,7.1,"Action|Sci-Fi","Dan Trachtenberg",0],
+        ["Everything Everywhere All at Once", 2022, 7.8, "Action|Sci-Fi", 139],
+        ["The Banshees of Inisherin", 2022, 7.7, "Comedy|Drama", 114],
+        ["Aftersun", 2022, 7.6, "Drama", 102],
+        ["RRR", 2022, 7.8, "Action|Drama", 187],
+        ["Bullet Train", 2022, 7.3, "Action|Comedy", 127],
+        ["The Menu", 2022, 7.2, "Horror|Thriller", 107],
+        ["Barbarian", 2022, 7.0, "Horror|Thriller", 102],
+        ["Decision to Leave", 2022, 7.3, "Crime|Mystery", 139],
+        ["Marcel the Shell with Shoes On", 2022, 7.7, "Animation|Comedy", 90],
+        ["The Batman", 2022, 7.8, "Action|Crime", 176],
+        ["Tár", 2022, 7.4, "Drama|Music", 158],
+        ["The Fabelmans", 2022, 7.5, "Drama", 151],
+        ["All Quiet on the Western Front", 2022, 7.8, "Drama|War", 148],
+        ["Triangle of Sadness", 2022, 7.3, "Comedy|Drama", 147],
+        ["The Whale", 2022, 7.6, "Drama", 117],
+        ["Nope", 2022, 6.8, "Horror|Sci-Fi", 130],
+        ["The Northman", 2022, 7.0, "Action|Drama", 137],
+        ["Suzume", 2022, 7.6, "Animation|Adventure", 122],
+        ["Smile", 2022, 6.5, "Horror|Thriller", 115],
+        ["Kantara", 2022, 8.2, "Action|Drama", 148],
+        ["Prey", 2022, 7.1, "Action|Sci-Fi", 100],
         // 2023
-        ["Oppenheimer",2023,8.3,"Biography|Drama","Christopher Nolan",0],
-        ["The Holdovers",2023,7.9,"Comedy|Drama","Alexander Payne",0],
-        ["Past Lives",2023,7.8,"Drama|Romance","Celine Song",0],
-        ["Anatomy of a Fall",2023,7.7,"Crime|Mystery","Justine Triet",0],
-        ["Barbie",2023,6.8,"Adventure|Comedy","Greta Gerwig",0],
-        ["Poor Things",2023,7.8,"Comedy|Sci-Fi","Yorgos Lanthimos",0],
-        ["The Zone of Interest",2023,7.4,"Drama|War","Jonathan Glazer",0],
-        ["Killers of the Flower Moon",2023,7.6,"Crime|Drama","Martin Scorsese",0],
-        ["Talk to Me",2023,7.1,"Horror|Thriller","Danny Philippou",1],
-        ["The Boy and the Heron",2023,7.4,"Animation|Fantasy","Hayao Miyazaki",0],
-        ["American Fiction",2023,7.5,"Comedy|Drama","Cord Jefferson",0],
-        ["The Iron Claw",2023,7.6,"Biography|Sport","Sean Durkin",0],
-        ["Society of the Snow",2023,7.8,"Adventure|Drama","J.A. Bayona",0],
-        ["Godzilla Minus One",2023,7.7,"Action|Sci-Fi","Takashi Yamazaki",0],
-        ["The Super Mario Bros. Movie",2023,7.0,"Animation|Comedy","Aaron Horvath",1],
-        ["Nimona",2023,7.5,"Animation|Sci-Fi","Nick Bruno",0],
-        ["Perfect Days",2023,7.9,"Drama","Wim Wenders",0],
-        ["Dungeons & Dragons: Honor Among Thieves",2023,7.2,"Action|Fantasy","John Francis Daley",0],
-        ["12th Fail",2023,8.8,"Biography|Drama","Vidhu Vinod Chopra",0],
+        ["Oppenheimer", 2023, 8.3, "Biography|Drama", 180],
+        ["The Holdovers", 2023, 7.9, "Comedy|Drama", 133],
+        ["Past Lives", 2023, 7.8, "Drama|Romance", 106],
+        ["Anatomy of a Fall", 2023, 7.7, "Crime|Mystery", 151],
+        ["Barbie", 2023, 6.8, "Adventure|Comedy", 114],
+        ["Poor Things", 2023, 7.8, "Comedy|Sci-Fi", 141],
+        ["The Zone of Interest", 2023, 7.4, "Drama|War", 105],
+        ["Killers of the Flower Moon", 2023, 7.6, "Crime|Drama", 206],
+        ["Talk to Me", 2023, 7.1, "Horror|Thriller", 95],
+        ["The Boy and the Heron", 2023, 7.4, "Animation|Fantasy", 124],
+        ["American Fiction", 2023, 7.5, "Comedy|Drama", 117],
+        ["The Iron Claw", 2023, 7.6, "Biography|Sport", 132],
+        ["Society of the Snow", 2023, 7.8, "Adventure|Drama", 144],
+        ["Godzilla Minus One", 2023, 7.7, "Action|Sci-Fi", 124],
+        ["The Super Mario Bros. Movie", 2023, 7.0, "Animation|Comedy", 92],
+        ["Nimona", 2023, 7.5, "Animation|Sci-Fi", 101],
+        ["Perfect Days", 2023, 7.9, "Drama", 124],
+        ["Dungeons & Dragons: Honor Among Thieves", 2023, 7.2, "Action|Fantasy", 134],
+        ["12th Fail", 2023, 8.8, "Biography|Drama", 147],
         // 2024
-        ["Anora",2024,7.5,"Comedy|Drama","Sean Baker",0],
-        ["The Wild Robot",2024,8.2,"Animation|Sci-Fi","Chris Sanders",1],
-        ["Challengers",2024,7.1,"Drama|Sport","Luca Guadagnino",0],
-        ["The Substance",2024,7.3,"Horror|Sci-Fi","Coralie Fargeat",0],
-        ["Conclave",2024,7.4,"Drama|Thriller","Edward Berger",0],
-        ["Flow",2024,7.9,"Animation|Adventure","Gints Zilbalodis",0],
-        ["A Real Pain",2024,7.1,"Comedy|Drama","Jesse Eisenberg",0],
-        ["Civil War",2024,7.0,"Action|Thriller","Alex Garland",0],
-        ["The Brutalist",2024,7.6,"Drama","Brady Corbet",0],
-        ["Sing Sing",2024,7.7,"Drama","Greg Kwedar",0],
-        ["I'm Still Here",2024,8.2,"Biography|Drama","Walter Salles",0],
-        ["Wicked",2024,7.5,"Fantasy|Musical","Jon M. Chu",1],
-        ["The Fall Guy",2024,6.8,"Action|Comedy","David Leitch",0],
-        ["Nosferatu",2024,7.2,"Fantasy|Horror","Robert Eggers",0],
-        ["Transformers One",2024,7.6,"Animation|Sci-Fi","Josh Cooley",1],
-        ["Maharaja",2024,8.4,"Action|Thriller","Nithilan Swaminathan",0],
-        ["Laapataa Ladies",2024,8.4,"Comedy|Drama","Kiran Rao",0],
+        ["Anora", 2024, 7.5, "Comedy|Drama", 139],
+        ["The Wild Robot", 2024, 8.2, "Animation|Sci-Fi", 102],
+        ["Challengers", 2024, 7.1, "Drama|Sport", 131],
+        ["The Substance", 2024, 7.3, "Horror|Sci-Fi", 141],
+        ["Conclave", 2024, 7.4, "Drama|Thriller", 120],
+        ["Flow", 2024, 7.9, "Animation|Adventure", 85],
+        ["A Real Pain", 2024, 7.1, "Comedy|Drama", 90],
+        ["Civil War", 2024, 7.0, "Action|Thriller", 109],
+        ["The Brutalist", 2024, 7.6, "Drama", 215],
+        ["Sing Sing", 2024, 7.7, "Drama", 107],
+        ["I'm Still Here", 2024, 8.2, "Biography|Drama", 137],
+        ["Wicked", 2024, 7.5, "Fantasy|Musical", 160],
+        ["The Fall Guy", 2024, 6.8, "Action|Comedy", 126],
+        ["Nosferatu", 2024, 7.2, "Fantasy|Horror", 132],
+        ["Transformers One", 2024, 7.6, "Animation|Sci-Fi", 104],
+        ["Maharaja", 2024, 8.4, "Action|Thriller", 141],
+        ["Laapataa Ladies", 2024, 8.4, "Comedy|Drama", 122],
         // 2025
-        ["Sinners",2025,7.9,"Action|Horror","Ryan Coogler",0],
-        ["Mickey 17",2025,6.8,"Comedy|Sci-Fi","Bong Joon-ho",0],
-        ["F1",2025,7.7,"Action|Sport","Joseph Kosinski",0],
-        ["Weapons",2025,7.6,"Horror|Mystery","Zach Cregger",0],
-        ["One Battle After Another",2025,8.1,"Action|Crime","Paul Thomas Anderson",0],
-        ["Companion",2025,7.0,"Sci-Fi|Thriller","Drew Hancock",0],
-        ["Hamnet",2025,7.9,"Drama|Romance","Chloé Zhao",0],
-        ["Marty Supreme",2025,7.8,"Comedy|Drama","Josh Safdie",0],
-        ["Superman",2025,7.4,"Action|Sci-Fi","James Gunn",1],
-        ["The Fantastic Four: First Steps",2025,7.2,"Action|Sci-Fi","Matt Shakman",1],
-        ["Bugonia",2025,7.4,"Comedy|Sci-Fi","Yorgos Lanthimos",0],
-        ["KPop Demon Hunters",2025,7.7,"Animation|Musical","Maggie Kang",0],
-        ["Frankenstein",2025,7.6,"Fantasy|Horror","Guillermo del Toro",0],
-        ["No Other Choice",2025,7.7,"Comedy|Thriller","Park Chan-wook",0],
+        ["Sinners", 2025, 7.9, "Action|Horror", 137],
+        ["Mickey 17", 2025, 6.8, "Comedy|Sci-Fi", 137],
+        ["F1", 2025, 7.7, "Action|Sport", 155],
+        ["Weapons", 2025, 7.6, "Horror|Mystery", 128],
+        ["One Battle After Another", 2025, 8.1, "Action|Crime", 161],
+        ["Companion", 2025, 7.0, "Sci-Fi|Thriller", 97],
+        ["Hamnet", 2025, 7.9, "Drama|Romance", 125],
+        ["Marty Supreme", 2025, 7.8, "Comedy|Drama", 149],
+        ["Superman", 2025, 7.4, "Action|Sci-Fi", 129],
+        ["The Fantastic Four: First Steps", 2025, 7.2, "Action|Sci-Fi", 115],
+        ["Bugonia", 2025, 7.4, "Comedy|Sci-Fi", 118],
+        ["KPop Demon Hunters", 2025, 7.7, "Animation|Musical", 99],
+        ["Frankenstein", 2025, 7.6, "Fantasy|Horror", 149],
+        ["No Other Choice", 2025, 7.7, "Comedy|Thriller", 139],
         // 2026
-        ["Project Hail Mary",2026,8.2,"Adventure|Sci-Fi","Phil Lord & Christopher Miller",0],
-        ["The Odyssey",2026,8.4,"Action|Fantasy","Christopher Nolan",0],
-        ["Disclosure Day",2026,7.6,"Mystery|Sci-Fi","Steven Spielberg",0],
-        ["Wuthering Heights",2026,7.1,"Drama|Romance","Emerald Fennell",0],
-        ["Hoppers",2026,7.3,"Animation|Comedy","Daniel Chong",0],
-        ["Supergirl",2026,7.2,"Action|Sci-Fi","Craig Gillespie",0],
-        ["Send Help",2026,7.1,"Horror|Thriller","Sam Raimi",0],
-        ["Crime 101",2026,7.2,"Crime|Thriller","Bart Layton",0],
-        ["Coyote vs. Acme",2026,7.5,"Animation|Comedy","Dave Green",0],
-        ["The Dog Stars",2026,7.5,"Drama|Sci-Fi","Ridley Scott",0]
+        ["Project Hail Mary", 2026, 8.2, "Adventure|Sci-Fi", 150],
+        ["The Odyssey", 2026, 8.4, "Action|Fantasy", 165],
+        ["Disclosure Day", 2026, 7.6, "Mystery|Sci-Fi", 135],
+        ["Wuthering Heights", 2026, 7.1, "Drama|Romance", 125],
+        ["Hoppers", 2026, 7.3, "Animation|Comedy", 100],
+        ["Supergirl", 2026, 7.2, "Action|Sci-Fi", 122],
+        ["Send Help", 2026, 7.1, "Horror|Thriller", 104],
+        ["Crime 101", 2026, 7.2, "Crime|Thriller", 118],
+        ["Coyote vs. Acme", 2026, 7.5, "Animation|Comedy", 98],
+        ["The Dog Stars", 2026, 7.5, "Drama|Sci-Fi", 128]
       ];
 
-      const BASE_MOVIES = COMPACT_MOVIES.map(function (t) {
-        return {
-          title: t[0],
-          year: t[1],
-          imdbRating: t[2],
-          genres: t[3].split('|'),
-          director: t[4],
-          series: t[5] === 1 ? 'First in Series' : 'Standalone',
-          synopsis: t[0] + ' (' + t[1] + ') — Directed by ' + t[4] + '. A ' + (t[5] === 1 ? 'series-launching' : 'standalone') + ' ' + t[3].replace(/\|/g, ', ') + ' feature rated ' + t[2] + '/10 on IMDb.'
-        };
-      });
+      const BASE_MOVIES = MOVIE_TUPLES.map((t) => ({
+        title: t[0],
+        year: t[1],
+        imdbRating: t[2],
+        genres: String(t[3]).split('|'),
+        runtime: t[4]
+      }));
 
-      const STORAGE_KEY = 'rm365_2027_csp_safe_v1';
+      const STORAGE_KEY = 'rm365_2027_fresh_v1';
       const CATALOG_PER_PAGE = 24;
 
-      let state = {
+      const state = {
         customMovies: [],
         watched: {},
         watchlist: [],
@@ -1156,25 +1137,24 @@
       let isSpinning = false;
       let catalogPage = 1;
 
-      function normalizeId(m) {
-        return String(m.title).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + m.year;
-      }
+      const byId = (id) => document.getElementById(id);
+      const normalizeId = (m) => `${String(m.title).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${m.year}`;
 
-      function rebuildMovieList() {
+      const rebuildMovieList = () => {
         const seen = new Set();
         allMovies = [];
-        function add(m) {
+        const add = (m) => {
           const id = normalizeId(m);
           if (!seen.has(id)) {
             seen.add(id);
-            allMovies.push(Object.assign({}, m, { id: id }));
+            allMovies.push({ ...m, id });
           }
-        }
+        };
         BASE_MOVIES.forEach(add);
         state.customMovies.forEach(add);
-      }
+      };
 
-      function loadState() {
+      const loadState = () => {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
@@ -1185,74 +1165,77 @@
             state.skipped = Array.isArray(parsed.skipped) ? parsed.skipped : [];
           }
         } catch (err) {
-          console.warn('Could not load saved state', err);
+          console.warn('Could not load saved state:', err);
         }
         rebuildMovieList();
-      }
+      };
 
-      function saveState() {
+      const saveState = () => {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
-          console.warn('Could not save state', err);
+          console.warn('Could not save state:', err);
         }
-      }
+      };
 
-      function showToast(message, type) {
-        const container = document.getElementById('toast-container');
+      const showToast = (message, type = 'info') => {
+        const container = byId('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        let cls = 'border-cinema-gold/40 text-white bg-zinc-900/95';
-        if (type === 'success') cls = 'border-emerald-500/40 text-emerald-100 bg-zinc-900/95';
-        if (type === 'error') cls = 'border-red-500/40 text-red-100 bg-zinc-900/95';
-        toast.className = 'pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ' + cls;
+        let border = 'border-cinema-gold/40 text-white';
+        if (type === 'success') border = 'border-emerald-500/40 text-emerald-100';
+        if (type === 'error') border = 'border-red-500/40 text-red-100';
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border bg-zinc-900/95 shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${border}`;
         toast.textContent = message;
         container.appendChild(toast);
-        requestAnimationFrame(function () {
-          toast.classList.remove('translate-y-2', 'opacity-0');
-        });
-        setTimeout(function () {
+        requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(function () { toast.remove(); }, 300);
+          setTimeout(() => toast.remove(), 300);
         }, 2800);
-      }
+      };
 
-      function openModal(id) {
-        const el = document.getElementById(id);
-        if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
-      }
+      const openModal = (id) => {
+        const el = byId(id);
+        if (el) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        }
+      };
 
-      function closeModal(id) {
-        const el = document.getElementById(id);
-        if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
-      }
+      const closeModal = (id) => {
+        const el = byId(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      };
 
-      function switchTab(tabName) {
-        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
-        const target = document.getElementById('tab-' + tabName);
-        if (target) target.classList.remove('hidden');
+      const switchTab = (tabName) => {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        const panel = byId(`tab-${tabName}`);
+        if (panel) panel.classList.remove('hidden');
 
-        document.querySelectorAll('.nav-tab').forEach(function (btn) {
-          const isActive = btn.dataset.tab === tabName;
-          btn.classList.toggle('bg-cinema-gold', isActive);
-          btn.classList.toggle('text-black', isActive);
-          btn.classList.toggle('font-bold', isActive);
-          btn.classList.toggle('text-zinc-400', !isActive);
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('bg-cinema-gold', active);
+          btn.classList.toggle('text-black', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-zinc-400', !active);
         });
 
         if (tabName === 'catalog') renderCatalog();
         if (tabName === 'watchlist') renderWatchlist();
         if (tabName === 'history') renderHistoryAndStats();
-      }
+      };
 
-      function populateGenreDropdowns() {
-        const set = new Set();
-        allMovies.forEach(function (m) {
-          (m.genres || []).forEach(function (g) { set.add(g); });
-        });
-        const sorted = Array.from(set).sort();
-        ['filter-genre', 'catalog-genre'].forEach(function (id) {
-          const sel = document.getElementById(id);
+      const populateGenreDropdowns = () => {
+        const genres = new Set();
+        allMovies.forEach((m) => (m.genres || []).forEach((g) => genres.add(g)));
+        const sorted = Array.from(genres).sort();
+
+        ['filter-genre', 'catalog-genre'].forEach((id) => {
+          const sel = byId(id);
           if (!sel) return;
           const prev = sel.value || 'ALL';
           sel.innerHTML = '';
@@ -1260,38 +1243,38 @@
           allOpt.value = 'ALL';
           allOpt.textContent = 'All Genres';
           sel.appendChild(allOpt);
-          sorted.forEach(function (g) {
+          sorted.forEach((g) => {
             const opt = document.createElement('option');
             opt.value = g;
             opt.textContent = g;
             sel.appendChild(opt);
           });
-          if (sorted.indexOf(prev) !== -1) sel.value = prev;
+          if (sorted.includes(prev)) sel.value = prev;
         });
-      }
+      };
 
-      function getFilteredMoviesForSpinner() {
-        const genre = document.getElementById('filter-genre').value;
-        const decade = document.getElementById('filter-decade').value;
-        const minRating = parseFloat(document.getElementById('filter-rating').value);
-        const excludeWatched = document.getElementById('filter-exclude-watched').checked;
+      const getFilteredMoviesForSpinner = () => {
+        const genre = byId('filter-genre').value;
+        const decade = byId('filter-decade').value;
+        const minRating = parseFloat(byId('filter-rating').value);
+        const excludeWatched = byId('filter-exclude-watched').checked;
 
-        return allMovies.filter(function (m) {
+        return allMovies.filter((m) => {
           if (m.imdbRating < minRating) return false;
-          if (genre !== 'ALL' && (m.genres || []).indexOf(genre) === -1) return false;
+          if (genre !== 'ALL' && !(m.genres || []).includes(genre)) return false;
           if (decade === '1990s' && (m.year < 1998 || m.year > 1999)) return false;
           if (decade === '2000s' && (m.year < 2000 || m.year > 2009)) return false;
           if (decade === '2010s' && (m.year < 2010 || m.year > 2019)) return false;
           if (decade === '2020s' && (m.year < 2020 || m.year > 2026)) return false;
           if (excludeWatched && state.watched[m.id]) return false;
-          if (state.skipped.indexOf(m.id) !== -1) return false;
+          if (state.skipped.includes(m.id)) return false;
           return true;
         });
-      }
+      };
 
-      function calculateStreak() {
+      const calculateStreak = () => {
         const dates = new Set();
-        Object.values(state.watched).forEach(function (e) {
+        Object.values(state.watched).forEach((e) => {
           if (e.watchedAt) dates.add(new Date(e.watchedAt).toISOString().slice(0, 10));
         });
         if (dates.size === 0) return 0;
@@ -1299,85 +1282,72 @@
         const d = new Date();
         if (!dates.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
         while (dates.has(d.toISOString().slice(0, 10))) {
-          streak++;
+          streak += 1;
           d.setDate(d.getDate() - 1);
         }
         return streak;
-      }
+      };
 
-      function updateProgressAndCounts() {
+      const updateProgressAndCounts = () => {
         const watchedCount = Object.keys(state.watched).length;
         const pct = Math.min(100, (watchedCount / 365) * 100);
-        document.getElementById('progress-watched-text').textContent = watchedCount;
-        document.getElementById('progress-percent-text').textContent = pct.toFixed(1) + '%';
-        document.getElementById('progress-bar-fill').style.width = pct + '%';
+        byId('progress-watched-text').textContent = watchedCount;
+        byId('progress-percent-text').textContent = `${pct.toFixed(1)}%`;
+        byId('progress-bar-fill').style.width = `${pct}%`;
 
-        document.getElementById('nav-watched-count').textContent = watchedCount;
-        document.getElementById('nav-watched-count-m').textContent = watchedCount;
-        document.getElementById('nav-watchlist-count').textContent = state.watchlist.length;
-        document.getElementById('nav-watchlist-count-m').textContent = state.watchlist.length;
+        byId('nav-watched-count').textContent = watchedCount;
+        byId('nav-watched-count-m').textContent = watchedCount;
+        byId('nav-watchlist-count').textContent = state.watchlist.length;
+        byId('nav-watchlist-count-m').textContent = state.watchlist.length;
 
-        const badge = document.getElementById('header-vault-badge');
-        if (badge) badge.textContent = allMovies.length + ' Movies Loaded';
-
-        document.getElementById('pool-stats-text').textContent = 'Library: ' + allMovies.length + ' movies loaded' + (state.skipped.length ? ' • ' + state.skipped.length + ' skipped' : '');
-        document.getElementById('footer-movie-count').textContent = allMovies.length;
+        byId('header-vault-badge').textContent = `${allMovies.length} Movies`;
+        byId('pool-stats-text').textContent = `Library: ${allMovies.length} movies loaded${state.skipped.length ? ` • ${state.skipped.length} skipped` : ''}`;
+        byId('footer-movie-count').textContent = allMovies.length;
 
         const streak = calculateStreak();
-        document.getElementById('streak-text').textContent = 'Streak: ' + streak + (streak === 1 ? ' day' : ' days');
-        document.getElementById('eligible-count').textContent = getFilteredMoviesForSpinner().length;
+        byId('streak-text').textContent = `Streak: ${streak} ${streak === 1 ? 'day' : 'days'}`;
+        byId('eligible-count').textContent = getFilteredMoviesForSpinner().length;
 
         const now = new Date();
         const start = new Date(now.getFullYear(), 0, 0);
         const dayOfYear = Math.max(1, Math.min(365, Math.floor((now - start) / 86400000)));
-        document.getElementById('day-of-year-text').textContent = 'Day ' + dayOfYear + ' of 365 • ' + now.getFullYear();
-      }
+        byId('day-of-year-text').textContent = `Day ${dayOfYear} of 365 • ${now.getFullYear()}`;
+      };
 
-      function renderRevealedCard(movie) {
-        document.getElementById('card-title').textContent = movie.title;
-        document.getElementById('card-year').textContent = movie.year;
-        document.getElementById('card-rating').textContent = Number(movie.imdbRating).toFixed(1);
-        document.getElementById('card-director').textContent = movie.director || 'Unknown';
-        document.getElementById('card-synopsis').textContent = movie.synopsis || '';
+      const updateCardActionButtons = () => {
+        if (!currentMovie) return;
+        const watchedBtn = byId('btn-mark-watched');
+        const watchlistBtn = byId('btn-watchlist');
+        const isWatched = Boolean(state.watched[currentMovie.id]);
+        const inWatchlist = state.watchlist.includes(currentMovie.id);
 
-        const seriesBadge = document.getElementById('card-series-badge');
-        if (movie.series === 'First in Series') {
-          seriesBadge.textContent = 'First in Series';
-          seriesBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        } else {
-          seriesBadge.textContent = 'Standalone';
-          seriesBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        }
+        watchedBtn.textContent = isWatched ? 'Watched ✓' : 'Mark Watched';
+        watchedBtn.className = isWatched
+          ? 'flex-1 sm:flex-none px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition cursor-pointer'
+          : 'flex-1 sm:flex-none px-5 py-3 rounded-xl bg-cinema-gold hover:brightness-110 text-black font-bold text-sm transition cursor-pointer';
+        watchlistBtn.textContent = inWatchlist ? 'In Watchlist ★' : 'Add to Watchlist';
+      };
 
-        const wrap = document.getElementById('card-genres');
+      const renderRevealedCard = (movie) => {
+        byId('card-title').textContent = movie.title;
+        byId('card-year').textContent = movie.year;
+        byId('card-runtime').textContent = `${movie.runtime || 110} min`;
+        byId('card-rating').textContent = Number(movie.imdbRating).toFixed(1);
+
+        const wrap = byId('card-genres');
         wrap.innerHTML = '';
-        (movie.genres || []).forEach(function (g) {
+        (movie.genres || []).forEach((g) => {
           const span = document.createElement('span');
           span.className = 'text-xs font-medium px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-300';
           span.textContent = g;
           wrap.appendChild(span);
         });
 
-        document.getElementById('btn-imdb-link').href = 'https://www.imdb.com/find/?q=' + encodeURIComponent(movie.title + ' ' + movie.year);
+        byId('btn-imdb-link').href = `https://www.imdb.com/find/?q=${encodeURIComponent(`${movie.title} ${movie.year}`)}`;
         updateCardActionButtons();
-      }
+      };
 
-      function updateCardActionButtons() {
-        if (!currentMovie) return;
-        const watchedBtn = document.getElementById('btn-mark-watched');
-        const watchlistBtn = document.getElementById('btn-watchlist');
-        const isWatched = Boolean(state.watched[currentMovie.id]);
-        const inWatchlist = state.watchlist.indexOf(currentMovie.id) !== -1;
-
-        watchedBtn.textContent = isWatched ? 'Watched ✓' : 'Mark Watched';
-        watchedBtn.className = isWatched
-          ? 'flex-1 sm:flex-none px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition cursor-pointer'
-          : 'flex-1 sm:flex-none px-5 py-3 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-black font-bold text-sm transition cursor-pointer';
-
-        watchlistBtn.textContent = inWatchlist ? 'In Watchlist ★' : 'Add to Watchlist';
-      }
-
-      function spinForMovie() {
+      const spinForMovie = () => {
         if (isSpinning) return;
         const pool = getFilteredMoviesForSpinner();
         if (pool.length === 0) {
@@ -1386,12 +1356,12 @@
         }
 
         isSpinning = true;
-        const btn = document.getElementById('spin-btn');
-        const btnLabel = document.getElementById('spin-btn-label');
-        const spinIcon = document.getElementById('spin-icon');
-        const placeholder = document.getElementById('reel-placeholder');
-        const spinnerBox = document.getElementById('reel-spinner-box');
-        const revealedCard = document.getElementById('revealed-card');
+        const btn = byId('spin-btn');
+        const btnLabel = byId('spin-btn-label');
+        const spinIcon = byId('spin-icon');
+        const placeholder = byId('reel-placeholder');
+        const spinnerBox = byId('reel-spinner-box');
+        const revealedCard = byId('revealed-card');
 
         btn.disabled = true;
         btnLabel.textContent = 'Spinning...';
@@ -1400,20 +1370,20 @@
         revealedCard.classList.add('hidden');
         spinnerBox.classList.remove('hidden');
 
-        const sTitle = document.getElementById('reel-shuffle-title');
-        const sYear = document.getElementById('reel-shuffle-year');
-        const sRating = document.getElementById('reel-shuffle-rating');
-        const sGenre = document.getElementById('reel-shuffle-genre');
+        const sTitle = byId('reel-shuffle-title');
+        const sYear = byId('reel-shuffle-year');
+        const sRating = byId('reel-shuffle-rating');
+        const sGenre = byId('reel-shuffle-genre');
 
         let ticks = 0;
         const maxTicks = 14;
-        const timerId = setInterval(function () {
+        const timerId = setInterval(() => {
           const sample = pool[Math.floor(Math.random() * pool.length)];
           sTitle.textContent = sample.title;
           sYear.textContent = sample.year;
-          sRating.textContent = '★ ' + Number(sample.imdbRating).toFixed(1);
+          sRating.textContent = `★ ${Number(sample.imdbRating).toFixed(1)}`;
           sGenre.textContent = (sample.genres && sample.genres[0]) || 'Film';
-          ticks++;
+          ticks += 1;
 
           if (ticks >= maxTicks) {
             clearInterval(timerId);
@@ -1431,42 +1401,42 @@
             isSpinning = false;
           }
         }, 65);
-      }
+      };
 
-      function toggleWatched(movieId) {
-        const movie = allMovies.find(function (m) { return m.id === movieId; });
+      const toggleWatched = (movieId) => {
+        const movie = allMovies.find((m) => m.id === movieId);
         if (!movie) return;
         if (state.watched[movieId]) {
           delete state.watched[movieId];
-          showToast('Removed "' + movie.title + '" from watched history.');
+          showToast(`Removed "${movie.title}" from watched history.`);
         } else {
-          state.watched[movieId] = Object.assign({}, movie, { watchedAt: new Date().toISOString() });
-          state.watchlist = state.watchlist.filter(function (id) { return id !== movieId; });
-          showToast('Logged "' + movie.title + '" (' + Object.keys(state.watched).length + '/365)!', 'success');
+          state.watched[movieId] = { ...movie, watchedAt: new Date().toISOString() };
+          state.watchlist = state.watchlist.filter((id) => id !== movieId);
+          showToast(`Logged "${movie.title}" (${Object.keys(state.watched).length}/365)!`, 'success');
         }
         saveState();
         updateProgressAndCounts();
         updateCardActionButtons();
-      }
+      };
 
-      function toggleWatchlist(movieId) {
-        const movie = allMovies.find(function (m) { return m.id === movieId; });
+      const toggleWatchlist = (movieId) => {
+        const movie = allMovies.find((m) => m.id === movieId);
         if (!movie) return;
-        if (state.watchlist.indexOf(movieId) !== -1) {
-          state.watchlist = state.watchlist.filter(function (id) { return id !== movieId; });
-          showToast('Removed "' + movie.title + '" from watchlist.');
+        if (state.watchlist.includes(movieId)) {
+          state.watchlist = state.watchlist.filter((id) => id !== movieId);
+          showToast(`Removed "${movie.title}" from watchlist.`);
         } else {
           state.watchlist.push(movieId);
-          showToast('Saved "' + movie.title + '" to your watchlist!', 'gold');
+          showToast(`Saved "${movie.title}" to your watchlist!`);
         }
         saveState();
         updateProgressAndCounts();
         updateCardActionButtons();
-      }
+      };
 
-      function createMovieCard(movie, context) {
+      const createMovieCard = (movie, context) => {
         const isWatched = Boolean(state.watched[movie.id]);
-        const inWatchlist = state.watchlist.indexOf(movie.id) !== -1;
+        const inWatchlist = state.watchlist.includes(movie.id);
 
         const card = document.createElement('div');
         card.className = 'glass rounded-2xl p-5 flex flex-col justify-between border border-white/10 hover:border-cinema-gold/40 transition';
@@ -1475,17 +1445,15 @@
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 mb-2';
 
-        const badge = document.createElement('span');
-        badge.className = movie.series === 'First in Series'
-          ? 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/15 text-amber-300 border-amber-500/30'
-          : 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-        badge.textContent = movie.series;
+        const runtimeBadge = document.createElement('span');
+        runtimeBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-white/5 text-zinc-300 border-white/10';
+        runtimeBadge.textContent = `${movie.runtime || 110} min`;
 
         const rating = document.createElement('span');
         rating.className = 'text-xs font-extrabold text-cinema-gold';
-        rating.textContent = '★ ' + Number(movie.imdbRating).toFixed(1);
+        rating.textContent = `★ ${Number(movie.imdbRating).toFixed(1)}`;
 
-        row.appendChild(badge);
+        row.appendChild(runtimeBadge);
         row.appendChild(rating);
 
         const title = document.createElement('h3');
@@ -1494,16 +1462,11 @@
 
         const meta = document.createElement('p');
         meta.className = 'text-xs text-zinc-400 mt-1';
-        meta.textContent = movie.year + ' • ' + (movie.genres || []).join(', ');
-
-        const dir = document.createElement('p');
-        dir.className = 'text-[11px] text-zinc-500 mt-0.5';
-        dir.textContent = 'Dir. ' + (movie.director || 'Unknown');
+        meta.textContent = `${movie.year} • ${(movie.genres || []).join(', ')}`;
 
         top.appendChild(row);
         top.appendChild(title);
         top.appendChild(meta);
-        top.appendChild(dir);
 
         const actions = document.createElement('div');
         actions.className = 'mt-4 pt-3 border-t border-white/5 flex items-center gap-2';
@@ -1514,7 +1477,7 @@
           ? 'flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-pointer'
           : 'flex-1 py-2 rounded-lg text-xs font-bold bg-cinema-gold/15 hover:bg-cinema-gold/25 text-cinema-gold border border-cinema-gold/30 cursor-pointer';
         wBtn.textContent = isWatched ? 'Watched ✓' : 'Mark Watched';
-        wBtn.addEventListener('click', function () {
+        wBtn.addEventListener('click', () => {
           toggleWatched(movie.id);
           if (context === 'watchlist') renderWatchlist();
           else renderCatalog();
@@ -1524,7 +1487,7 @@
         wlBtn.type = 'button';
         wlBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10 cursor-pointer';
         wlBtn.textContent = context === 'watchlist' ? 'Remove' : (inWatchlist ? 'Saved' : '+ List');
-        wlBtn.addEventListener('click', function () {
+        wlBtn.addEventListener('click', () => {
           toggleWatchlist(movie.id);
           if (context === 'watchlist') renderWatchlist();
           else renderCatalog();
@@ -1532,56 +1495,49 @@
 
         actions.appendChild(wBtn);
         actions.appendChild(wlBtn);
-
         card.appendChild(top);
         card.appendChild(actions);
         return card;
-      }
+      };
 
-      function clearCatalogSearch(resetFilters) {
-        const input = document.getElementById('catalog-search');
+      const clearCatalogSearch = (resetGenre = false) => {
+        const input = byId('catalog-search');
         if (input) input.value = '';
-        if (resetFilters) {
-          document.getElementById('catalog-genre').value = 'ALL';
-          document.getElementById('catalog-type').value = 'ALL';
-        }
+        if (resetGenre) byId('catalog-genre').value = 'ALL';
         catalogPage = 1;
         renderCatalog();
         if (input) input.focus();
-      }
+      };
 
-      function renderCatalog() {
-        const rawSearch = document.getElementById('catalog-search').value || '';
+      const renderCatalog = () => {
+        const rawSearch = byId('catalog-search').value || '';
         const search = rawSearch.toLowerCase().trim();
-        document.getElementById('catalog-search-clear').classList.toggle('hidden', rawSearch.length === 0);
+        byId('catalog-search-clear').classList.toggle('hidden', rawSearch.length === 0);
 
-        const genre = document.getElementById('catalog-genre').value;
-        const type = document.getElementById('catalog-type').value;
-        const sort = document.getElementById('catalog-sort').value;
+        const genre = byId('catalog-genre').value;
+        const sort = byId('catalog-sort').value;
 
-        const list = allMovies.filter(function (m) {
-          if (genre !== 'ALL' && (m.genres || []).indexOf(genre) === -1) return false;
-          if (type !== 'ALL' && m.series !== type) return false;
+        const list = allMovies.filter((m) => {
+          if (genre !== 'ALL' && !(m.genres || []).includes(genre)) return false;
           if (search) {
-            const hay = (m.title + ' ' + m.year + ' ' + (m.genres || []).join(' ') + ' ' + (m.director || '')).toLowerCase();
-            if (hay.indexOf(search) === -1) return false;
+            const hay = `${m.title} ${m.year} ${(m.genres || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(search)) return false;
           }
           return true;
         });
 
-        list.sort(function (a, b) {
+        list.sort((a, b) => {
           if (sort === 'rating-desc') return b.imdbRating - a.imdbRating || b.year - a.year;
           if (sort === 'year-desc') return b.year - a.year || b.imdbRating - a.imdbRating;
           if (sort === 'year-asc') return a.year - b.year || b.imdbRating - a.imdbRating;
           return a.title.localeCompare(b.title);
         });
 
-        document.getElementById('catalog-count-badge').textContent = 'Showing ' + list.length + ' of ' + allMovies.length + ' movies';
+        byId('catalog-count-badge').textContent = `Showing ${list.length} of ${allMovies.length} movies`;
 
-        const grid = document.getElementById('catalog-grid');
-        const empty = document.getElementById('catalog-empty');
-        const pag = document.getElementById('catalog-pagination');
-
+        const grid = byId('catalog-grid');
+        const empty = byId('catalog-empty');
+        const pag = byId('catalog-pagination');
         grid.innerHTML = '';
         pag.innerHTML = '';
 
@@ -1596,9 +1552,7 @@
         if (catalogPage < 1) catalogPage = 1;
 
         const start = (catalogPage - 1) * CATALOG_PER_PAGE;
-        list.slice(start, start + CATALOG_PER_PAGE).forEach(function (m) {
-          grid.appendChild(createMovieCard(m, 'catalog'));
-        });
+        list.slice(start, start + CATALOG_PER_PAGE).forEach((m) => grid.appendChild(createMovieCard(m, 'catalog')));
 
         if (totalPages > 1) {
           const prev = document.createElement('button');
@@ -1606,7 +1560,7 @@
           prev.textContent = '← Prev';
           prev.disabled = catalogPage === 1;
           prev.className = 'px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 disabled:opacity-40 cursor-pointer';
-          prev.addEventListener('click', function () {
+          prev.addEventListener('click', () => {
             catalogPage = Math.max(1, catalogPage - 1);
             renderCatalog();
             window.scrollTo({ top: 180, behavior: 'smooth' });
@@ -1614,14 +1568,14 @@
 
           const info = document.createElement('span');
           info.className = 'px-3 py-2 text-xs text-zinc-400';
-          info.textContent = 'Page ' + catalogPage + ' of ' + totalPages;
+          info.textContent = `Page ${catalogPage} of ${totalPages}`;
 
           const next = document.createElement('button');
           next.type = 'button';
           next.textContent = 'Next →';
           next.disabled = catalogPage === totalPages;
           next.className = 'px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 disabled:opacity-40 cursor-pointer';
-          next.addEventListener('click', function () {
+          next.addEventListener('click', () => {
             catalogPage = Math.min(totalPages, catalogPage + 1);
             renderCatalog();
             window.scrollTo({ top: 180, behavior: 'smooth' });
@@ -1631,124 +1585,100 @@
           pag.appendChild(info);
           pag.appendChild(next);
         }
-      }
+      };
 
-      function renderWatchlist() {
-        const grid = document.getElementById('watchlist-grid');
-        const empty = document.getElementById('watchlist-empty');
+      const renderWatchlist = () => {
+        const grid = byId('watchlist-grid');
+        const empty = byId('watchlist-empty');
         grid.innerHTML = '';
-        const items = allMovies.filter(function (m) { return state.watchlist.indexOf(m.id) !== -1; });
+        const items = allMovies.filter((m) => state.watchlist.includes(m.id));
         if (items.length === 0) {
           empty.classList.remove('hidden');
           return;
         }
         empty.classList.add('hidden');
-        items.forEach(function (m) {
-          grid.appendChild(createMovieCard(m, 'watchlist'));
-        });
-      }
+        items.forEach((m) => grid.appendChild(createMovieCard(m, 'watchlist')));
+      };
 
-      function renderHistoryAndStats() {
-        const entries = Object.values(state.watched).sort(function (a, b) {
-          return new Date(b.watchedAt) - new Date(a.watchedAt);
-        });
+      const renderHistoryAndStats = () => {
+        const entries = Object.values(state.watched).sort((a, b) => new Date(b.watchedAt) - new Date(a.watchedAt));
         const total = entries.length;
-        document.getElementById('stat-total').textContent = total;
-        document.getElementById('stat-streak').textContent = calculateStreak();
-        document.getElementById('history-count-label').textContent = total + (total === 1 ? ' movie' : ' movies');
+        byId('stat-total').textContent = total;
+        byId('stat-streak').textContent = calculateStreak();
+        byId('history-count-label').textContent = `${total} ${total === 1 ? 'movie' : 'movies'}`;
 
         if (total > 0) {
-          const avg = entries.reduce(function (s, e) { return s + Number(e.imdbRating || 0); }, 0) / total;
-          document.getElementById('stat-avg-rating').textContent = avg.toFixed(1);
+          const avg = entries.reduce((sum, e) => sum + Number(e.imdbRating || 0), 0) / total;
+          byId('stat-avg-rating').textContent = avg.toFixed(1);
         } else {
-          document.getElementById('stat-avg-rating').textContent = '—';
+          byId('stat-avg-rating').textContent = '—';
         }
 
         const genreCounts = {};
-        entries.forEach(function (e) {
-          (e.genres || []).forEach(function (g) { genreCounts[g] = (genreCounts[g] || 0) + 1; });
-        });
-        const sortedGenres = Object.entries(genreCounts).sort(function (a, b) { return b[1] - a[1]; });
-        document.getElementById('stat-top-genre').textContent = sortedGenres.length ? sortedGenres[0][0] : '—';
-
-        const gEl = document.getElementById('genre-breakdown');
-        gEl.innerHTML = '';
-        if (sortedGenres.length === 0) {
-          gEl.textContent = 'Mark a few movies as watched to see your genre breakdown.';
-        } else {
-          const maxG = sortedGenres[0][1];
-          sortedGenres.slice(0, 6).forEach(function (pair) {
-            const pct = Math.max(8, Math.round((pair[1] / maxG) * 100));
-            const wrap = document.createElement('div');
-            const label = document.createElement('div');
-            label.className = 'flex justify-between text-xs mb-1';
-            label.innerHTML = '<span class="text-zinc-200 font-medium"></span><span class="text-cinema-gold font-bold"></span>';
-            label.children[0].textContent = pair[0];
-            label.children[1].textContent = pair[1];
-            const barBg = document.createElement('div');
-            barBg.className = 'w-full h-2 bg-zinc-900 rounded-full overflow-hidden';
-            const bar = document.createElement('div');
-            bar.className = 'h-full bg-gradient-to-r from-cinema-amber to-cinema-gold rounded-full';
-            bar.style.width = pct + '%';
-            barBg.appendChild(bar);
-            wrap.appendChild(label);
-            wrap.appendChild(barBg);
-            gEl.appendChild(wrap);
-          });
-        }
+        entries.forEach((e) => (e.genres || []).forEach((g) => { genreCounts[g] = (genreCounts[g] || 0) + 1; }));
+        const sortedGenres = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]);
+        byId('stat-top-genre').textContent = sortedGenres.length ? sortedGenres[0][0] : '—';
 
         const decCounts = { '1998–1999': 0, '2000s': 0, '2010s': 0, '2020s': 0 };
-        entries.forEach(function (e) {
-          if (e.year <= 1999) decCounts['1998–1999']++;
-          else if (e.year <= 2009) decCounts['2000s']++;
-          else if (e.year <= 2019) decCounts['2010s']++;
-          else decCounts['2020s']++;
+        entries.forEach((e) => {
+          if (e.year <= 1999) decCounts['1998–1999'] += 1;
+          else if (e.year <= 2009) decCounts['2000s'] += 1;
+          else if (e.year <= 2019) decCounts['2010s'] += 1;
+          else decCounts['2020s'] += 1;
         });
-        const dEl = document.getElementById('decade-breakdown');
+
+        const dEl = byId('decade-breakdown');
         dEl.innerHTML = '';
         if (total === 0) {
           dEl.textContent = 'Mark a few movies as watched to see your decade breakdown.';
         } else {
-          const maxD = Math.max(1, Math.max.apply(null, Object.values(decCounts)));
-          Object.entries(decCounts).forEach(function (pair) {
-            const pct = pair[1] === 0 ? 0 : Math.max(8, Math.round((pair[1] / maxD) * 100));
+          const maxD = Math.max(1, ...Object.values(decCounts));
+          Object.entries(decCounts).forEach(([labelText, count]) => {
+            const pct = count === 0 ? 0 : Math.max(8, Math.round((count / maxD) * 100));
             const wrap = document.createElement('div');
-            const label = document.createElement('div');
-            label.className = 'flex justify-between text-xs mb-1';
-            label.innerHTML = '<span class="text-zinc-200 font-medium"></span><span class="text-cinema-gold font-bold"></span>';
-            label.children[0].textContent = pair[0];
-            label.children[1].textContent = pair[1];
-            const barBg = document.createElement('div');
-            barBg.className = 'w-full h-2 bg-zinc-900 rounded-full overflow-hidden';
+            const topRow = document.createElement('div');
+            topRow.className = 'flex justify-between text-xs mb-1';
+            const lSpan = document.createElement('span');
+            lSpan.className = 'text-zinc-200 font-medium';
+            lSpan.textContent = labelText;
+            const cSpan = document.createElement('span');
+            cSpan.className = 'text-cinema-gold font-bold';
+            cSpan.textContent = count;
+            topRow.appendChild(lSpan);
+            topRow.appendChild(cSpan);
+
+            const bg = document.createElement('div');
+            bg.className = 'w-full h-2 bg-zinc-900 rounded-full overflow-hidden';
             const bar = document.createElement('div');
-            bar.className = 'h-full bg-gradient-to-r from-emerald-500 to-cinema-gold rounded-full';
-            bar.style.width = pct + '%';
-            barBg.appendChild(bar);
-            wrap.appendChild(label);
-            wrap.appendChild(barBg);
+            bar.className = 'h-full bg-gradient-to-r from-cinema-amber to-cinema-gold rounded-full';
+            bar.style.width = `${pct}%`;
+            bg.appendChild(bar);
+
+            wrap.appendChild(topRow);
+            wrap.appendChild(bg);
             dEl.appendChild(wrap);
           });
         }
 
-        const listEl = document.getElementById('history-list');
-        const emptyEl = document.getElementById('history-empty');
+        const listEl = byId('history-list');
+        const emptyEl = byId('history-empty');
         listEl.innerHTML = '';
         if (total === 0) {
           emptyEl.classList.remove('hidden');
           return;
         }
         emptyEl.classList.add('hidden');
-        entries.forEach(function (e) {
+        entries.forEach((e) => {
           const row = document.createElement('div');
           row.className = 'px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
 
           const left = document.createElement('div');
           const t = document.createElement('div');
           t.className = 'font-semibold text-white text-sm';
-          t.textContent = e.title + ' (' + e.year + ')';
+          t.textContent = `${e.title} (${e.year})`;
           const sub = document.createElement('div');
           sub.className = 'text-xs text-zinc-400 mt-0.5';
-          sub.textContent = (e.genres || []).join(', ') + ' • Logged ' + (e.watchedAt ? new Date(e.watchedAt).toLocaleDateString() : '');
+          sub.textContent = `${(e.genres || []).join(', ')} • ${e.runtime || 110} min • Logged ${e.watchedAt ? new Date(e.watchedAt).toLocaleDateString() : ''}`;
           left.appendChild(t);
           left.appendChild(sub);
 
@@ -1756,76 +1686,72 @@
           right.className = 'flex items-center gap-3';
           const rBadge = document.createElement('span');
           rBadge.className = 'text-xs font-extrabold text-cinema-gold bg-cinema-gold/10 px-2.5 py-1 rounded-lg border border-cinema-gold/25';
-          rBadge.textContent = '★ ' + Number(e.imdbRating).toFixed(1);
-          const rmBtn = document.createElement('button');
-          rmBtn.type = 'button';
-          rmBtn.className = 'text-xs text-zinc-400 hover:text-red-400 cursor-pointer';
-          rmBtn.textContent = 'Remove';
-          rmBtn.addEventListener('click', function () {
+          rBadge.textContent = `★ ${Number(e.imdbRating).toFixed(1)}`;
+          const undoBtn = document.createElement('button');
+          undoBtn.type = 'button';
+          undoBtn.className = 'text-xs text-zinc-400 hover:text-red-400 cursor-pointer';
+          undoBtn.textContent = 'Undo';
+          undoBtn.addEventListener('click', () => {
             delete state.watched[e.id];
             saveState();
             updateProgressAndCounts();
             renderHistoryAndStats();
-            showToast('Removed movie from history.');
+            showToast('Removed movie from watched history.');
           });
           right.appendChild(rBadge);
-          right.appendChild(rmBtn);
+          right.appendChild(undoBtn);
 
           row.appendChild(left);
           row.appendChild(right);
           listEl.appendChild(row);
         });
-      }
+      };
 
-      function exportBackup() {
+      const exportBackup = () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = '365-movies-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.download = `365-movies-backup-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
         showToast('Backup JSON downloaded!', 'success');
-      }
+      };
 
-      function processImport() {
-        const raw = document.getElementById('import-textarea').value.trim();
+      const processImport = () => {
+        const raw = byId('import-textarea').value.trim();
         if (!raw) {
           showToast('Paste JSON or CSV data first.', 'error');
           return;
         }
         let parsed = [];
         try {
-          if (raw.charAt(0) === '[' || raw.charAt(0) === '{') {
+          if (raw.startsWith('[') || raw.startsWith('{')) {
             const data = JSON.parse(raw);
             const arr = Array.isArray(data) ? data : [data];
-            parsed = arr.map(function (m) {
-              return {
-                title: String(m.title || '').trim(),
-                year: parseInt(m.year, 10) || 2020,
-                imdbRating: parseFloat(m.imdbRating || m.rating) || 6.5,
-                genres: Array.isArray(m.genres) ? m.genres : String(m.genres || m.genre || 'Drama').split(/[|,]/).map(function (s) { return s.trim(); }).filter(Boolean),
-                director: String(m.director || 'Unknown').trim(),
-                series: m.series === 'First in Series' ? 'First in Series' : 'Standalone',
-                synopsis: String(m.synopsis || '').trim()
-              };
-            });
+            parsed = arr.map((m) => ({
+              title: String(m.title || '').trim(),
+              year: parseInt(m.year, 10) || 2020,
+              imdbRating: parseFloat(m.imdbRating || m.rating) || 6.5,
+              genres: Array.isArray(m.genres)
+                ? m.genres
+                : String(m.genres || m.genre || 'Drama').split(/[|,]/).map((s) => s.trim()).filter(Boolean),
+              runtime: parseInt(m.runtime, 10) || 110
+            }));
           } else {
-            const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-            lines.forEach(function (line, i) {
-              if (i === 0 && line.toLowerCase().indexOf('title,') === 0) return;
-              const cols = line.split(',').map(function (c) { return c.trim().replace(/^"|"$/g, ''); });
+            const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+            lines.forEach((line, idx) => {
+              if (idx === 0 && line.toLowerCase().startsWith('title,')) return;
+              const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
               if (!cols[0]) return;
               parsed.push({
                 title: cols[0],
                 year: parseInt(cols[1], 10) || 2020,
                 imdbRating: parseFloat(cols[2]) || 6.5,
-                genres: (cols[3] || 'Drama').split('|').map(function (s) { return s.trim(); }).filter(Boolean),
-                director: cols[4] || 'Unknown',
-                series: 'Standalone',
-                synopsis: ''
+                genres: (cols[3] || 'Drama').split('|').map((s) => s.trim()).filter(Boolean),
+                runtime: parseInt(cols[4], 10) || 110
               });
             });
           }
@@ -1834,15 +1760,15 @@
           return;
         }
 
-        const existing = new Set(allMovies.map(function (m) { return m.id; }));
+        const existing = new Set(allMovies.map((m) => m.id));
         let added = 0;
-        parsed.forEach(function (m) {
+        parsed.forEach((m) => {
           if (!m.title || m.year <= 1997 || m.imdbRating < 6.0) return;
           const id = normalizeId(m);
           if (!existing.has(id)) {
             existing.add(id);
             state.customMovies.push(m);
-            added++;
+            added += 1;
           }
         });
 
@@ -1850,86 +1776,97 @@
         saveState();
         populateGenreDropdowns();
         updateProgressAndCounts();
-        document.getElementById('import-textarea').value = '';
+        byId('import-textarea').value = '';
         closeModal('import-modal');
-        showToast('Imported ' + added + ' new movie' + (added === 1 ? '' : 's') + '!', added > 0 ? 'success' : 'gold');
-      }
+        showToast(`Imported ${added} new ${added === 1 ? 'movie' : 'movies'}!`, added > 0 ? 'success' : 'info');
+      };
 
-      document.addEventListener('DOMContentLoaded', function () {
-        loadState();
-        populateGenreDropdowns();
-        updateProgressAndCounts();
-        switchTab('spinner');
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          loadState();
+          populateGenreDropdowns();
+          updateProgressAndCounts();
+          switchTab('spinner');
 
-        document.getElementById('brand-home-btn').addEventListener('click', function () { switchTab('spinner'); });
-        document.querySelectorAll('.nav-tab').forEach(function (btn) {
-          btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
-        });
+          byId('brand-home-btn').addEventListener('click', () => switchTab('spinner'));
+          document.querySelectorAll('.nav-tab').forEach((btn) => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+          });
 
-        document.getElementById('spin-btn').addEventListener('click', spinForMovie);
-        document.getElementById('btn-spin-again').addEventListener('click', spinForMovie);
-        document.getElementById('btn-mark-watched').addEventListener('click', function () {
-          if (currentMovie) toggleWatched(currentMovie.id);
-        });
-        document.getElementById('btn-watchlist').addEventListener('click', function () {
-          if (currentMovie) toggleWatchlist(currentMovie.id);
-        });
-        document.getElementById('btn-skip-current').addEventListener('click', function () {
-          if (!currentMovie) return;
-          if (state.skipped.indexOf(currentMovie.id) === -1) {
-            state.skipped.push(currentMovie.id);
+          byId('spin-btn').addEventListener('click', spinForMovie);
+          byId('btn-spin-again').addEventListener('click', spinForMovie);
+          byId('btn-mark-watched').addEventListener('click', () => {
+            if (currentMovie) toggleWatched(currentMovie.id);
+          });
+          byId('btn-watchlist').addEventListener('click', () => {
+            if (currentMovie) toggleWatchlist(currentMovie.id);
+          });
+          byId('btn-skip-current').addEventListener('click', () => {
+            if (!currentMovie) return;
+            if (!state.skipped.includes(currentMovie.id)) {
+              state.skipped.push(currentMovie.id);
+              saveState();
+              updateProgressAndCounts();
+              showToast(`Skipped "${currentMovie.title}" — hidden from future spins.`);
+            }
+            spinForMovie();
+          });
+
+          byId('filter-genre').addEventListener('change', updateProgressAndCounts);
+          byId('filter-decade').addEventListener('change', updateProgressAndCounts);
+          byId('filter-exclude-watched').addEventListener('change', updateProgressAndCounts);
+          byId('filter-rating').addEventListener('input', (e) => {
+            byId('filter-rating-val').textContent = `${parseFloat(e.target.value).toFixed(1)}+`;
+            updateProgressAndCounts();
+          });
+
+          byId('catalog-search').addEventListener('input', () => {
+            catalogPage = 1;
+            renderCatalog();
+          });
+          byId('catalog-search-clear').addEventListener('click', () => clearCatalogSearch(false));
+          byId('catalog-empty-clear-btn').addEventListener('click', () => clearCatalogSearch(true));
+          byId('catalog-genre').addEventListener('change', () => {
+            catalogPage = 1;
+            renderCatalog();
+          });
+          byId('catalog-sort').addEventListener('change', () => {
+            catalogPage = 1;
+            renderCatalog();
+          });
+
+          byId('btn-export-backup').addEventListener('click', exportBackup);
+          byId('btn-open-import').addEventListener('click', () => openModal('import-modal'));
+          byId('btn-close-import').addEventListener('click', () => closeModal('import-modal'));
+          byId('btn-cancel-import').addEventListener('click', () => closeModal('import-modal'));
+          byId('btn-submit-import').addEventListener('click', processImport);
+          byId('import-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              byId('import-textarea').value = reader.result || '';
+            };
+            reader.readAsText(file);
+          });
+
+          byId('btn-open-reset').addEventListener('click', () => openModal('reset-modal'));
+          byId('btn-cancel-reset').addEventListener('click', () => closeModal('reset-modal'));
+          byId('btn-confirm-reset').addEventListener('click', () => {
+            state.watched = {};
+            state.watchlist = [];
+            state.skipped = [];
             saveState();
             updateProgressAndCounts();
-            showToast('Skipped "' + currentMovie.title + '" — hidden from future spins.');
-          }
-          spinForMovie();
-        });
-
-        document.getElementById('filter-genre').addEventListener('change', updateProgressAndCounts);
-        document.getElementById('filter-decade').addEventListener('change', updateProgressAndCounts);
-        document.getElementById('filter-exclude-watched').addEventListener('change', updateProgressAndCounts);
-        document.getElementById('filter-rating').addEventListener('input', function (e) {
-          document.getElementById('filter-rating-val').textContent = parseFloat(e.target.value).toFixed(1) + '+';
-          updateProgressAndCounts();
-        });
-
-        document.getElementById('catalog-search').addEventListener('input', function () {
-          catalogPage = 1;
-          renderCatalog();
-        });
-        document.getElementById('catalog-search-clear').addEventListener('click', function () { clearCatalogSearch(false); });
-        document.getElementById('catalog-empty-clear-btn').addEventListener('click', function () { clearCatalogSearch(true); });
-        document.getElementById('catalog-genre').addEventListener('change', function () { catalogPage = 1; renderCatalog(); });
-        document.getElementById('catalog-type').addEventListener('change', function () { catalogPage = 1; renderCatalog(); });
-        document.getElementById('catalog-sort').addEventListener('change', function () { catalogPage = 1; renderCatalog(); });
-
-        document.getElementById('btn-export-backup').addEventListener('click', exportBackup);
-        document.getElementById('btn-open-import').addEventListener('click', function () { openModal('import-modal'); });
-        document.getElementById('btn-close-import').addEventListener('click', function () { closeModal('import-modal'); });
-        document.getElementById('btn-cancel-import').addEventListener('click', function () { closeModal('import-modal'); });
-        document.getElementById('btn-submit-import').addEventListener('click', processImport);
-        document.getElementById('import-file-input').addEventListener('change', function (e) {
-          const file = e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function () { document.getElementById('import-textarea').value = reader.result || ''; };
-          reader.readAsText(file);
-        });
-
-        document.getElementById('btn-open-reset').addEventListener('click', function () { openModal('reset-modal'); });
-        document.getElementById('btn-cancel-reset').addEventListener('click', function () { closeModal('reset-modal'); });
-        document.getElementById('btn-confirm-reset').addEventListener('click', function () {
-          state.watched = {};
-          state.watchlist = [];
-          state.skipped = [];
-          saveState();
-          updateProgressAndCounts();
-          renderHistoryAndStats();
-          renderWatchlist();
-          updateCardActionButtons();
-          closeModal('reset-modal');
-          showToast('Progress has been reset.', 'gold');
-        });
+            renderHistoryAndStats();
+            renderWatchlist();
+            updateCardActionButtons();
+            closeModal('reset-modal');
+            showToast('Progress has been reset.');
+          });
+        } catch (err) {
+          console.error('365 Random Movies Challenge failed to initialize:', err);
+        }
       });
     })();
   </script>
